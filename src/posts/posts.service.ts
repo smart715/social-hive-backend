@@ -15,6 +15,10 @@ export class PostsService {
     return this.prisma.post.findMany();
   }
 
+  findAllByUserId(userId: string) {
+    return this.prisma.post.findMany({where: {userId: userId}});
+  }
+
   findOne(id: string) {
     return this.prisma.post.findUnique({where: {id: id}});
   }
@@ -28,5 +32,38 @@ export class PostsService {
 
   remove(id: string) {
     return this.prisma.post.delete({where: {id: id}});
+  }
+
+  async like(postId: string, userId: string) {
+    const likeCheck = await this.prisma.like.findUnique({where: {id: postId, userId: userId}});
+
+    if (likeCheck) {
+      return this.prisma.like.delete({where: {id: postId, userId: userId}});
+    }
+
+    return this.prisma.post.update({
+      where: {id: postId},
+      data: {
+        likes: {
+          create: {
+            userId: userId,
+          }
+        }
+      }
+    });
+  }
+
+  comment(postId: string, userId: string, body: string) {
+    return this.prisma.post.update({
+      where: {id: postId},
+      data: {
+        comments: {
+          create: {
+            userId: userId,
+            body: body
+          }
+        }
+      }
+    });
   }
 }
