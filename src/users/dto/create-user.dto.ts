@@ -1,5 +1,5 @@
 export class CreateUserDto {
-    email?: string;
+  email?: string;
 
-    walletAddress?: string;
+  walletAddress?: string;
 }

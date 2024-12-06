@@ -6,22 +6,42 @@ import {
   Patch,
   Param,
   Delete,
+  UseInterceptors,
   UploadedFile,
-  ParseFilePipeBuilder, HttpStatus
+  ParseFilePipe,
+  MaxFileSizeValidator,
+  FileTypeValidator,
 } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Post()
+  @UseInterceptors(FileInterceptor('file'))
   create(
-      @Body() createPostDto: CreatePostDto
+    @Body() createPostDto: CreatePostDto,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 8000000 }),
+          new FileTypeValidator({ fileType: 'image' }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
   ) {
-    return this.postsService.create(createPostDto);
+    console.log(file);
+    console.log(createPostDto);
+    return this.postsService.create(
+      file.originalname,
+      file.buffer,
+      createPostDto,
+    );
   }
 
   @Get()
@@ -56,6 +76,10 @@ export class PostsController {
 
   @Patch(':id')
   comment(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
-    return this.postsService.comment(id, updatePostDto.userId, updatePostDto.body);
+    return this.postsService.comment(
+      id,
+      updatePostDto.userId,
+      updatePostDto.body,
+    );
   }
 }

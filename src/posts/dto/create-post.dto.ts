@@ -1,5 +1,5 @@
 export class CreatePostDto {
-    body: string;
+  body: string;
 
-    userId: string;
+  userId: string;
 }
