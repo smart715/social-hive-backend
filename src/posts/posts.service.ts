@@ -19,7 +19,7 @@ export class PostsService {
   async upload(fileName: string, file: Buffer) {
     await this.s3Client.send(
       new PutObjectCommand({
-        Bucket: '',
+        Bucket: this.configService.getOrThrow('AWS_S3_BUCKET'),
         Key: fileName,
         Body: file,
       }),
