@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import {User} from "@prisma/client";
 
 @Injectable()
 export class UsersService {
@@ -19,7 +20,7 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id: id } });
   }
 
-  findByWalletAddress(walletAddress: string) {
+  async findByWalletAddress(walletAddress: string): Promise<User> {
     const user = await this.prisma.user.findMany({
       where: {
         walletAddress: walletAddress,
