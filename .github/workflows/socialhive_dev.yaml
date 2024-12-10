@@ -68,13 +68,13 @@ jobs:
       - name: Notify on failure
         if: failure()
         run: |
-          curl -X POST -H "Content-Type: application/json" -d '{"text":"❌❌❌GitHub Action Deployment failed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+          curl -X POST -H "Content-Type: application/json" -d '{"text":"❌❌❌GitHub Action Deployment failed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
 
       # Notify on success
       - name: Notify on success
         if: success()
         run: |
-          curl -X POST -H "Content-Type: application/json" -d '{"text":"✅✅✅GitHub Action Deployemnt passed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+          curl -X POST -H "Content-Type: application/json" -d '{"text":"✅✅✅GitHub Action Deployemnt passed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
 
   Sonarcloud_analysis:
     name: Sonar Cloud Analysis
