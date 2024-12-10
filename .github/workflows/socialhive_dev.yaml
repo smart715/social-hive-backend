@@ -68,13 +68,13 @@ jobs:
       - name: Notify on failure
         if: failure()
         run: |
-          curl -X POST -H "Content-Type: application/json" -d '{"text":"❌❌❌GitHub Action Deployment failed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+          curl -X POST -H "Content-Type: application/json" -d '{"text":"❌❌❌GitHub Action Deployment failed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
 
       # Notify on success
       - name: Notify on success
         if: success()
         run: |
-          curl -X POST -H "Content-Type: application/json" -d '{"text":"✅✅✅GitHub Action Deployemnt passed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+          curl -X POST -H "Content-Type: application/json" -d '{"text":"✅✅✅GitHub Action Deployemnt passed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
 
   Sonarcloud_analysis:
     name: Sonar Cloud Analysis
@@ -85,13 +85,21 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
-      - name: SonarQube Scan
+      - name: Cache SonarCloud dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar-cache
+          restore-keys: |
+            ${{ runner.os }}-sonar-cache
+      
+      - name: SonarCloud Scan
         uses: sonarsource/sonarqube-scan-action@master
         env:
-         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-         SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
-          projectKey: "Agora-Network_social-hive-backend"       
-          organization: "agora-network" 
+          projectKey: "Agora-Network_social-hive-backend"
+          organization: "agora-network"
 
       
