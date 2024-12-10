@@ -46,7 +46,7 @@ jobs:
                   fi
               fi
 
-    - name: deploy to Development server
+    - name: deploy to the Development server
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.DEV_SSH_HOST }}
@@ -63,3 +63,33 @@ jobs:
       if: always()
       run: |
         sudo killall openvpn
+
+    # Notify on fail
+    - name: Notify on failure
+      if: failure()
+      run: |
+         curl -X POST -H "Content-Type: application/json" -d '{"text":"❌❌❌GitHub Action Deployment failed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal*/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+   
+    # Notify on success
+    - name: Notify on success
+      if: success()
+      run: |
+          curl -X POST -H "Content-Type: application/json" -d '{"text":"✅✅✅GitHub Action Deployemnt passed for branch ${{ github.ref }} in repository ${{ github.repository }}"}' "https://cliq.zoho.com/company/654406765/api/v2/channelsbyname/*agorahiveinternal*/message?zapikey=${{ secrets.CLIQ_API_KEY }}"
+  Sonarcloud_analysis:
+      name: Code Analysis
+      runs-on: ubuntu-latest
+      needs: Social-Hive-Backend
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v3
+          with:
+           fetch-depth: 0
+        # Run SonarCloud analysis
+        - name: SonarCloud Scan
+          run: |
+            sonar-scanner \
+             -Dsonar.organization=${{ secrets.SONAR_ORG_KEY }} \
+             -Dsonar.projectKey=${{ secrets.SONAR_PROJECTKEY }} \
+             -Dsonar.sources=. \
+             -Dsonar.host.url=https://sonarcloud.io \
+             -Dsonar.login=${{ secrets.SONAR_TOKEN }}
