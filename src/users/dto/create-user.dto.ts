@@ -7,19 +7,27 @@ export class CreateUserDto {
     example: 'agora',
     description: 'The first name of the User',
     format: 'string',
+    minLength: 5,
+    maxLength: 255,
   })
   @IsNotEmpty()
   @IsString()
+  @MinLength(5)
+  @MaxLength(255)
   readonly fName: string;
 
-  // First Name
+  // Last Name
   @ApiProperty({
     example: 'agora',
     description: 'The last name of the User',
     format: 'string',
+    minLength: 5,
+    maxLength: 1024,
   })
   @IsNotEmpty()
   @IsString()
+  @MinLength(5)
+  @MaxLength(255)
   readonly lName: string;
 
   // Email
@@ -28,9 +36,13 @@ export class CreateUserDto {
     description: 'The email of the User',
     format: 'email',
     uniqueItems: true,
+    minLength: 5,
+    maxLength: 255,
   })
   @IsNotEmpty()
   @IsString()
+  @MinLength(5)
+  @MaxLength(255)
   @IsEmail()
   readonly email: string;
 
@@ -44,5 +56,7 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   @IsString()
+  @MinLength(5)
+  @MaxLength(1024)
   readonly password: string;
 }

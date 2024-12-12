@@ -24,24 +24,24 @@ export class AuthService {
     this.cryptr = new Cryptr(process.env.ENCRYPT_JWT_SECRET);
   }
 
+  /** create access token by user id */
   async createAccessToken(userId) {
-    // const accessToken = this.jwtService.sign({userId});
     const accessToken = sign({userId}, process.env.JWT_SECRET , { expiresIn: process.env.JWT_EXPIRATION });
     return this.encryptText(accessToken);
   }
 
+  /** create refresh token for access token */
   async createRefreshToken(req: Request, userId) {
     const refreshToken = new this.refreshTokenModel({
       userId,
       refreshToken: v4(),
-      ip: this.getIp(req),
-      browser: this.getBrowserInfo(req),
-      country: this.getCountry(req),
+      ip: this.getIp(req)
     });
     await refreshToken.save();
     return refreshToken.refreshToken;
   }
 
+  /** find refresh token in database */
   async findRefreshToken(token: string) {
     const refreshToken = await this.refreshTokenModel.findOne({refreshToken: token});
     if (!refreshToken) {
@@ -50,14 +50,16 @@ export class AuthService {
     return refreshToken.userId;
   }
 
+  /** validating user from the jwt */
   async validateUser(jwtPayload: JwtPayload): Promise<any> {
-    const user = await this.userModel.findOne({_id: jwtPayload.userId, verified: true});
+    const user = await this.userModel.findOne({_id: jwtPayload.userId});
     if (!user) {
       throw new UnauthorizedException('User not found.');
     }
     return user;
   }
 
+  /** extract jwt variables from the token in header */
   private jwtExtractor(request) {
     let token = null;
     if (request.header('x-token')) {
@@ -87,14 +89,6 @@ export class AuthService {
 
   getIp(req: Request): string {
     return getClientIp(req);
-  }
-
-  getBrowserInfo(req: Request): string {
-    return req.header['user-agent'] || 'XX';
-  }
-
-  getCountry(req: Request): string {
-    return req.header['cf-ipcountry'] ? req.header['cf-ipcountry'] : 'XX';
   }
 
   encryptText(text: string): string {

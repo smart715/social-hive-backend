@@ -4,23 +4,31 @@ import * as bcrypt from 'bcrypt';
 
 export const UserSchema = new mongoose.Schema ({
 	fName: {
-		type: String
+		type: String,
+		minlength: 6,
+		maxlength: 255,
 	},
 	lName: {
-		type: String
+		type: String,
+		minlength: 6,
+		maxlength: 255,
 	},
 	email: {
 		type: String,
 		lowercase: true,
+		minlength: 6,
+		maxlength: 255,
 		validate: validator.isEmail,
-		required: [true, 'EMAIL_IS_BLANK'],
 	},
 	password: {
 		type: String,
-		required: [true, 'PASSWORD_IS_BLANK'],
+		minlength: 6,
+		maxlength: 1024,
 	},
 	walletAddress: {
 		type: String,
+		minlength: 6,
+		maxlength: 1024,
 	},
 	chain: {
 		type: String,
@@ -29,15 +37,16 @@ export const UserSchema = new mongoose.Schema ({
 	timestamps: true,
 });
 
+/* hash password before saving new user. */
 UserSchema.pre('save', async function(next) {
-    try {
-      if (!this.isModified('password')) {
-        return next();
-      }
-      const hashed = await bcrypt.hash(this['password'], 10);
-      this['password'] = hashed;
-      return next();
-    } catch (err) {
-      return next(err);
-    }
-  });
+	try {
+		if (!this.isModified('password')) {
+			return next();
+		}
+		const hashed = await bcrypt.hash(this['password'], 10);
+		this['password'] = hashed;
+		return next();
+	} catch (err) {
+		return next(err);
+	}
+});
