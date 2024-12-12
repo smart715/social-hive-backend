@@ -5,12 +5,12 @@ import * as bcrypt from 'bcrypt';
 export const UserSchema = new mongoose.Schema ({
 	fName: {
 		type: String,
-		minlength: 6,
+		minlength: 2,
 		maxlength: 255,
 	},
 	lName: {
 		type: String,
-		minlength: 6,
+		minlength: 2,
 		maxlength: 255,
 	},
 	email: {
@@ -28,7 +28,7 @@ export const UserSchema = new mongoose.Schema ({
 	walletAddress: {
 		type: String,
 		minlength: 6,
-		maxlength: 1024,
+		maxlength: 255,
 	},
 	chain: {
 		type: String,
