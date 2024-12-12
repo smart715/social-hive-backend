@@ -6,7 +6,9 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true, // Ensures compatibility with CommonJS and ES modules
     "target": "ES2021",
+    "moduleResolution": "node", // Ensures modules are resolved correctly
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
