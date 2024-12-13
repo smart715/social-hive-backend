@@ -7,4 +7,7 @@ export interface User extends Document {
     password: string;
     walletAddress?: string;
     chain?: string;
+    verification: string;
+    verified: boolean;
+    verificationExpires: Date;
 }

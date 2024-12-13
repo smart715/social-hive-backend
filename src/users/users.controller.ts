@@ -11,6 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { WalletSignDto } from './dto/wallet-sign.dto';
 import { VerifySignatureGuard } from 'src/auth/guards/verify-signature.guard';
+import { VerifyUuidDto } from './dto/verify-uuid.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -26,6 +27,15 @@ export class UsersController {
   @ApiCreatedResponse({})
   async register(@Body() createUserDto: CreateUserDto) {
       return await this.usersService.create(createUserDto);
+  }
+
+  /** verify email */
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Verify Email'})
+  @ApiOkResponse({})
+  async verifyEmail(@Req() req: Request, @Body() verifyUuidDto: VerifyUuidDto) {
+      return await this.usersService.verifyEmail(req, verifyUuidDto);
   }
 
   /** Signin user */

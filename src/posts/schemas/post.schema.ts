@@ -1,0 +1,38 @@
+import { Schema } from 'mongoose';
+
+export const PostSchema = new Schema ({
+	userId: {
+		type: Schema.Types.ObjectId,
+		ref: 'User',
+		required: true,
+		index: true,
+	},
+	title: {
+		type: String,
+		maxlength: 255,
+		required: true,
+		index: true,
+	},
+	content: {
+		type: String,
+		required: true,
+	},
+	media: {
+		type: [String],
+		default: []
+	},
+	likesCount: {
+		type: Number,
+		default: 0
+	},
+	commentsCount: {
+		type: Number,
+		default: 0
+	},
+	isDeleted: {
+		type: Boolean,
+		default: false,
+	},
+}, {
+	timestamps: true,
+});

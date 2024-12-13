@@ -32,7 +32,19 @@ export const UserSchema = new mongoose.Schema ({
 	},
 	chain: {
 		type: String,
-	}
+	},
+	verification: {
+        type: String,
+        validate: validator.isUUID,
+    },
+    verified: {
+        type: Boolean,
+        default: false,
+    },
+    verificationExpires: {
+        type: Date,
+        default: Date.now,
+    },
 }, {
 	timestamps: true,
 });

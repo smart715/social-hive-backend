@@ -1,4 +1,147 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Request, Param, HttpCode, HttpStatus, UseGuards, UseInterceptors, BadRequestException, UploadedFiles } from '@nestjs/common';
+import {
+    ApiCreatedResponse,
+    ApiOkResponse,
+    ApiTags,
+    ApiBearerAuth,
+    ApiHeader,
+    ApiOperation,
+    ApiParam,
+    ApiConsumes,
+    ApiBody,
+} from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
 
+import { PostsService } from './posts.service';
+import { CreatePostDto } from './dto/create-post.dto';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { S3Service } from './s3.service';
+
+@ApiTags('Posts')
 @Controller('posts')
-export class PostsController {}
+export class PostsController {
+	constructor(
+		private readonly postsService: PostsService,
+		private readonly s3Service: S3Service
+	) { }
+
+	/** get all post api */
+	@Get()
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({summary: 'Get All posts',})
+	@ApiOkResponse({})
+	async getAllPosts() {
+		return await this.postsService.getAllPosts();
+	}
+
+	/** get one post from id */
+	@Get(':id')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({summary: 'Get One post',})
+	@ApiParam({name: 'id', description: 'id of post'})
+	@ApiOkResponse({})
+	async getOnePost(@Param() params) {
+		return await this.postsService.getOnePost(params.id);
+	}
+
+	/** creating post */
+	@Post()
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Create a post with optional media' })
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		description: 'Create post payload with media upload',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+				title: { type: 'string', example: 'Example Title' },
+				content: { type: 'string', example: 'Content example ...' },
+				media: {
+					type: 'array',
+					items: {
+						type: 'string',
+						format: 'binary',
+					},
+				},
+			},
+		},
+	})
+	@UseInterceptors(
+		FilesInterceptor('media', 10, {
+			fileFilter: (req, file, cb) => {
+				/** allowed media types */
+				const allowedMimeTypes = [
+					'image/png',
+					'image/jpeg',
+					'image/jpg',
+					'image/gif',
+					'video/mp4',
+				];
+				if (!allowedMimeTypes.includes(file.mimetype)) {
+					return cb(new BadRequestException('Unsupported file type'), false);
+				}
+				cb(null, true);
+			},
+			/** set the maximum size is 5G */
+			limits: {
+				fileSize: 5 * 1024 * 1024 * 1024, // 5 GB for videos
+			},
+		}),
+	)
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async createPost(
+			@Body() createPostDto: CreatePostDto,
+			@UploadedFiles() mediaFiles: Express.Multer.File[],
+			@Request() req,
+	) {
+		const mediaUrls: string[] = [];
+		for (const media of mediaFiles) {
+			const isImage = media.mimetype.startsWith('image/');
+			if (isImage) {
+				/** the maximum size is 8MB for image */
+				if (media.size > 8 * 1024 * 1024) {
+					throw new BadRequestException('Image size must be smaller than 8 MB.');
+				}
+				// Validate image dimensions
+				// await this.s3Service.validateImageDimensions(media.buffer);
+			}
+	
+			const isVideo = media.mimetype.startsWith('video/');
+			if (isVideo) {
+				/** the minimum size is 75KB */
+				if (media.size < 75 * 1024) {
+					throw new BadRequestException('Video size must be at least 75 KB.');
+				}
+	
+				/** Validate duration */
+				const videoDuration = await this.s3Service.getVideoDuration(media);
+				/** check video duration between 3s to 15mins */
+				if (videoDuration < 3 || videoDuration > 900) {
+					throw new BadRequestException(
+						`Video duration must be between 3 seconds and 15 minutes. Your video duration is ${videoDuration} seconds.`,
+					);
+				}
+			}
+			/** Upload the file to S3 */ 
+			const mediaUrl = await this.s3Service.uploadFileToS3(media);
+			mediaUrls.push(mediaUrl);
+		}
+
+		/** save post into database */ 
+		const newPost = await this.postsService.createPost({
+			title: createPostDto.title,
+			content: createPostDto.content,
+		}, mediaUrls, req.user._id)
+
+		return {
+			message: 'Post created',
+			data: newPost,
+		};
+	}
+}

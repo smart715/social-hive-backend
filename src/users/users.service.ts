@@ -9,9 +9,22 @@ import { LoginUserDto } from './dto/login-user.dto';
 import { User } from './interfaces/user.interface';
 import { AuthMessage } from './interfaces/auth-message.interface';
 import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
+import { VerifyUuidDto } from './dto/verify-uuid.dto';
+import { v4 } from 'uuid';
+import { addHours } from 'date-fns';
+import nodemailer from 'nodemailer';
 
 @Injectable()
 export class UsersService {
+  private readonly HOURS_TO_VERIFY = 4;
+  private readonly transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+  
   constructor(
     @InjectModel('User') private readonly userModel: Model<User>,
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
@@ -22,7 +35,9 @@ export class UsersService {
   async create(createUserDto: CreateUserDto): Promise<User> {
     const user = new this.userModel(createUserDto);
     await this.isEmailUnique(user.email);
+    this.setRegistrationInfo(user);
     await user.save();
+    await this.sendVerificationEmail(user.email, user.verification);
     return this.buildRegistrationInfo(user);
   }
 
@@ -30,8 +45,9 @@ export class UsersService {
   async login(req: Request, loginUserDto: LoginUserDto) {
     const user = await this.findUserByEmail(loginUserDto.email);
     await this.checkPassword(loginUserDto.password, user);
+    const userInfo = this.buildRegistrationInfo(user);
     return {
-      email: user.email,
+      ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, user._id),
       accessToken: await this.authService.createAccessToken(user._id),
     };
@@ -65,10 +81,25 @@ export class UsersService {
       await foundUser.save();
     }
 
+    const userInfo = this.buildRegistrationInfo(foundUser);
+
     return {
-      wallet: walletAddress,
+      ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
       accessToken: await this.authService.createAccessToken(foundUser._id),
+    };
+  }
+
+  /** verify by email */
+  async verifyEmail(req: Request, verifyUuidDto: VerifyUuidDto) {
+    const user = await this.findByVerification(verifyUuidDto.verification);
+    await this.setUserAsVerified(user);
+    return {
+      fName: user.fName,
+      lName: user.lName,
+      email: user.email,
+      accessToken: await this.authService.createAccessToken(user._id),
+      refreshToken: await this.authService.createRefreshToken(req, user._id),
     };
   }
 
@@ -81,9 +112,19 @@ export class UsersService {
     }
   }
 
+  private setRegistrationInfo(user): any {
+    user.verification = v4();
+    // user.verification = Math.floor(100000 + Math.random() * 900000).toString();
+    user.verificationExpires = addHours(new Date(), this.HOURS_TO_VERIFY);
+  }
+
   private buildRegistrationInfo(user): any {
     const userRegistrationInfo = {
+      id: user._id,
       email: user.email,
+      fName: user.fName,
+      lName: user.lName,
+      walletAddress: user.walletAddress
     };
     return userRegistrationInfo;
   }
@@ -102,5 +143,39 @@ export class UsersService {
       throw new NotFoundException('Email and password are not match.');
     }
     return match;
+  }
+
+  private async findByVerification(verification: string): Promise<User> {
+    const user = await this.userModel.findOne({verification, verified: false, verificationExpires: {$gt: new Date()}});
+    if (!user) {
+      throw new BadRequestException('Bad request.');
+    }
+    return user;
+  }
+
+  private async setUserAsVerified(user) {
+    user.verified = true;
+    await user.save();
+  }
+
+  private async sendVerificationEmail(email: string, verification: string): Promise<void> {
+    const mailOptions = {
+      from: '"Agoria"',
+      to: email,
+      subject: 'Email Verification',
+      html: `
+        <h1>Email Verification</h1>
+        <p>Your OTP for registration is:</p>
+        <h2>${verification}</h2>
+        <p>It will expire in ${this.HOURS_TO_VERIFY} hours.</p>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.log(error)
+      throw new Error('Could not send verification email.');
+    }
   }
 }
