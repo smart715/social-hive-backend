@@ -44,7 +44,7 @@ export class VerifySignatureGuard implements CanActivate {
     if (
       dayjs(foundMessage?.createdAt).isBefore(dayjs().subtract(120, 'seconds'))
     ) {
-      await this.authMessageModel.updateOne(foundMessage._id, {
+      await this.authMessageModel.updateOne({_id: foundMessage._id}, {
         status: AuthMessageStatus.expired,
       });
 
@@ -78,7 +78,7 @@ export class VerifySignatureGuard implements CanActivate {
     }
 
     /** set auth message status as used */
-    await this.authMessageModel.updateOne(foundMessage.id, {
+    await this.authMessageModel.updateOne({_id: foundMessage.id}, {
       status: AuthMessageStatus.used,
     });
 

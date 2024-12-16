@@ -144,4 +144,19 @@ export class PostsController {
 			data: newPost,
 		};
 	}
+
+	/** like post */
+	@Post(':id/like')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Like a post' })
+	@ApiParam({name: 'id', description: 'id of post'})
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async likePost(@Param() params, @Request() req) {
+		console.log(req.user._id)
+	}
 }
