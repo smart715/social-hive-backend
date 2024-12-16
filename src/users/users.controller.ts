@@ -1,6 +1,5 @@
-import { Request } from 'express';
 import { LoginUserDto } from './dto/login-user.dto';
-import { Controller, Get, Post, Body, Param, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 import {
@@ -8,10 +7,14 @@ import {
   ApiOkResponse,
   ApiTags,
   ApiOperation,
+  ApiParam,
+  ApiBearerAuth,
+  ApiHeader,
 } from '@nestjs/swagger';
 import { WalletSignDto } from './dto/wallet-sign.dto';
 import { VerifySignatureGuard } from 'src/auth/guards/verify-signature.guard';
 import { VerifyUuidDto } from './dto/verify-uuid.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @ApiTags('Users')
 @Controller('users')
@@ -34,7 +37,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Verify Email'})
   @ApiOkResponse({})
-  async verifyEmail(@Req() req: Request, @Body() verifyUuidDto: VerifyUuidDto) {
+  async verifyEmail(@Req() req, @Body() verifyUuidDto: VerifyUuidDto) {
       return await this.usersService.verifyEmail(req, verifyUuidDto);
   }
 
@@ -43,7 +46,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Login User'})
   @ApiOkResponse({})
-  async login(@Req() req: Request, @Body() loginUserDto: LoginUserDto) {
+  async login(@Req() req, @Body() loginUserDto: LoginUserDto) {
       return await this.usersService.login(req, loginUserDto);
   }
 
@@ -62,8 +65,40 @@ export class UsersController {
   @ApiOperation({summary: 'Login By Wallet'})
   @ApiOkResponse({})
   @UseGuards(VerifySignatureGuard)  /** this is for verify signature before login process */
-  async loginWallet(@Req() req: Request, @Body() loginUserDto: WalletSignDto) {
+  async loginWallet(@Req() req, @Body() loginUserDto: WalletSignDto) {
     const { walletAddress } = loginUserDto;
       return await this.usersService.loginByWallet(req, walletAddress);
+  }
+
+  /** following user */
+  @Post(':userId/follow')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard('jwt'))
+  @ApiParam({name: 'userId', description: 'userId'})
+  @ApiOperation({summary: 'Follow User'})
+  @ApiOkResponse({})
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async followUser(@Param() params, @Request() req) {
+    return await this.usersService.followUser(params.userId, req.user._id);
+  }
+
+  /** unfollowing user */
+  @Post(':userId/unfollow')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard('jwt'))
+  @ApiParam({name: 'userId', description: 'userId'})
+  @ApiOperation({summary: 'Unfollow User'})
+  @ApiOkResponse({})
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async unfollowUser(@Param() params, @Request() req) {
+    return await this.usersService.unfollowUser(params.userId, req.user._id);
   }
 }

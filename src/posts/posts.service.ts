@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -38,15 +38,39 @@ export class PostsService {
     /** like a post */
     async likePost(postId: string, userId: string): Promise<any> {
         /** check if already liked */
-        let userLike = await this.likePostModel.findOne({userId, postId});
-        if (!userLike) { /** add new like to a post */
-            userLike = new this.likePostModel({userId, postId});
-            await userLike.save();
-            /** increase the post like count */
-            await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } })
-        } else { /** remove new like to a post */
-            await this.postModel.findOneAndDelete({ _id: postId });
-            await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
+        try {
+            let userLike = await this.likePostModel.findOne({userId, postId});
+            if (!userLike) { /** add new like to a post */
+                userLike = new this.likePostModel({userId, postId});
+                await userLike.save();
+                /** increase the post like count */
+                await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
+                return true;
+            } else { /** remove new like to a post */
+                throw new Error('You already like this post');
+            }
+        } catch (e) {
+            console.log(e)
+            throw new Error('Could not like this post.');
+        }
+    }
+
+    /** unlike a post */
+    async unlikePost(postId: string, userId: string): Promise<any> {
+        /** check if already liked */
+        try {
+            let userLike = await this.likePostModel.findOne({userId, postId});
+            if (userLike) {
+                await this.likePostModel.findOneAndDelete({userId, postId});
+                await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
+                return true;
+            } else {
+                throw new NotFoundException('Like relationship not found');
+            }
+            return true;
+        } catch (e) {
+            console.log(e)
+            throw new Error('Could not like this post.');
         }
     }
 }

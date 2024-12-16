@@ -146,17 +146,32 @@ export class PostsController {
 	}
 
 	/** like post */
-	@Post(':id/like')
+	@Post(':postId/like')
 	@HttpCode(HttpStatus.OK)
 	@UseGuards(AuthGuard('jwt'))
 	@ApiOperation({ summary: 'Like a post' })
-	@ApiParam({name: 'id', description: 'id of post'})
+	@ApiParam({name: 'postId', description: 'id of post'})
 	@ApiBearerAuth()
 	@ApiHeader({
 		name: 'x-token',
 		description: 'the token we need for auth.'
 	})
 	async likePost(@Param() params, @Request() req) {
-		console.log(req.user._id)
+		return await this.postsService.likePost(params.postId, req.user._id);
+	}
+
+	/** unlike post */
+	@Post(':postId/unlike')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Unlike a post' })
+	@ApiParam({name: 'postId', description: 'id of post'})
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async unlikePost(@Param() params, @Request() req) {
+		return await this.postsService.unlikePost(params.postId, req.user._id);
 	}
 }

@@ -13,6 +13,7 @@ import { VerifyUuidDto } from './dto/verify-uuid.dto';
 import { v4 } from 'uuid';
 import { addHours } from 'date-fns';
 import nodemailer from 'nodemailer';
+import { UserFollow } from './schemas/user-follow.schema';
 
 @Injectable()
 export class UsersService {
@@ -28,6 +29,7 @@ export class UsersService {
   constructor(
     @InjectModel('User') private readonly userModel: Model<User>,
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
+    @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     private readonly authService: AuthService,
   ) {}
 
@@ -101,6 +103,38 @@ export class UsersService {
       accessToken: await this.authService.createAccessToken(user._id),
       refreshToken: await this.authService.createRefreshToken(req, user._id),
     };
+  }
+
+  /** follwing user */
+  async followUser(follower, following) {
+    try {
+      let userFollow = await this.userFollowModel.findOne({follower, following});
+      if (!userFollow) {
+        userFollow = new this.userFollowModel({follower, following});
+        await userFollow.save();
+        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
+        return true;
+      } else {
+        throw new Error("You are already following this user");
+      }
+    } catch (e) {
+      throw new Error("Can't follow user");
+    }
+  }
+
+  async unfollowUser(follower, following) {
+    try {
+      let userFollow = await this.userFollowModel.findOne({follower, following});
+      if (userFollow) {
+        await this.userFollowModel.findOneAndDelete({follower, following});
+        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: -1 } });
+        return true;
+      } else {
+        throw new NotFoundException('Follow relationship not found');
+      }
+    } catch (e) {
+      throw new Error("Can't follow user");
+    }
   }
 
   /** private functions to be used */
