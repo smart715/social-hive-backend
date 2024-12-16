@@ -12,6 +12,14 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
+  /** Enable CORS for all origins */ 
+  app.enableCors({
+    origin: '*',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders: 'Content-Type, Accept, Authorization', 
+    credentials: false,
+  });
+
   const config = new DocumentBuilder().setVersion('1.0').build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
