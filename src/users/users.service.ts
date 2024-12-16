@@ -113,8 +113,8 @@ export class UsersService {
   }
 
   private setRegistrationInfo(user): any {
-    user.verification = v4();
-    // user.verification = Math.floor(100000 + Math.random() * 900000).toString();
+    // user.verification = v4();
+    user.verification = Math.floor(100000 + Math.random() * 900000).toString();
     user.verificationExpires = addHours(new Date(), this.HOURS_TO_VERIFY);
   }
 
@@ -133,6 +133,8 @@ export class UsersService {
     const user = await this.userModel.findOne({email});
     if (!user) {
       throw new NotFoundException('Wrong email.');
+    } else if (!user.verified) {
+      throw new NotFoundException('Not verified yet.');
     }
     return user;
   }

@@ -35,7 +35,7 @@ export const UserSchema = new mongoose.Schema ({
 	},
 	verification: {
         type: String,
-        validate: validator.isUUID,
+        // validate: validator.isUUID,
     },
     verified: {
         type: Boolean,
