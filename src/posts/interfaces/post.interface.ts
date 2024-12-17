@@ -9,4 +9,5 @@ export interface Post extends Document {
 	likesCount: Number;
 	commentsCount: Number;
 	isDeleted: Boolean;
+	repostId: string | null;
 };

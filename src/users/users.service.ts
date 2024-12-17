@@ -73,7 +73,7 @@ export class UsersService {
   }
 
   /** login by wallet address */
-  async loginByWallet(req: Request, walletAddress: string) {
+  async loginByWallet(req: Request, walletAddress: string): Promise<any> {
     let foundUser = await this.userModel.findOne({walletAddress});
     /** create new user if wallet isn't exist in database */
     if (!foundUser) {
@@ -93,7 +93,7 @@ export class UsersService {
   }
 
   /** verify by email */
-  async verifyEmail(req: Request, verifyUuidDto: VerifyUuidDto) {
+  async verifyEmail(req: Request, verifyUuidDto: VerifyUuidDto): Promise<any> {
     const user = await this.findByVerification(verifyUuidDto.verification);
     await this.setUserAsVerified(user);
     return {
@@ -106,7 +106,7 @@ export class UsersService {
   }
 
   /** follwing user */
-  async followUser(follower, following) {
+  async followUser(following: string, follower: string): Promise<any> {
     try {
       let userFollow = await this.userFollowModel.findOne({follower, following});
       if (!userFollow) {
@@ -122,7 +122,19 @@ export class UsersService {
     }
   }
 
-  async unfollowUser(follower, following) {
+  async getFollowers(userId: string): Promise<any> {
+    try {
+      return await this.userFollowModel
+      .find({ following: userId })
+      .populate('follower', 'fName lName walletAddress email')
+      .exec();
+    } catch (e) {
+      console.log(e)
+			throw new Error('Could not fetch followers.');
+    }
+  }
+
+  async unfollowUser(following: string, follower: string): Promise<any> {
     try {
       let userFollow = await this.userFollowModel.findOne({follower, following});
       if (userFollow) {

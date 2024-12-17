@@ -86,6 +86,15 @@ export class UsersController {
     return await this.usersService.followUser(params.userId, req.user._id);
   }
 
+  @Get(':userId/followers')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({name: 'userId', description: 'userId'})
+  @ApiOperation({summary: 'Getting followed users'})
+  @ApiOkResponse({})
+  async followers(@Param() params) {
+    return await this.usersService.getFollowers(params.userId);
+  }
+
   /** unfollowing user */
   @Post(':userId/unfollow')
   @HttpCode(HttpStatus.OK)

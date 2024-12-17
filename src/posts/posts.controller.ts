@@ -160,6 +160,15 @@ export class PostsController {
 		return await this.postsService.likePost(params.postId, req.user._id);
 	}
 
+	/** getting likers */
+	@Get(':postId/likers')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({ summary: 'Like a post' })
+	@ApiParam({name: 'postId', description: 'id of post'})
+	async likers(@Param() params) {
+		return await this.postsService.getLikers(params.postId);
+	}
+
 	/** unlike post */
 	@Post(':postId/unlike')
 	@HttpCode(HttpStatus.OK)
@@ -175,5 +184,27 @@ export class PostsController {
 		return await this.postsService.unlikePost(params.postId, req.user._id);
 	}
 
-	
+	/** repost */
+	@Post(':postId/repost')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Unlike a post' })
+	@ApiParam({name: 'postId', description: 'id of post'})
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async createRepost(@Param() params, @Request() req) {
+		return await this.postsService.createRepost(params.postId, req.user._id);
+	}
+
+	/** getting all users reposting this post */
+	@Get(':postId/reposters')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({ summary: 'Unlike a post' })
+	@ApiParam({name: 'postId', description: 'id of post'})
+	async reposters(@Param() params) {
+		return await this.postsService.getReposters(params.postId);
+	}
 }

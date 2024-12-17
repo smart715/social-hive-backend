@@ -33,6 +33,11 @@ export const PostSchema = new Schema ({
 		type: Boolean,
 		default: false,
 	},
+	repostId: {
+		type: Schema.Types.ObjectId,
+		ref: 'Post',
+		default: null, // Null if it's not a repost
+	},
 }, {
 	timestamps: true,
 });

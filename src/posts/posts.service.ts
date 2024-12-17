@@ -55,6 +55,19 @@ export class PostsService {
 		}
 	}
 
+	/** getting post likers */
+	async getLikers(postId: string): Promise<any> {
+		try {
+			return await this.likePostModel
+      .find({ postId })
+      .populate('userId', 'fName lName walletAddress email')
+      .exec();
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not fetch likers.');
+		}
+	}
+
 	/** unlike a post */
 	async unlikePost(postId: string, userId: string): Promise<any> {
 		/** check if already liked */
@@ -70,6 +83,43 @@ export class PostsService {
 		} catch (e) {
 			console.log(e)
 			throw new Error('Could not like this post.');
+		}
+	}
+
+	/** repost a post */
+	async createRepost(postId: string, userId: string): Promise<any> {
+		// Check if the original post exists and is not deleted
+		const originalPost = await this.postModel.findOne({
+			_id: postId,
+			isDeleted: false,
+		});
+	
+		if (!originalPost) {
+		throw new NotFoundException('Original post not found or has been deleted');
+		}
+	
+		// Create a repost
+		const repost = new this.postModel({
+			userId,
+			title: originalPost.title,
+			content: originalPost.content,
+			media: originalPost.media,
+			repostId: postId,
+		});
+	
+		return await repost.save();
+	}
+
+	/** getting reposters */
+	async getReposters(postId: string): Promise<any> {
+		try {
+			return await this.postModel
+      .find({ repostId: postId })
+      .populate('userId', 'fName lName walletAddress email')
+      .exec();
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not fetch reposters.');
 		}
 	}
 }

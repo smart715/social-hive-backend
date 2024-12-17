@@ -10,4 +10,5 @@ export interface User extends Document {
     verification: string;
     verified: boolean;
     verificationExpires: Date;
+    followerCount: Number;
 }
