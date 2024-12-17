@@ -8,69 +8,68 @@ import { LikePost } from './interfaces/like.interface';
 
 @Injectable()
 export class PostsService {
-    constructor(
-        @InjectModel('Post') private readonly postModel: Model<Post>,
-        @InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
-    ) { }
+	constructor(
+		@InjectModel('Post') private readonly postModel: Model<Post>,
+		@InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
+	) { }
 
-    /** creating post */
-    async createPost(createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
-        const post = new this.postModel({userId, ...createPostDto, media: mediaUrls});
-        await post.save();
-        return post;
-    }
+	/** creating post */
+	async createPost(createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
+		const post = new this.postModel({userId, ...createPostDto, media: mediaUrls});
+		await post.save();
+		return post;
+	}
 
-    /** getting all posts */
-    async getAllPosts(): Promise<any> {
-        return await this.postModel.find({});
-    }
+	/** getting all posts */
+	async getAllPosts(): Promise<any> {
+		return await this.postModel.find({});
+	}
 
-    /** getting one post from the id */
-    async getOnePost(id: string): Promise<Post> {
-        return await this.postModel.findById(id);
-    }
+	/** getting one post from the id */
+	async getOnePost(id: string): Promise<Post> {
+		return await this.postModel.findById(id);
+	}
 
-    /** updating post from id */
-    async updatePostPut(id: string, createPostDto: CreatePostDto): Promise<Post> {
-        return await this.postModel.findOneAndUpdate({_id: id}, createPostDto);
-    }
+	/** updating post from id */
+	async updatePostPut(id: string, createPostDto: CreatePostDto): Promise<Post> {
+		return await this.postModel.findOneAndUpdate({_id: id}, createPostDto);
+	}
 
-    /** like a post */
-    async likePost(postId: string, userId: string): Promise<any> {
-        /** check if already liked */
-        try {
-            let userLike = await this.likePostModel.findOne({userId, postId});
-            if (!userLike) { /** add new like to a post */
-                userLike = new this.likePostModel({userId, postId});
-                await userLike.save();
-                /** increase the post like count */
-                await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
-                return true;
-            } else { /** remove new like to a post */
-                throw new Error('You already like this post');
-            }
-        } catch (e) {
-            console.log(e)
-            throw new Error('Could not like this post.');
-        }
-    }
+	/** like a post */
+	async likePost(postId: string, userId: string): Promise<any> {
+		/** check if already liked */
+		try {
+			let userLike = await this.likePostModel.findOne({userId, postId});
+			if (!userLike) { /** add new like to a post */
+				userLike = new this.likePostModel({userId, postId});
+				await userLike.save();
+				/** increase the post like count */
+				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
+				return true;
+			} else { /** remove new like to a post */
+				throw new Error('You already like this post');
+			}
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not like this post.');
+		}
+	}
 
-    /** unlike a post */
-    async unlikePost(postId: string, userId: string): Promise<any> {
-        /** check if already liked */
-        try {
-            let userLike = await this.likePostModel.findOne({userId, postId});
-            if (userLike) {
-                await this.likePostModel.findOneAndDelete({userId, postId});
-                await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
-                return true;
-            } else {
-                throw new NotFoundException('Like relationship not found');
-            }
-            return true;
-        } catch (e) {
-            console.log(e)
-            throw new Error('Could not like this post.');
-        }
-    }
+	/** unlike a post */
+	async unlikePost(postId: string, userId: string): Promise<any> {
+		/** check if already liked */
+		try {
+			let userLike = await this.likePostModel.findOne({userId, postId});
+			if (userLike) {
+				await this.likePostModel.findOneAndDelete({userId, postId});
+				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
+				return true;
+			} else {
+				throw new NotFoundException('Like relationship not found');
+			}
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not like this post.');
+		}
+	}
 }

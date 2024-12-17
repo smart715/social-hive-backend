@@ -12,7 +12,7 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   @IsString()
-  @MinLength(5)
+  @MinLength(2)
   @MaxLength(255)
   @Matches(/^[A-Za-z]+$/, { message: 'Name must contain only alphabets' })
   readonly fName: string;
@@ -27,7 +27,7 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   @IsString()
-  @MinLength(5)
+  @MinLength(2)
   @MaxLength(255)
   @Matches(/^[A-Za-z]+$/, { message: 'Name must contain only alphabets' })
   readonly lName: string;
