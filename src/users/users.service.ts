@@ -11,13 +11,13 @@ import { AuthMessage } from './interfaces/auth-message.interface';
 import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
 import { VerifyUuidDto } from './dto/verify-uuid.dto';
 import { v4 } from 'uuid';
-import { addHours } from 'date-fns';
+import { addHours, addMinutes } from 'date-fns';
 import nodemailer from 'nodemailer';
 import { UserFollow } from './schemas/user-follow.schema';
 
 @Injectable()
 export class UsersService {
-  private readonly HOURS_TO_VERIFY = 4;
+  private readonly HOURS_TO_VERIFY = 2;
   private readonly transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
@@ -52,6 +52,7 @@ export class UsersService {
       ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, user._id),
       accessToken: await this.authService.createAccessToken(user._id),
+      signin_method: 'email'
     };
   }
 
@@ -79,6 +80,7 @@ export class UsersService {
     if (!foundUser) {
       foundUser = new this.userModel({
         walletAddress,
+        fName: walletAddress.substring(0, 6)
       });
       await foundUser.save();
     }
@@ -89,17 +91,17 @@ export class UsersService {
       ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
       accessToken: await this.authService.createAccessToken(foundUser._id),
+      signin_method: 'wallet'
     };
   }
 
   /** verify by email */
   async verifyEmail(req: Request, verifyUuidDto: VerifyUuidDto): Promise<any> {
-    const user = await this.findByVerification(verifyUuidDto.verification);
+    const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.userId);
     await this.setUserAsVerified(user);
+    const userInfo = this.buildRegistrationInfo(user);
     return {
-      fName: user.fName,
-      lName: user.lName,
-      email: user.email,
+      ...userInfo,
       accessToken: await this.authService.createAccessToken(user._id),
       refreshToken: await this.authService.createRefreshToken(req, user._id),
     };
@@ -161,7 +163,7 @@ export class UsersService {
   private setRegistrationInfo(user): any {
     // user.verification = v4();
     user.verification = Math.floor(100000 + Math.random() * 900000).toString();
-    user.verificationExpires = addHours(new Date(), this.HOURS_TO_VERIFY);
+    user.verificationExpires = addMinutes(new Date(), this.HOURS_TO_VERIFY);
   }
 
   private buildRegistrationInfo(user): any {
@@ -170,6 +172,7 @@ export class UsersService {
       email: user.email,
       fName: user.fName,
       lName: user.lName,
+      email_verified: user.verified,
       walletAddress: user.walletAddress
     };
     return userRegistrationInfo;
@@ -193,8 +196,8 @@ export class UsersService {
     return match;
   }
 
-  private async findByVerification(verification: string): Promise<User> {
-    const user = await this.userModel.findOne({verification, verified: false, verificationExpires: {$gt: new Date()}});
+  private async findByVerification(verification: string, userId: string): Promise<User> {
+    const user = await this.userModel.findOne({_id: userId, verification, verified: false, verificationExpires: {$gt: new Date()}});
     if (!user) {
       throw new BadRequestException('Bad request.');
     }
@@ -215,7 +218,7 @@ export class UsersService {
         <h1>Email Verification</h1>
         <p>Your OTP for registration is:</p>
         <h2>${verification}</h2>
-        <p>It will expire in ${this.HOURS_TO_VERIFY} hours.</p>
+        <p>It will expire in ${this.HOURS_TO_VERIFY} minutes.</p>
       `,
     };
 

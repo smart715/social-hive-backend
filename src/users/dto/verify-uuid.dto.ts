@@ -3,11 +3,17 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class VerifyUuidDto {
 	@ApiProperty({
-		description: 'uuid to verify user',
-		format: 'uuid',
+		example: '123456',
+		description: 'OTP',
 		uniqueItems: true,
 	})
 	@IsNotEmpty()
-	@IsUUID()
 	readonly verification: string;
+
+	@ApiProperty({
+		description: 'user_id',
+		uniqueItems: true,
+	})
+	@IsNotEmpty()
+	readonly userId: string;
 }
