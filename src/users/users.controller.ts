@@ -13,8 +13,9 @@ import {
 } from '@nestjs/swagger';
 import { WalletSignDto } from './dto/wallet-sign.dto';
 import { VerifySignatureGuard } from 'src/auth/guards/verify-signature.guard';
-import { VerifyUuidDto } from './dto/verify-uuid.dto';
+import { VerifyOTPDto } from './dto/verify-otp.dto';
 import { AuthGuard } from '@nestjs/passport';
+import { ResendOTPDto } from './dto/resend-otp.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -37,8 +38,17 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Verify Email'})
   @ApiOkResponse({})
-  async verifyEmail(@Req() req, @Body() verifyUuidDto: VerifyUuidDto) {
-      return await this.usersService.verifyEmail(req, verifyUuidDto);
+  async verifyEmail(@Req() req, @Body() verifyOTPDto: VerifyOTPDto) {
+      return await this.usersService.verifyEmail(req, verifyOTPDto);
+  }
+
+  /** resend email */
+  @Post('resend-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Resend Verify Email'})
+  @ApiOkResponse({})
+  async resendOTP(@Body() resendOTPDto: ResendOTPDto) {
+      return await this.usersService.resendOTP(resendOTPDto);
   }
 
   /** Signin user */

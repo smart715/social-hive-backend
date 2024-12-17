@@ -9,11 +9,12 @@ import { LoginUserDto } from './dto/login-user.dto';
 import { User } from './interfaces/user.interface';
 import { AuthMessage } from './interfaces/auth-message.interface';
 import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
-import { VerifyUuidDto } from './dto/verify-uuid.dto';
+import { VerifyOTPDto } from './dto/verify-otp.dto';
 import { v4 } from 'uuid';
 import { addHours, addMinutes } from 'date-fns';
 import nodemailer from 'nodemailer';
 import { UserFollow } from './schemas/user-follow.schema';
+import { ResendOTPDto } from './dto/resend-otp.dto';
 
 @Injectable()
 export class UsersService {
@@ -96,7 +97,7 @@ export class UsersService {
   }
 
   /** verify by email */
-  async verifyEmail(req: Request, verifyUuidDto: VerifyUuidDto): Promise<any> {
+  async verifyEmail(req: Request, verifyUuidDto: VerifyOTPDto): Promise<any> {
     const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.userId);
     await this.setUserAsVerified(user);
     const userInfo = this.buildRegistrationInfo(user);
@@ -105,6 +106,15 @@ export class UsersService {
       accessToken: await this.authService.createAccessToken(user._id),
       refreshToken: await this.authService.createRefreshToken(req, user._id),
     };
+  }
+
+  /** resend otp by email */
+  async resendOTP(resendOTPDto: ResendOTPDto): Promise<any> {
+    const user = await this.userModel.findById(resendOTPDto.userId);
+    this.setRegistrationInfo(user);
+    await user.save();
+    await this.sendVerificationEmail(user.email, user.verification);
+    return true;
   }
 
   /** follwing user */

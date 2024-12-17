@@ -1,7 +1,7 @@
-import { IsNotEmpty,  IsUUID } from 'class-validator';
+import { IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class VerifyUuidDto {
+export class VerifyOTPDto {
 	@ApiProperty({
 		example: '123456',
 		description: 'OTP',
