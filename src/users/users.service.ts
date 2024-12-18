@@ -207,9 +207,15 @@ export class UsersService {
   }
 
   private async findByVerification(verification: string, userId: string): Promise<User> {
-    const user = await this.userModel.findOne({_id: userId, verification, verified: false, verificationExpires: {$gt: new Date()}});
+    const user = await this.userModel.findById(userId);
     if (!user) {
-      throw new BadRequestException('Bad request.');
+      throw new NotFoundException('Incorrect User');
+    }
+    if (user.verification != verification) {
+      throw new Error('Incorrect OTP');
+    }
+    if (user.verificationExpires < new Date()) {
+      throw new Error('OTP expired. Try again with new OTP');
     }
     return user;
   }
