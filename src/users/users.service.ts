@@ -212,10 +212,10 @@ export class UsersService {
       throw new NotFoundException('Incorrect User');
     }
     if (user.verification != verification) {
-      throw new Error('Incorrect OTP');
+      throw new BadRequestException('Incorrect OTP');
     }
     if (user.verificationExpires < new Date()) {
-      throw new Error('OTP expired. Try again with new OTP');
+      throw new BadRequestException('OTP expired. Try again with new OTP');
     }
     return user;
   }
