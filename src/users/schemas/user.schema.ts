@@ -3,12 +3,7 @@ import * as validator from 'validator';
 import * as bcrypt from 'bcrypt';
 
 export const UserSchema = new mongoose.Schema ({
-	fName: {
-		type: String,
-		minlength: 2,
-		maxlength: 255,
-	},
-	lName: {
+	fullName: {
 		type: String,
 		minlength: 2,
 		maxlength: 255,
@@ -34,20 +29,25 @@ export const UserSchema = new mongoose.Schema ({
 		type: String,
 	},
 	verification: {
-        type: String,
-        // validate: validator.isUUID,
-    },
-    verified: {
-        type: Boolean,
-        default: false,
-    },
-    verificationExpires: {
-        type: Date,
-        default: Date.now,
-    },
+		type: String,
+	},
+	verified: {
+		type: Boolean,
+		default: false,
+	},
+	verificationExpires: {
+		type: Date,
+		default: Date.now,
+	},
 	followerCount: {
 		type: Number,
 		default: 0
+	},
+	bannerImage: {
+		type: String
+	},
+	profileImage: {
+		type: String
 	}
 }, {
 	timestamps: true,

@@ -6,6 +6,7 @@ import { UsersController } from './users.controller';
 import { AuthModule } from 'src/auth/auth.module';
 import { AuthMessage } from './schemas/auth-message.schema';
 import { UserFollowSchema } from './schemas/user-follow.schema';
+import { S3Service } from 'src/posts/s3.service';
 
 @Module({
   imports: [
@@ -15,6 +16,6 @@ import { UserFollowSchema } from './schemas/user-follow.schema';
     AuthModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService],
+  providers: [UsersService, S3Service],
 })
 export class UsersModule {}

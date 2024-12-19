@@ -1,5 +1,5 @@
 import { LoginUserDto } from './dto/login-user.dto';
-import { Controller, Get, Post, Body, Param, Request, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards, Req, HttpCode, HttpStatus, UseInterceptors, BadRequestException, UploadedFiles } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 import {
@@ -10,18 +10,24 @@ import {
   ApiParam,
   ApiBearerAuth,
   ApiHeader,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
 import { WalletSignDto } from './dto/wallet-sign.dto';
 import { VerifySignatureGuard } from 'src/auth/guards/verify-signature.guard';
 import { VerifyOTPDto } from './dto/verify-otp.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { ResendOTPDto } from './dto/resend-otp.dto';
+import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { S3Service } from 'src/posts/s3.service';
 
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
+    private readonly s3Service: S3Service
   ) {}
 
   /** Register user */
@@ -119,5 +125,70 @@ export class UsersController {
 	})
   async unfollowUser(@Param() params, @Request() req) {
     return await this.usersService.unfollowUser(params.userId, req.user._id);
+  }
+
+  /** update profile */
+  @Post('/update-profile')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({summary: 'Update user profile'})
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+		description: 'Update Profile',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+				fullName: { type: 'string', example: '' },
+				email: { type: 'string', example: '' },
+				walletAddress: { type: 'string', example: '' },
+				bannerImage: {
+          type: 'string',
+          format: 'binary',
+				},
+        profileImage: {
+          type: 'string',
+          format: 'binary',
+				},
+			},
+		},
+	})
+	@UseInterceptors(
+		AnyFilesInterceptor({
+      fileFilter: (req, file, cb) => {
+        const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+        if (file && !allowedMimeTypes.includes(file.mimetype)) {
+          return cb(new BadRequestException(`Unsupported file type: ${file.mimetype}`), false);
+        }
+        cb(null, true);
+      },
+      limits: {
+        fileSize: 8 * 1024 * 1024, // 8 MB per file
+      },
+    }),
+	)
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async updateProfile(
+    @Body() updateProfileDto: UpdateProfileDto,
+    @UploadedFiles() mediaFiles: Express.Multer.File[],
+    @Request() req,
+  ) {
+    // Find bannerImage and profileImage by fieldname
+    let bannerImageUrl, profileImageUrl = '';
+    if (mediaFiles.length > 0) {
+      const bannerImage = mediaFiles.find(file => file.fieldname === 'bannerImage');
+      const profileImage = mediaFiles.find(file => file.fieldname === 'profileImage');
+      if (bannerImage) {
+        bannerImageUrl = await this.s3Service.uploadFileToS3(bannerImage);
+      }
+      if (profileImage) {
+        profileImageUrl = await this.s3Service.uploadFileToS3(profileImage);
+      }
+    }
+    return await this.usersService.updateProfile(req.user._id, updateProfileDto, bannerImageUrl, profileImageUrl);
   }
 }

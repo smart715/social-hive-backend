@@ -15,6 +15,7 @@ import { addHours, addMinutes } from 'date-fns';
 import nodemailer from 'nodemailer';
 import { UserFollow } from './schemas/user-follow.schema';
 import { ResendOTPDto } from './dto/resend-otp.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
@@ -81,7 +82,7 @@ export class UsersService {
     if (!foundUser) {
       foundUser = new this.userModel({
         walletAddress,
-        fName: walletAddress.substring(0, 6)
+        fullName: walletAddress.substring(0, 6)
       });
       await foundUser.save();
     }
@@ -134,11 +135,12 @@ export class UsersService {
     }
   }
 
+  /** get followers */
   async getFollowers(userId: string): Promise<any> {
     try {
       return await this.userFollowModel
       .find({ following: userId })
-      .populate('follower', 'fName lName walletAddress email')
+      .populate('follower', 'fullName walletAddress email')
       .exec();
     } catch (e) {
       console.log(e)
@@ -146,6 +148,7 @@ export class UsersService {
     }
   }
 
+  /** unfollow user */
   async unfollowUser(following: string, follower: string): Promise<any> {
     try {
       let userFollow = await this.userFollowModel.findOne({follower, following});
@@ -160,6 +163,15 @@ export class UsersService {
       throw new Error("Can't follow user");
     }
   }
+
+  /** update profile */
+  async updateProfile(userId: string, updateProfileDto: UpdateProfileDto, bannerImage, profileImage) {
+    await this.userModel.findOneAndUpdate({_id: userId}, {...updateProfileDto, bannerImage, profileImage});
+    return true;
+  }
+
+
+
 
   /** private functions to be used */
 
@@ -180,8 +192,7 @@ export class UsersService {
     const userRegistrationInfo = {
       id: user._id,
       email: user.email,
-      fName: user.fName,
-      lName: user.lName,
+      fullName: user.fullName,
       email_verified: user.verified,
       walletAddress: user.walletAddress
     };

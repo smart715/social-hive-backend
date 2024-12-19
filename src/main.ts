@@ -8,7 +8,7 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // Strip unknown properties
-      forbidNonWhitelisted: true, // Block unknown properties
+      forbidNonWhitelisted: false, // Block unknown properties
       transform: true, // Transform payloads to DTO instances
       exceptionFactory: (errors) => {
         return new BadRequestException(

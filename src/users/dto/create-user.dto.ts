@@ -2,10 +2,10 @@ import { IsNotEmpty, MinLength, MaxLength, Matches, IsEmail, IsString } from 'cl
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
-  // First Name
+  // FullName Name
   @ApiProperty({
     example: 'agora',
-    description: 'The first name of the User',
+    description: 'The fullname of the User',
     format: 'string',
     minLength: 2,
     maxLength: 255,
@@ -15,22 +15,7 @@ export class CreateUserDto {
   @MinLength(2)
   @MaxLength(255)
   @Matches(/^[A-Za-z]+$/, { message: 'Name must contain only alphabets' })
-  readonly fName: string;
-
-  // Last Name
-  @ApiProperty({
-    example: 'agora',
-    description: 'The last name of the User',
-    format: 'string',
-    minLength: 2,
-    maxLength: 255,
-  })
-  @IsNotEmpty()
-  @IsString()
-  @MinLength(2)
-  @MaxLength(255)
-  @Matches(/^[A-Za-z]+$/, { message: 'Name must contain only alphabets' })
-  readonly lName: string;
+  readonly fullName: string;
 
   // Email
   @ApiProperty({

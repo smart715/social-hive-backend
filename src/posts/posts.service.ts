@@ -60,7 +60,7 @@ export class PostsService {
 		try {
 			return await this.likePostModel
       .find({ postId })
-      .populate('userId', 'fName lName walletAddress email')
+      .populate('userId', 'fullName walletAddress email')
       .exec();
 		} catch (e) {
 			console.log(e)
@@ -115,7 +115,7 @@ export class PostsService {
 		try {
 			return await this.postModel
       .find({ repostId: postId })
-      .populate('userId', 'fName lName walletAddress email')
+      .populate('userId', 'fullName walletAddress email')
       .exec();
 		} catch (e) {
 			console.log(e)
