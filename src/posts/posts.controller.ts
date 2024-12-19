@@ -16,12 +16,14 @@ import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { S3Service } from './s3.service';
+import { CommentsService } from 'src/comments/comments.service';
 
 @ApiTags('Posts')
 @Controller('posts')
 export class PostsController {
 	constructor(
 		private readonly postsService: PostsService,
+		private readonly commentsService: CommentsService,
 		private readonly s3Service: S3Service
 	) { }
 
@@ -206,5 +208,14 @@ export class PostsController {
 	@ApiParam({name: 'postId', description: 'id of post'})
 	async reposters(@Param() params) {
 		return await this.postsService.getReposters(params.postId);
+	}
+
+	/** getting all comments */
+	@Get(':postId/comments')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({ summary: 'Get All Comments' })
+	@ApiParam({name: 'postId', description: 'id of post'})
+	async getComments(@Param() params) {
+		return await this.commentsService.getComments(params.postId);
 	}
 }
