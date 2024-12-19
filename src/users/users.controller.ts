@@ -179,7 +179,7 @@ export class UsersController {
   ) {
     // Find bannerImage and profileImage by fieldname
     let bannerImageUrl, profileImageUrl = '';
-    if (mediaFiles.length > 0) {
+    if (mediaFiles && mediaFiles.length > 0) {
       const bannerImage = mediaFiles.find(file => file.fieldname === 'bannerImage');
       const profileImage = mediaFiles.find(file => file.fieldname === 'profileImage');
       if (bannerImage) {
