@@ -206,7 +206,7 @@ export class UsersService {
       fullName: user.fullName,
       email_verified: user.verified,
       walletAddress: user.walletAddress,
-      bannerIamge: user.bannerIamge,
+      bannerIamge: user.bannerImage,
       profileImage: user.profileImage
     };
     return userRegistrationInfo;
