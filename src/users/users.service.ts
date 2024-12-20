@@ -151,7 +151,8 @@ export class UsersService {
   /** get user information */
   async getUserById(userId: string): Promise<any> {
     try {
-      return await this.userModel.findById(userId);
+      const user = await this.userModel.findById(userId);
+      return this.buildRegistrationInfo(user);
     } catch (e) {
       console.log(e)
       throw new Error('Could not fetch followers.');
