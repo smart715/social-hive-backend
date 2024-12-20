@@ -190,7 +190,7 @@ export class PostsController {
 	@Post(':postId/repost')
 	@HttpCode(HttpStatus.OK)
 	@UseGuards(AuthGuard('jwt'))
-	@ApiOperation({ summary: 'Unlike a post' })
+	@ApiOperation({ summary: 'Repost a post' })
 	@ApiParam({name: 'postId', description: 'id of post'})
 	@ApiBearerAuth()
 	@ApiHeader({
