@@ -148,6 +148,16 @@ export class UsersService {
     }
   }
 
+  /** get user information */
+  async getUserById(userId: string): Promise<any> {
+    try {
+      return await this.userModel.findById(userId);
+    } catch (e) {
+      console.log(e)
+      throw new Error('Could not fetch followers.');
+    }
+  }
+
   /** unfollow user */
   async unfollowUser(following: string, follower: string): Promise<any> {
     try {

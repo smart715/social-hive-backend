@@ -128,7 +128,7 @@ export class UsersController {
   }
 
   /** update profile */
-  @Post('/update-profile')
+  @Post('update-profile')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard('jwt'))
   @ApiOperation({summary: 'Update user profile'})
@@ -190,5 +190,14 @@ export class UsersController {
       }
     }
     return await this.usersService.updateProfile(req.user._id, updateProfileDto, bannerImageUrl, profileImageUrl);
+  }
+
+  @Get(':userId')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({name: 'userId', description: 'userId'})
+  @ApiOperation({summary: 'Getting user info by id'})
+  @ApiOkResponse({})
+  async getUserById(@Param() params) {
+    return await this.usersService.getUserById(params.userId);
   }
 }
