@@ -1,16 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { CreatePostDto } from './dto/create-post.dto';
 import { Post } from './interfaces/post.interface';
 import { LikePost } from './interfaces/like.interface';
+import { RepostDto } from './dto/repost.dto';
 
 @Injectable()
 export class PostsService {
 	constructor(
 		@InjectModel('Post') private readonly postModel: Model<Post>,
 		@InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
+		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
 	) { }
 
 	/** creating post */
@@ -22,12 +24,27 @@ export class PostsService {
 
 	/** getting all posts */
 	async getAllPosts(): Promise<any> {
-		return await this.postModel.find({});
+		return await this.postModel.find({}).populate('userId', 'fullName walletAddress email profileImage').exec();
 	}
 
 	/** getting one post from the id */
-	async getOnePost(id: string): Promise<Post> {
-		return await this.postModel.findById(id);
+	async getOnePost(id: string): Promise<any> {
+		const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
+
+		/** Fetch comments for the post */
+		const comments = await this.commentModel
+		.find({ postId: id })
+		.populate('userId', 'fullName walletAddress email profileImage') // Populate user details
+		.populate({
+				path: 'parentCommentId',
+				select: 'content userId', // If you want parent comment details
+		})
+		.exec();
+
+		/** Fetch reposters for the post */
+		const reposters = await this.getReposters(id);
+
+		return {post, comments, reposters};
 	}
 
 	/** updating post from id */
@@ -87,24 +104,43 @@ export class PostsService {
 	}
 
 	/** repost a post */
-	async createRepost(postId: string, userId: string): Promise<any> {
+	async createRepost(repostDto: RepostDto, userId: string): Promise<any> {
 		// Check if the original post exists and is not deleted
 		const originalPost = await this.postModel.findOne({
-			_id: postId,
+			_id: repostDto.postId,
 			isDeleted: false,
 		});
-	
+
+		/** check if original post is existed */
 		if (!originalPost) {
-		throw new NotFoundException('Original post not found or has been deleted');
+			throw new NotFoundException('Original post not found or has been deleted');
 		}
-	
+
+		/** Check if reposter is poster */
+		if (originalPost.userId == userId) {
+			throw new BadRequestException('Poster can not repost');
+		}
+
+		/** check if reposter reposted already */
+		let repost = await this.postModel.findOne({
+			repostId: repostDto.postId,
+			userId
+		});
+		if (repost) {
+			throw new BadRequestException('You reposted already');
+		}
+		
+		originalPost.repostedCount++;
+		await originalPost.save();
+
 		// Create a repost
-		const repost = new this.postModel({
+		repost = new this.postModel({
 			userId,
 			title: originalPost.title,
 			content: originalPost.content,
 			media: originalPost.media,
-			repostId: postId,
+			repostId: repostDto.postId,
+			repostType: repostDto.repostType,
 		});
 	
 		return await repost.save();
@@ -116,6 +152,7 @@ export class PostsService {
 			return await this.postModel
       .find({ repostId: postId })
       .populate('userId', 'fullName walletAddress email')
+			.select('title repostType')
       .exec();
 		} catch (e) {
 			console.log(e)

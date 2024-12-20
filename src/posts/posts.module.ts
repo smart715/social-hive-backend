@@ -7,12 +7,14 @@ import { PostSchema } from './schemas/post.schema';
 import { LikePostSchema } from './schemas/like.schema';
 import { CommentsService } from 'src/comments/comments.service';
 import { CommentSchema } from 'src/comments/schemas/comment.schema';
+import { CommentLikeSchema } from 'src/comments/schemas/comment-like.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature([{name: 'Post', schema: PostSchema}]),
     MongooseModule.forFeature([{name: 'LikePost', schema: LikePostSchema}]),
     MongooseModule.forFeature([{name: 'Comment', schema: CommentSchema}]),
+    MongooseModule.forFeature([{name: 'CommentLike', schema: CommentLikeSchema}]),
   ],
   providers: [PostsService, CommentsService, S3Service],
   controllers: [PostsController]

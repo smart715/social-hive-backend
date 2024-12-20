@@ -1,14 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Comment } from './schemas/comment.schema';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { Post } from 'src/posts/interfaces/post.interface';
+import { CommentLike } from './schemas/comment-like.schema';
 
 @Injectable()
 export class CommentsService {
   constructor(
 		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
+		@InjectModel('CommentLike') private readonly commentLikeModel: Model<CommentLike>,
 		@InjectModel('Post') private readonly postModel: Model<Post>,
 	) { }
 
@@ -27,6 +29,56 @@ export class CommentsService {
 
 	/** get comments */
 	async getComments(postId: string): Promise<any> {
-		return await this.commentModel.find({postId, isDeleted: false});
+		return await this.commentModel.find({postId, isDeleted: false}).populate('userId', 'fullName email walletAddress profileImage').exec();
+	}
+
+	/** like comment */
+	async likeComment(commentId: string, userId: string): Promise<any> {
+		try {
+			let userLike = await this.commentLikeModel.findOne({userId, commentId});
+			if (!userLike) { /** add new like to a comment */
+				userLike = new this.commentLikeModel({userId, commentId});
+				await userLike.save();
+				/** increase the comment like count */
+				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: 1 } });
+				return true;
+			} else { /** remove new like to a comment */
+				throw new BadRequestException('You already like this comment');
+			}
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not like this comment.');
+		}
+	}
+
+	/** getting post likers */
+	async getLikers(commentId: string): Promise<any> {
+		try {
+			return await this.commentLikeModel
+      .find({ commentId })
+      .populate('userId', 'fullName walletAddress email')
+      .exec();
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not fetch likers.');
+		}
+	}
+
+	/** unlike comment */
+	async unlikeComment(commentId: string, userId: string): Promise<any> {
+		/** check if already liked */
+		try {
+			let userLike = await this.commentLikeModel.findOne({userId, commentId});
+			if (userLike) {
+				await this.commentLikeModel.findOneAndDelete({userId, commentId});
+				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: -1 } })
+				return true;
+			} else {
+				throw new NotFoundException('Like relationship not found');
+			}
+		} catch (e) {
+			console.log(e)
+			throw new Error('Could not like this comment.');
+		}
 	}
 }

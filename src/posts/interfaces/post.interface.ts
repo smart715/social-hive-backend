@@ -2,7 +2,7 @@ import { Document } from 'mongoose';
 import { User } from 'src/users/interfaces/user.interface';
 
 export interface Post extends Document {
-	userId: User;
+	userId: string;
 	title: string;
 	content: string;
 	media: [string];
@@ -10,4 +10,6 @@ export interface Post extends Document {
 	commentsCount: Number;
 	isDeleted: Boolean;
 	repostId: string | null;
+	repostType: string | null;
+	repostedCount: number;
 };

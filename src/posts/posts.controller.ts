@@ -17,6 +17,7 @@ import { CreatePostDto } from './dto/create-post.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { S3Service } from './s3.service';
 import { CommentsService } from 'src/comments/comments.service';
+import { RepostDto } from './dto/repost.dto';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -165,7 +166,7 @@ export class PostsController {
 	/** getting likers */
 	@Get(':postId/likers')
 	@HttpCode(HttpStatus.OK)
-	@ApiOperation({ summary: 'Like a post' })
+	@ApiOperation({ summary: 'getting a post likers' })
 	@ApiParam({name: 'postId', description: 'id of post'})
 	async likers(@Param() params) {
 		return await this.postsService.getLikers(params.postId);
@@ -187,24 +188,23 @@ export class PostsController {
 	}
 
 	/** repost */
-	@Post(':postId/repost')
+	@Post('repost')
 	@HttpCode(HttpStatus.OK)
 	@UseGuards(AuthGuard('jwt'))
 	@ApiOperation({ summary: 'Repost a post' })
-	@ApiParam({name: 'postId', description: 'id of post'})
 	@ApiBearerAuth()
 	@ApiHeader({
 		name: 'x-token',
 		description: 'the token we need for auth.'
 	})
-	async createRepost(@Param() params, @Request() req) {
-		return await this.postsService.createRepost(params.postId, req.user._id);
+	async createRepost(@Body() repostDto: RepostDto, @Request() req) {
+		return await this.postsService.createRepost(repostDto, req.user._id);
 	}
 
 	/** getting all users reposting this post */
 	@Get(':postId/reposters')
 	@HttpCode(HttpStatus.OK)
-	@ApiOperation({ summary: 'Unlike a post' })
+	@ApiOperation({ summary: 'getting a posters' })
 	@ApiParam({name: 'postId', description: 'id of post'})
 	async reposters(@Param() params) {
 		return await this.postsService.getReposters(params.postId);

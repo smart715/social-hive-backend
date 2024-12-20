@@ -38,6 +38,14 @@ export const PostSchema = new Schema ({
 		ref: 'Post',
 		default: null, // Null if it's not a repost
 	},
+	repostType: {
+		type: String,
+		default: null, // Null if it's not a repost
+	},
+	repostedCount: {
+		type: Number,
+		default: 0
+	}
 }, {
 	timestamps: true,
 });

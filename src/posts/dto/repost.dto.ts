@@ -1,0 +1,21 @@
+import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional  } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class RepostDto {
+    @ApiProperty({
+        description: 'postId',
+        format: 'string',
+    })
+    @IsNotEmpty()
+    @IsString()
+    readonly postId: string;
+
+    @ApiProperty({
+        example: 'repost type',
+        description: 'Repost type',
+        format: 'string',
+    })
+    @IsNotEmpty()
+    @IsString()
+    readonly repostType: string;
+}
