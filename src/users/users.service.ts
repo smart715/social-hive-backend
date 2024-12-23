@@ -184,10 +184,17 @@ export class UsersService {
     const user = await this.userModel.findById(userId);
     /** check email was changed */
     const updatedData = {...updateProfileDto, bannerImage, profileImage, verified: true};
+    let isEmailChanged = false;
     if (user.email != updateProfileDto.email) {
       updatedData.verified = false;
+      isEmailChanged = true;
     }
     await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
+    
+    /** if email is changed, resend OTP to new email. */
+    if (isEmailChanged) {
+      await this.resendOTP({userId});
+    }
     return true;
   }
 
