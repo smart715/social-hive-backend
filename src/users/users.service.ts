@@ -181,7 +181,13 @@ export class UsersService {
 
   /** update profile */
   async updateProfile(userId: string, updateProfileDto: UpdateProfileDto, bannerImage, profileImage) {
-    await this.userModel.findOneAndUpdate({_id: userId}, {...updateProfileDto, bannerImage, profileImage});
+    const user = await this.userModel.findById(userId);
+    /** check email was changed */
+    const updatedData = {...updateProfileDto, bannerImage, profileImage, verified: true};
+    if (user.email != updateProfileDto.email) {
+      updatedData.verified = false;
+    }
+    await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
     return true;
   }
 

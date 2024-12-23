@@ -13,7 +13,7 @@ export class UpdateProfileDto {
   @IsString()
   @MinLength(2)
   @MaxLength(255)
-  @Matches(/^[A-Za-z]+$/, { message: 'Name must contain only alphabets' })
+  @Matches(/^[A-Za-z\s]+$/, { message: 'Name must contain only alphabets' })
   readonly fullName: string;
 
   // Email

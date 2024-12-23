@@ -22,8 +22,6 @@ export const UserSchema = new mongoose.Schema ({
 	},
 	walletAddress: {
 		type: String,
-		minlength: 6,
-		maxlength: 255,
 	},
 	chain: {
 		type: String,
