@@ -50,7 +50,8 @@ export const UserSchema = new mongoose.Schema ({
 		type: String
 	},
 	signinMethod: {
-		type: String
+		type: String,
+		default: 'email'
 	}
 }, {
 	timestamps: true,
