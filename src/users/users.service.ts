@@ -42,7 +42,7 @@ export class UsersService {
     this.setRegistrationInfo(user);
     await user.save();
     await this.sendVerificationEmail(user.email, user.verification);
-    return this.buildRegistrationInfo(user);
+    return {...this.buildRegistrationInfo(user), sign_in_method: 'email'};
   }
 
   /** login with email&password. */
