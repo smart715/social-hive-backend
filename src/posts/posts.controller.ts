@@ -59,7 +59,6 @@ export class PostsController {
 		schema: {
 			type: 'object',
 			properties: {
-				title: { type: 'string', example: 'Example Title' },
 				content: { type: 'string', example: 'Content example ...' },
 				media: {
 					type: 'array',
@@ -138,8 +137,7 @@ export class PostsController {
 
 		/** save post into database */ 
 		const newPost = await this.postsService.createPost({
-			title: createPostDto.title,
-			content: createPostDto.content,
+			content: createPostDto.content
 		}, mediaUrls, req.user._id)
 
 		return {

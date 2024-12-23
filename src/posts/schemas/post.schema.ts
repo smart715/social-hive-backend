@@ -7,12 +7,6 @@ export const PostSchema = new Schema ({
 		required: true,
 		index: true,
 	},
-	title: {
-		type: String,
-		maxlength: 255,
-		required: true,
-		index: true,
-	},
 	content: {
 		type: String,
 		required: true,

@@ -136,7 +136,6 @@ export class PostsService {
 		// Create a repost
 		repost = new this.postModel({
 			userId,
-			title: originalPost.title,
 			content: originalPost.content,
 			media: originalPost.media,
 			repostId: repostDto.postId,
@@ -152,7 +151,7 @@ export class PostsService {
 			return await this.postModel
       .find({ repostId: postId })
       .populate('userId', 'fullName walletAddress email')
-			.select('title repostType')
+			.select('repostType')
       .exec();
 		} catch (e) {
 			console.log(e)
