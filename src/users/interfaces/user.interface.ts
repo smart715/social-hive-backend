@@ -12,4 +12,5 @@ export interface User extends Document {
     followerCount: Number;
     bannerImage?: string;
     profileImage?: string;
+    signinMethod?: string;
 }

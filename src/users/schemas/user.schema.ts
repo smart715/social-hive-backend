@@ -48,6 +48,9 @@ export const UserSchema = new mongoose.Schema ({
 	},
 	profileImage: {
 		type: String
+	},
+	signinMethod: {
+		type: String
 	}
 }, {
 	timestamps: true,

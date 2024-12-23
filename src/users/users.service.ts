@@ -49,12 +49,13 @@ export class UsersService {
   async login(req: Request, loginUserDto: LoginUserDto) {
     const user = await this.findUserByEmail(loginUserDto.email);
     await this.checkPassword(loginUserDto.password, user);
+    user.signinMethod = 'email';
+    await user.save();
     const userInfo = this.buildRegistrationInfo(user);
     return {
       ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, user._id),
       accessToken: await this.authService.createAccessToken(user._id),
-      signin_method: 'email'
     };
   }
 
@@ -82,8 +83,12 @@ export class UsersService {
     if (!foundUser) {
       foundUser = new this.userModel({
         walletAddress,
-        fullName: walletAddress.substring(0, 6)
+        fullName: walletAddress.substring(0, 6),
+        signinMethod: 'wallet'
       });
+      await foundUser.save();
+    } else {
+      foundUser.signinMethod = 'wallet';
       await foundUser.save();
     }
 
@@ -93,7 +98,6 @@ export class UsersService {
       ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
       accessToken: await this.authService.createAccessToken(foundUser._id),
-      signin_method: 'wallet'
     };
   }
 
@@ -207,7 +211,8 @@ export class UsersService {
       email_verified: user.verified,
       walletAddress: user.walletAddress,
       bannerIamge: user.bannerImage,
-      profileImage: user.profileImage
+      profileImage: user.profileImage,
+      signinMethod: user.signinMethod
     };
     return userRegistrationInfo;
   }
@@ -246,6 +251,7 @@ export class UsersService {
 
   private async setUserAsVerified(user) {
     user.verified = true;
+    user.signinMethod = 'email';
     await user.save();
   }
 
