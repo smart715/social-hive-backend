@@ -44,8 +44,8 @@ export class PostsController {
 	@ApiOperation({summary: 'Get One post',})
 	@ApiParam({name: 'id', description: 'id of post'})
 	@ApiOkResponse({})
-	async getOnePost(@Param() params) {
-		return await this.postsService.getOnePost(params.id);
+	async getOnePost(@Param() params, @Query() getPostDto: GetPostDto) {
+		return await this.postsService.getOnePost(params.id, getPostDto);
 	}
 
 	/** creating post */
@@ -146,6 +146,9 @@ export class PostsController {
 			data: newPost,
 		};
 	}
+
+	/** delete post */
+	// @Get(':postId/delete')
 
 	/** like post */
 	@Post(':postId/like')

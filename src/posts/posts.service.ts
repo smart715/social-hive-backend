@@ -47,8 +47,10 @@ export class PostsService {
 	}
 
 	/** getting one post from the id */
-	async getOnePost(id: string): Promise<any> {
+	async getOnePost(id: string, getPostDto:GetPostDto): Promise<any> {
 		const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
+		const userLike = await this.likePostModel.findOne({userId: getPostDto.userId, postId: id});
+		const postWithLike = {...post.toObject(), likedByUser: userLike ? true : false}
 
 		/** Fetch comments for the post */
 		const comments = await this.commentModel
@@ -63,7 +65,7 @@ export class PostsService {
 		/** Fetch reposters for the post */
 		const reposters = await this.getReposters(id);
 
-		return {post, comments, reposters};
+		return {postWithLike, comments, reposters};
 	}
 
 	/** updating post from id */
