@@ -223,7 +223,7 @@ export class UsersService {
       fullName: user.fullName,
       email_verified: user.verified,
       walletAddress: user.walletAddress,
-      bannerIamge: user.bannerImage,
+      bannerImage: user.bannerImage,
       profileImage: user.profileImage,
       signinMethod: user.signinMethod
     };
