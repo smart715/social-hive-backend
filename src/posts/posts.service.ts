@@ -6,6 +6,7 @@ import { CreatePostDto } from './dto/create-post.dto';
 import { Post } from './interfaces/post.interface';
 import { LikePost } from './interfaces/like.interface';
 import { RepostDto } from './dto/repost.dto';
+import { GetPostDto } from './dto/get-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -23,8 +24,26 @@ export class PostsService {
 	}
 
 	/** getting all posts */
-	async getAllPosts(): Promise<any> {
-		return await this.postModel.find({}).populate('userId', 'fullName walletAddress email profileImage').exec();
+	async getAllPosts(getPostDto: GetPostDto): Promise<any> {
+		const posts = await this.postModel.find({}).populate('userId', 'fullName walletAddress email profileImage').exec();
+
+		// Check if the user has liked each post
+		const postsWithLikes = await Promise.all(
+			posts.map(async (post) => {
+			  // Check if the user has liked this post
+			  const like = await this.likePostModel.findOne({
+					userId: getPostDto.userId,
+					postId: post._id,
+			  });
+		
+			  // Add likedByUser to the post object
+			  return {
+					...post.toObject(),
+					likedByUser: like ? true : false,  // If like exists, user has liked the post
+			  };
+			})
+		);
+		return postsWithLikes;
 	}
 
 	/** getting one post from the id */

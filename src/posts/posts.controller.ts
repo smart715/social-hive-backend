@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Request, Param, HttpCode, HttpStatus, UseGuards, UseInterceptors, BadRequestException, UploadedFiles } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Request, Param, HttpCode, HttpStatus, UseGuards, UseInterceptors, BadRequestException, UploadedFiles, Query } from '@nestjs/common';
 import {
     ApiCreatedResponse,
     ApiOkResponse,
@@ -18,6 +18,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { S3Service } from './s3.service';
 import { CommentsService } from 'src/comments/comments.service';
 import { RepostDto } from './dto/repost.dto';
+import { GetPostDto } from './dto/get-post.dto';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -33,8 +34,8 @@ export class PostsController {
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({summary: 'Get All posts',})
 	@ApiOkResponse({})
-	async getAllPosts() {
-		return await this.postsService.getAllPosts();
+	async getAllPosts(@Query() getPostDto: GetPostDto) {
+		return await this.postsService.getAllPosts(getPostDto);
 	}
 
 	/** get one post from id */
