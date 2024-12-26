@@ -42,6 +42,9 @@ export class S3Service {
 		/** getting video duration using ffmpeg package */
     async getVideoDuration(file: Express.Multer.File): Promise<number> {
         return new Promise((resolve, reject) => {
+            // Set path to ffmpeg and ffprobe binaries if needed
+            ffmpeg.setFfmpegPath('/usr/bin/ffmpeg');  // Replace with actual path
+            ffmpeg.setFfprobePath('/usr/bin/ffprobe');  // Replace with actual path
             const tempFilePath = `/tmp/${Date.now()}-${file.originalname}`;
 
             // Write the file to a temporary location for FFmpeg processing
