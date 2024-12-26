@@ -147,8 +147,118 @@ export class PostsController {
 		};
 	}
 
+	/** creating post */
+	@Post(':postId/update')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Create a post with optional media' })
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		description: 'Create post payload with media upload',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+				content: { type: 'string', example: 'Content example ...' },
+				media: {
+					type: 'array',
+					items: {
+						type: 'string',
+						format: 'binary',
+					},
+				},
+			},
+		},
+	})
+	@UseInterceptors(
+		FilesInterceptor('media', 10, {
+			fileFilter: (req, file, cb) => {
+				/** allowed media types */
+				const allowedMimeTypes = [
+					'image/png',
+					'image/jpeg',
+					'image/jpg',
+					'image/gif',
+					'video/mp4',
+				];
+				if (!allowedMimeTypes.includes(file.mimetype)) {
+					return cb(new BadRequestException('Unsupported file type'), false);
+				}
+				cb(null, true);
+			},
+			/** set the maximum size is 5G */
+			limits: {
+				fileSize: 5 * 1024 * 1024 * 1024, // 5 GB for videos
+			},
+		}),
+	)
+	@ApiParam({name: 'postId', description: 'id of post'})
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async updatePost(
+		@Param() params,
+		@Body() createPostDto: CreatePostDto,
+		@UploadedFiles() mediaFiles: Express.Multer.File[],
+		@Request() req,
+	) {
+		const mediaUrls: string[] = [];
+		for (const media of mediaFiles) {
+			const isImage = media.mimetype.startsWith('image/');
+			if (isImage) {
+				/** the maximum size is 8MB for image */
+				if (media.size > 8 * 1024 * 1024) {
+					throw new BadRequestException('Image size must be smaller than 8 MB.');
+				}
+				// Validate image dimensions
+				// await this.s3Service.validateImageDimensions(media.buffer);
+			}
+	
+			const isVideo = media.mimetype.startsWith('video/');
+			if (isVideo) {
+				/** the minimum size is 75KB */
+				if (media.size < 75 * 1024) {
+					throw new BadRequestException('Video size must be at least 75 KB.');
+				}
+	
+				/** Validate duration */
+				const videoDuration = await this.s3Service.getVideoDuration(media);
+				/** check video duration between 3s to 15mins */
+				if (videoDuration < 3 || videoDuration > 900) {
+					throw new BadRequestException(
+						`Video duration must be between 3 seconds and 15 minutes. Your video duration is ${videoDuration} seconds.`,
+					);
+				}
+			}
+			/** Upload the file to S3 */ 
+			const mediaUrl = await this.s3Service.uploadFileToS3(media);
+			mediaUrls.push(mediaUrl);
+		}
+
+		/** save post into database */ 
+		const newPost = await this.postsService.updatePost(params.postId, createPostDto, mediaUrls, req.user._id)
+
+		return {
+			message: 'Post created',
+			data: newPost,
+		};
+	}
+
 	/** delete post */
-	// @Get(':postId/delete')
+	@Get(':postId/delete')
+	@HttpCode(HttpStatus.OK)
+	@ApiParam({name: 'postId', description: 'id of post'})
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async deletePost(@Param() params, @Request() req) {
+		return await this.postsService.deletePost(params.postId, req.user._id);
+	}
 
 	/** like post */
 	@Post(':postId/like')

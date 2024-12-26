@@ -23,9 +23,14 @@ export class PostsService {
 		return post;
 	}
 
+	/** creating post */
+	async updatePost(postId, createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
+		return await this.postModel.findOneAndUpdate({_id: postId}, {userId, ...createPostDto, media: mediaUrls});
+	}
+
 	/** getting all posts */
 	async getAllPosts(getPostDto: GetPostDto): Promise<any> {
-		const posts = await this.postModel.find({}).populate('userId', 'fullName walletAddress email profileImage').exec();
+		const posts = await this.postModel.find({isDeleted: false}).populate('userId', 'fullName walletAddress email profileImage').exec();
 
 		// Check if the user has liked each post
 		const postsWithLikes = await Promise.all(
@@ -71,6 +76,17 @@ export class PostsService {
 	/** updating post from id */
 	async updatePostPut(id: string, createPostDto: CreatePostDto): Promise<Post> {
 		return await this.postModel.findOneAndUpdate({_id: id}, createPostDto);
+	}
+
+	/** deleteing post from id */
+	async deletePost(id: string, userId): Promise<any> {
+		const post = await this.postModel.findById(id);
+		if (post.userId != userId) {
+			throw new BadRequestException('you are not poster');
+		}
+		post.isDeleted = true;
+		await post.save();
+		return true;
 	}
 
 	/** like a post */
