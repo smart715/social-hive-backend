@@ -280,8 +280,8 @@ export class PostsController {
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: 'getting a post likers' })
 	@ApiParam({name: 'postId', description: 'id of post'})
-	async likers(@Param() params) {
-		return await this.postsService.getLikers(params.postId);
+	async likers(@Param() params, @Query() query: GetPostDto) {
+		return await this.postsService.getLikers(params.postId, query.userId);
 	}
 
 	/** unlike post */

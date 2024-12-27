@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { CreatePostDto } from './dto/create-post.dto';
 import { Post } from './interfaces/post.interface';
 import { LikePost } from './interfaces/like.interface';
 import { RepostDto } from './dto/repost.dto';
 import { GetPostDto } from './dto/get-post.dto';
+import { UserFollow } from 'src/users/schemas/user-follow.schema';
 
 @Injectable()
 export class PostsService {
@@ -14,6 +15,7 @@ export class PostsService {
 		@InjectModel('Post') private readonly postModel: Model<Post>,
 		@InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
 		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
+		@InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
 	) { }
 
 	/** creating post */
@@ -110,12 +112,59 @@ export class PostsService {
 	}
 
 	/** getting post likers */
-	async getLikers(postId: string): Promise<any> {
+	async getLikers(postId: string, userId: string): Promise<any> {
 		try {
-			return await this.likePostModel
-      .find({ postId })
-      .populate('userId', 'fullName walletAddress email')
-      .exec();
+			return this.likePostModel.aggregate([
+				{
+					$match: { postId: new Types.ObjectId(postId) },
+				},
+				{
+					$lookup: {
+						from: 'users',
+						localField: 'userId',
+						foreignField: '_id',
+						as: 'likerDetails',
+					},
+				},
+				{
+					$unwind: '$likerDetails',
+				},
+				{
+					$lookup: {
+						from: 'userfollows',
+						let: { likerId: '$userId', loggedInUserId: new Types.ObjectId(userId) },
+						pipeline: [
+							{
+								$match: {
+									$expr: {
+										$and: [
+											{ $eq: ['$follower', '$$loggedInUserId'] },
+											{ $eq: ['$following', '$$likerId'] },
+										],
+									},
+								},
+							},
+						],
+						as: 'isFollowed',
+					},
+				},
+				{
+					$addFields: {
+						isFollowed: { $cond: { if: { $gt: [{ $size: '$isFollowed' }, 0] }, then: true, else: false } },
+					},
+				},
+				{
+					$project: {
+						_id: 0,
+						userId: '$likerDetails._id',
+						fullName: '$likerDetails.fullName',
+						email: '$likerDetails.email',
+						walletAddress: '$likerDetails.walletAddress',
+						profileImage: '$likerDetails.profileImage',
+						isFollowed: 1,
+					},
+				},
+			]).exec();
 		} catch (e) {
 			console.log(e)
 			throw new Error('Could not fetch likers.');
