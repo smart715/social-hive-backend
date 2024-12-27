@@ -132,7 +132,7 @@ export class UsersService {
         await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
         return true;
       } else {
-        throw new Error("You are already following this user");
+        throw new BadRequestException("You are already following this user");
       }
     } catch (e) {
       throw new Error("Can't follow user");

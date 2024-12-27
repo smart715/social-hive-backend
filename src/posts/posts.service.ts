@@ -103,7 +103,7 @@ export class PostsService {
 				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
 				return true;
 			} else { /** remove new like to a post */
-				throw new Error('You already like this post');
+				throw new BadRequestException('You already like this post');
 			}
 		} catch (e) {
 			console.log(e)
