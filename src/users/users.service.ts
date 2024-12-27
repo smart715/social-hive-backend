@@ -144,11 +144,24 @@ export class UsersService {
     try {
       return await this.userFollowModel
       .find({ following: userId })
-      .populate('follower', 'fullName walletAddress email')
+      .populate('follower', 'fullName walletAddress email profileImage')
       .exec();
     } catch (e) {
       console.log(e)
 			throw new Error('Could not fetch followers.');
+    }
+  }
+
+  /** get followings */
+  async getFollowing(userId: string): Promise<any> {
+    try {
+      return await this.userFollowModel
+      .find({ follower: userId })
+      .populate('following', 'fullName walletAddress email profileImage')
+      .exec();
+    } catch (e) {
+      console.log(e)
+			throw new Error('Could not fetch followings.');
     }
   }
 

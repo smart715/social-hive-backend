@@ -102,6 +102,7 @@ export class UsersController {
     return await this.usersService.followUser(params.userId, req.user._id);
   }
 
+  /** getting folloers */
   @Get(':userId/followers')
   @HttpCode(HttpStatus.OK)
   @ApiParam({name: 'userId', description: 'userId'})
@@ -109,6 +110,16 @@ export class UsersController {
   @ApiOkResponse({})
   async followers(@Param() params) {
     return await this.usersService.getFollowers(params.userId);
+  }
+
+  /** getting followings */
+  @Get(':userId/followings')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({name: 'userId', description: 'userId'})
+  @ApiOperation({summary: 'Getting followed users'})
+  @ApiOkResponse({})
+  async followings(@Param() params) {
+    return await this.usersService.getFollowing(params.userId);
   }
 
   /** unfollowing user */
