@@ -32,7 +32,7 @@ export class PostsService {
 
 	/** getting all posts */
 	async getAllPosts(getPostDto: GetPostDto): Promise<any> {
-		const posts = await this.postModel.find({isDeleted: false}).populate('userId', 'fullName walletAddress email profileImage').sort({ createdAt: -1 }).exec();
+		const posts = await this.postModel.find({isDeleted: false}).populate('userId', 'fullName walletAddress email profileImage').sort({ updatedAt: -1 }).exec();
 
 		// Check if the user has liked each post
 		const postsWithLikes = await Promise.all(
