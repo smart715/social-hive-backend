@@ -34,7 +34,7 @@ async function bootstrap() {
     origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     allowedHeaders: 'Content-Type, Accept, Authorization', 
-    credentials: false,
+    credentials: true,
   });
 
   const config = new DocumentBuilder().setVersion('1.0').build();
