@@ -31,7 +31,7 @@ async function bootstrap() {
 
   /** Enable CORS for all origins */ 
   app.enableCors({
-    origin: 'https://www.agoraswap.io/',
+    origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     allowedHeaders: 'Content-Type, Accept, Authorization', 
     credentials: true,
