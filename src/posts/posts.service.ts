@@ -100,6 +100,9 @@ export class PostsService {
 		const post = await this.postModel.findById(id);
 		console.log(post.userId)
 		console.log(userId)
+		console.log(typeof post.userId)
+		console.log(typeof userId)
+		console.log(post.userId != userId)
 		if (post.userId != userId) {
 			throw new BadRequestException('you are not poster');
 		}
