@@ -98,12 +98,8 @@ export class PostsService {
 	/** deleteing post from id */
 	async deletePost(id: string, userId: string): Promise<any> {
 		const post = await this.postModel.findById(id);
-		console.log(post.userId)
-		console.log(userId)
-		console.log(typeof post.userId)
-		console.log(typeof userId)
-		console.log(post.userId.toString() != userId)
-		if (post.userId != userId) {
+		
+		if (post.userId.toString() != userId) {
 			throw new BadRequestException('you are not poster');
 		}
 		post.isDeleted = true;
