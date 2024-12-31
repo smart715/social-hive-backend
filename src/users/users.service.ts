@@ -140,12 +140,28 @@ export class UsersService {
   }
 
   /** get followers */
-  async getFollowers(userId: string): Promise<any> {
+  async getFollowers(userId: string, signedUser: string): Promise<any> {
     try {
-      return await this.userFollowModel
+      const userFollowers = await this.userFollowModel
       .find({ following: userId })
       .populate('follower', 'fullName walletAddress email profileImage')
       .exec();
+      const followersWithFollowed = await Promise.all(
+        userFollowers.map(async (userFollower) => {
+          // Check if the user has followed this user
+          const follow = await this.userFollowModel.findOne({
+            following: userFollower.follower,
+            follower: signedUser,
+          });
+      
+          // Add isFollowed to the userFollower object
+          return {
+            ...userFollower.toObject(),
+            isFollowed: follow ? true : false,  
+          };
+        })
+      );
+      return followersWithFollowed;
     } catch (e) {
       console.log(e)
 			throw new Error('Could not fetch followers.');

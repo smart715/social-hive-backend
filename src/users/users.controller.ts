@@ -1,5 +1,5 @@
 import { LoginUserDto } from './dto/login-user.dto';
-import { Controller, Get, Post, Body, Param, Request, UseGuards, Req, HttpCode, HttpStatus, UseInterceptors, BadRequestException, UploadedFiles } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards, Req, HttpCode, HttpStatus, UseInterceptors, BadRequestException, UploadedFiles, Query } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 import {
@@ -22,6 +22,8 @@ import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { S3Service } from 'src/posts/s3.service';
 import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
+import { GetPostDto } from 'src/posts/dto/get-post.dto';
+import { SignedUserDto } from './dto/signed-user.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -109,8 +111,8 @@ export class UsersController {
   @ApiParam({name: 'userId', description: 'userId'})
   @ApiOperation({summary: 'Getting followed users'})
   @ApiOkResponse({})
-  async followers(@Param() params) {
-    return await this.usersService.getFollowers(params.userId);
+  async followers(@Param() params, @Query() query: SignedUserDto) {
+    return await this.usersService.getFollowers(params.userId, query.signedUser);
   }
 
   /** getting followings */
