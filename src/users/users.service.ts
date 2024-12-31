@@ -10,12 +10,12 @@ import { User } from './interfaces/user.interface';
 import { AuthMessage } from './interfaces/auth-message.interface';
 import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
 import { VerifyOTPDto } from './dto/verify-otp.dto';
-import { v4 } from 'uuid';
 import { addHours, addMinutes } from 'date-fns';
 import nodemailer from 'nodemailer';
 import { UserFollow } from './schemas/user-follow.schema';
 import { ResendOTPDto } from './dto/resend-otp.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class UsersService {
@@ -216,7 +216,61 @@ export class UsersService {
     return true;
   }
 
+  /** send reset token to user's email */
+  async sendResetPasswordToken(email: string): Promise<boolean> {
+    const user = await this.userModel.findOne({ email });
+    if (!user) {
+      return false;
+    }
 
+    user.resetPasswordToken = Math.floor(100000 + Math.random() * 900000).toString();
+    user.resetPasswordExpires = addMinutes(new Date(), this.HOURS_TO_VERIFY);
+    await user.save();
+
+    await this.sendResetPasswordEmail(email, user.resetPasswordToken);
+    return true;
+  }
+
+  /** reset password */
+  async resetPassword(resetPasswordDto: ResetPasswordDto): Promise<boolean> {
+    const { token, newPassword } = resetPasswordDto;
+    
+    const user = await this.userModel.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() }, // Ensure token is not expired
+    });
+
+    if (!user) {
+      return false; // Invalid or expired token
+    }
+
+    user.password = newPassword;
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    return true;
+  }
+
+  /** change password */
+  async changePassword(userId: string, changePasswordDto: ChangePasswordDto): Promise<boolean> {
+    const { oldPassword, newPassword } = changePasswordDto;
+
+    const user = await this.userModel.findById(userId);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      throw new BadRequestException('Old password is not correct');
+    }
+
+    user.password = changePasswordDto.newPassword;
+    await user.save();
+
+    return true;
+  }
 
 
   /** private functions to be used */
@@ -294,6 +348,27 @@ export class UsersService {
       html: `
         <h1>Email Verification</h1>
         <p>Your OTP for registration is:</p>
+        <h2>${verification}</h2>
+        <p>It will expire in ${this.HOURS_TO_VERIFY} minutes.</p>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.log(error)
+      throw new Error('Could not send verification email.');
+    }
+  }
+
+  private async sendResetPasswordEmail(email: string, verification: string): Promise<void> {
+    const mailOptions = {
+      from: '"Agoria"',
+      to: email,
+      subject: 'Reset Password Verification',
+      html: `
+        <h1>Reset Password Verification</h1>
+        <p>Your OTP for reset password is:</p>
         <h2>${verification}</h2>
         <p>It will expire in ${this.HOURS_TO_VERIFY} minutes.</p>
       `,

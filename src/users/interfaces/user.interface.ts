@@ -13,4 +13,6 @@ export interface User extends Document {
     bannerImage?: string;
     profileImage?: string;
     signinMethod?: string;
+    resetPasswordToken?: string;
+    resetPasswordExpires?: Date;
 }

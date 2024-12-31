@@ -21,6 +21,7 @@ import { ResendOTPDto } from './dto/resend-otp.dto';
 import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { S3Service } from 'src/posts/s3.service';
+import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -214,6 +215,7 @@ export class UsersController {
   }
 
 
+  /** get user information by id */
   @Get(':userId')
   @HttpCode(HttpStatus.OK)
   @ApiParam({name: 'userId', description: 'userId'})
@@ -221,5 +223,48 @@ export class UsersController {
   @ApiOkResponse({})
   async getUserById(@Param() params) {
     return await this.usersService.getUserById(params.userId);
+  }
+
+  /** Endpoint to request a password reset */ 
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Forgot Password'})
+  @ApiOkResponse({})
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    const result = await this.usersService.sendResetPasswordToken(
+      forgotPasswordDto.email,
+    );
+    if (!result) {
+      throw new BadRequestException('User not found');
+    }
+    return true;
+  }
+
+  /** reset password */
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Reset Password'})
+  @ApiOkResponse({})
+  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    const result = await this.usersService.resetPassword(resetPasswordDto);
+    if (!result) {
+      throw new BadRequestException('Invalid or expired token');
+    }
+    return true;
+  }
+
+  /** change password */
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Change Password'})
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOkResponse({})
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async changePassword(@Body() changePasswordDto: ChangePasswordDto, @Request() req) {
+    return await this.usersService.changePassword(req.user._id, changePasswordDto);
   }
 }

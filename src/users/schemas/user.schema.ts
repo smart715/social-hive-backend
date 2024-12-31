@@ -50,7 +50,15 @@ export const UserSchema = new mongoose.Schema ({
 	signinMethod: {
 		type: String,
 		default: 'email'
-	}
+	},
+	resetPasswordToken: {
+		type: String,
+		default: null,
+	},
+	resetPasswordExpires: {
+		type: Date,
+		default: null,
+	},
 }, {
 	timestamps: true,
 });
