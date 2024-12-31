@@ -102,7 +102,7 @@ export class PostsService {
 		console.log(userId)
 		console.log(typeof post.userId)
 		console.log(typeof userId)
-		console.log(post.userId != userId)
+		console.log(post.userId.toString() != userId)
 		if (post.userId != userId) {
 			throw new BadRequestException('you are not poster');
 		}
