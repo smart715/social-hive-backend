@@ -39,4 +39,22 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   readonly walletAddress: string;
+
+  @ApiProperty({
+    example: '',
+    description: 'Profile Image',
+    format: 'string',
+  })
+  @IsOptional()
+  @IsString()
+  readonly profileImage: string;
+
+  @ApiProperty({
+    example: '',
+    description: 'Banner Image',
+    format: 'string',
+  })
+  @IsOptional()
+  @IsString()
+  readonly bannerImage: string;
 }

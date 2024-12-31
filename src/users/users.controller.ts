@@ -189,7 +189,8 @@ export class UsersController {
     @Request() req,
   ) {
     // Find bannerImage and profileImage by fieldname
-    let bannerImageUrl, profileImageUrl = '';
+    let bannerImageUrl: string | null = null;
+    let profileImageUrl: string | null = null;
     if (mediaFiles && mediaFiles.length > 0) {
       const bannerImage = mediaFiles.find(file => file.fieldname === 'bannerImage');
       const profileImage = mediaFiles.find(file => file.fieldname === 'profileImage');
@@ -200,8 +201,16 @@ export class UsersController {
         profileImageUrl = await this.s3Service.uploadFileToS3(profileImage);
       }
     }
+
+    if (updateProfileDto.bannerImage === '') {
+      bannerImageUrl = '';
+    }
+    if (updateProfileDto.profileImage === '') {
+      profileImageUrl = '';
+    }
     return await this.usersService.updateProfile(req.user._id, updateProfileDto, bannerImageUrl, profileImageUrl);
   }
+
 
   @Get(':userId')
   @HttpCode(HttpStatus.OK)

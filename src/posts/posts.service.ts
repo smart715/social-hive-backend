@@ -32,14 +32,24 @@ export class PostsService {
 
 	/** getting all posts */
 	async getAllPosts(getPostDto: GetPostDto): Promise<any> {
-		const posts = await this.postModel.find({isDeleted: false}).populate('userId', 'fullName walletAddress email profileImage').sort({ updatedAt: -1 }).exec();
+		const query: any = { isDeleted: false }; // Base query
+
+		// Add userId to the query if it exists in getPostDto
+		if (getPostDto.userId) {
+			query.userId = getPostDto.userId;
+		}
+		const posts = await this.postModel
+				.find(query)
+				.populate('userId', 'fullName walletAddress email profileImage')
+				.sort({ updatedAt: -1 })
+				.exec();
 
 		// Check if the user has liked each post
 		const postsWithLikes = await Promise.all(
 			posts.map(async (post) => {
 			  // Check if the user has liked this post
 			  const like = await this.likePostModel.findOne({
-					userId: getPostDto.userId,
+					userId: getPostDto.signedUser,
 					postId: post._id,
 			  });
 		
@@ -56,7 +66,7 @@ export class PostsService {
 	/** getting one post from the id */
 	async getOnePost(id: string, getPostDto:GetPostDto): Promise<any> {
 		const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
-		const userLike = await this.likePostModel.findOne({userId: getPostDto.userId, postId: id});
+		const userLike = await this.likePostModel.findOne({userId: getPostDto.signedUser, postId: id});
 		const postWithLike = {...post.toObject(), likedByUser: userLike ? true : false}
 
 		/** Fetch comments for the post */
@@ -73,6 +83,11 @@ export class PostsService {
 		const reposters = await this.getReposters(id);
 
 		return {postWithLike, comments, reposters};
+	}
+
+	/** getting user post */
+	async getUserPost(userId: string): Promise<any> {
+		return await this.postModel.find({isDeleted: false, userId}).populate('userId', 'fullName walletAddress email profileImage').sort({ updatedAt: -1 }).exec();
 	}
 
 	/** updating post from id */
@@ -112,7 +127,7 @@ export class PostsService {
 	}
 
 	/** getting post likers */
-	async getLikers(postId: string, userId: string): Promise<any> {
+	async getLikers(postId: string, signedUser: string): Promise<any> {
 		try {
 			return this.likePostModel.aggregate([
 				{
@@ -132,7 +147,7 @@ export class PostsService {
 				{
 					$lookup: {
 						from: 'userfollows',
-						let: { likerId: '$userId', loggedInUserId: new Types.ObjectId(userId) },
+						let: { likerId: '$userId', loggedInUserId: new Types.ObjectId(signedUser) },
 						pipeline: [
 							{
 								$match: {

@@ -281,7 +281,7 @@ export class PostsController {
 	@ApiOperation({ summary: 'getting a post likers' })
 	@ApiParam({name: 'postId', description: 'id of post'})
 	async likers(@Param() params, @Query() query: GetPostDto) {
-		return await this.postsService.getLikers(params.postId, query.userId);
+		return await this.postsService.getLikers(params.postId, query.signedUser);
 	}
 
 	/** unlike post */
@@ -330,4 +330,6 @@ export class PostsController {
 	async getComments(@Param() params) {
 		return await this.commentsService.getComments(params.postId);
 	}
+
+	
 }
