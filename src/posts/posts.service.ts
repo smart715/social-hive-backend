@@ -27,7 +27,7 @@ export class PostsService {
 
 	/** creating post */
 	async updatePost(postId, createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
-		return await this.postModel.findOneAndUpdate({_id: postId}, {userId, ...createPostDto, media: mediaUrls});
+		return await this.postModel.findOneAndUpdate({_id: postId}, {userId, ...createPostDto, media: mediaUrls, createdAt: new Date()});
 	}
 
 	/** getting all posts */
@@ -41,7 +41,7 @@ export class PostsService {
 		const posts = await this.postModel
 				.find(query)
 				.populate('userId', 'fullName walletAddress email profileImage')
-				.sort({ updatedAt: -1 })
+				.sort({ createdAt: -1 })
 				.exec();
 
 		// Check if the user has liked each post
