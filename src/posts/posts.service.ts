@@ -41,7 +41,7 @@ export class PostsService {
 		const posts = await this.postModel
 				.find(query)
 				.populate('userId', 'fullName walletAddress email profileImage')
-				.sort({ updatedAt: -1 })
+				.sort({ createdAt: -1 })
 				.exec();
 
 		// Check if the user has liked each post
