@@ -153,14 +153,16 @@ export class UsersController {
 				fullName: { type: 'string', example: '' },
 				email: { type: 'string', example: '' },
 				walletAddress: { type: 'string', example: '' },
-				bannerImage: {
-          type: 'string',
-          format: 'binary',
-				},
+        profileImageUrl: { type: 'string', example: '' },
         profileImage: {
           type: 'string',
           format: 'binary',
 				},
+        bannerImageUrl: { type: 'string', example: '' },
+        bannerImage: {
+          type: 'string',
+          format: 'binary',
+        },
 			},
 		},
 	})
@@ -202,10 +204,10 @@ export class UsersController {
       }
     }
 
-    if (updateProfileDto.bannerImage === '') {
+    if (updateProfileDto.bannerImageUrl === '') {
       bannerImageUrl = '';
     }
-    if (updateProfileDto.profileImage === '') {
+    if (updateProfileDto.profileImageUrl === '') {
       profileImageUrl = '';
     }
     return await this.usersService.updateProfile(req.user._id, updateProfileDto, bannerImageUrl, profileImageUrl);

@@ -47,7 +47,7 @@ export class UpdateProfileDto {
   })
   @IsOptional()
   @IsString()
-  readonly profileImage: string;
+  readonly profileImageUrl: string;
 
   @ApiProperty({
     example: '',
@@ -56,5 +56,5 @@ export class UpdateProfileDto {
   })
   @IsOptional()
   @IsString()
-  readonly bannerImage: string;
+  readonly bannerImageUrl: string;
 }
