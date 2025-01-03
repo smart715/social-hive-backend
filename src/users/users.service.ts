@@ -140,19 +140,14 @@ export class UsersService {
 
   /** follwing user */
   async followUser(following: string, follower: string): Promise<any> {
-    try {
-      let userFollow = await this.userFollowModel.findOne({follower, following});
-      if (!userFollow) {
-        userFollow = new this.userFollowModel({follower, following});
-        await userFollow.save();
-        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
-        return true;
-      } else {
-        throw new BadRequestException("You are already following this user");
-      }
-    } catch (e) {
-      console.log(e)
-      throw new Error("Can't follow user");
+    let userFollow = await this.userFollowModel.findOne({follower, following});
+    if (!userFollow) {
+      userFollow = new this.userFollowModel({follower, following});
+      await userFollow.save();
+      await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
+      return true;
+    } else {
+      throw new BadRequestException("You are already following this user");
     }
   }
 
@@ -211,18 +206,13 @@ export class UsersService {
 
   /** unfollow user */
   async unfollowUser(following: string, follower: string): Promise<any> {
-    try {
-      let userFollow = await this.userFollowModel.findOne({follower, following});
-      if (userFollow) {
-        await this.userFollowModel.findOneAndDelete({follower, following});
-        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: -1 } });
-        return true;
-      } else {
-        throw new NotFoundException('Follow relationship not found');
-      }
-    } catch (e) {
-      console.log(e)
-      throw new Error("Can't follow user");
+    let userFollow = await this.userFollowModel.findOne({follower, following});
+    if (userFollow) {
+      await this.userFollowModel.findOneAndDelete({follower, following});
+      await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: -1 } });
+      return true;
+    } else {
+      throw new NotFoundException('Follow relationship not found');
     }
   }
 
