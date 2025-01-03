@@ -135,6 +135,7 @@ export class UsersService {
         throw new BadRequestException("You are already following this user");
       }
     } catch (e) {
+      console.log(e)
       throw new Error("Can't follow user");
     }
   }
@@ -204,6 +205,7 @@ export class UsersService {
         throw new NotFoundException('Follow relationship not found');
       }
     } catch (e) {
+      console.log(e)
       throw new Error("Can't follow user");
     }
   }

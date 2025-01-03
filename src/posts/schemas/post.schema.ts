@@ -27,6 +27,10 @@ export const PostSchema = new Schema ({
 		type: Boolean,
 		default: false,
 	},
+	editedAt: {
+		type: Date,
+		default: null, // Null if never edited
+	},
 	repostId: {
 		type: Schema.Types.ObjectId,
 		ref: 'Post',
