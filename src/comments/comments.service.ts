@@ -12,6 +12,7 @@ export class CommentsService {
 		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
 		@InjectModel('CommentLike') private readonly commentLikeModel: Model<CommentLike>,
 		@InjectModel('Post') private readonly postModel: Model<Post>,
+		@InjectModel('UserFollow') private readonly userFollowModel: Model<Post>,
 	) { }
 
 	/** add comment */
@@ -52,12 +53,28 @@ export class CommentsService {
 	}
 
 	/** getting post likers */
-	async getLikers(commentId: string): Promise<any> {
+	async getLikers(commentId: string, signedUser: string): Promise<any> {
 		try {
-			return await this.commentLikeModel
+			const likers = await this.commentLikeModel
       .find({ commentId })
-      .populate('userId', 'fullName walletAddress email')
+      .populate('userId', 'fullName walletAddress email profileImage')
       .exec();
+			const likersWithFollowed = await Promise.all(
+        likers.map(async (liker) => {
+          // Check if the user has followed this user
+          const follow = await this.userFollowModel.findOne({
+            following: liker.userId,
+            follower: signedUser,
+          });
+      
+          // Add isFollowed to the liker object
+          return {
+            ...liker.toObject(),
+            isFollowed: follow ? true : false,
+          };
+        })
+      );
+			return likersWithFollowed;
 		} catch (e) {
 			console.log(e)
 			throw new Error('Could not fetch likers.');

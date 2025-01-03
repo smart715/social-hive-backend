@@ -1,8 +1,9 @@
-import { Body, Request, Controller, HttpCode, HttpStatus, Post, UseGuards, Get, Param } from '@nestjs/common';
+import { Body, Request, Controller, HttpCode, HttpStatus, Post, UseGuards, Get, Param, Query } from '@nestjs/common';
 import { CommentsService } from './comments.service';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { SignedUserDto } from 'src/users/dto/signed-user.dto';
 
 @Controller('comments')
 export class CommentsController {
@@ -47,8 +48,8 @@ export class CommentsController {
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: 'getting a comment likers' })
 	@ApiParam({name: 'commentId', description: 'id of comment'})
-	async likers(@Param() params) {
-		return await this.commentsService.getLikers(params.commentId);
+	async likers(@Param() params, @Query() signedUserDto: SignedUserDto) {
+		return await this.commentsService.getLikers(params.commentId, signedUserDto.signedUser);
 	}
 
 	/** unlike comment */
