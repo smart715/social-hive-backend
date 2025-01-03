@@ -30,7 +30,34 @@ export class CommentsService {
 
 	/** get comments */
 	async getComments(postId: string): Promise<any> {
-		return await this.commentModel.find({postId, isDeleted: false}).populate('userId', 'fullName email walletAddress profileImage').exec();
+		// Fetch all comments for the given postId
+    const comments = await this.commentModel
+			.find({ postId, isDeleted: false })
+			.populate('userId', 'fullName email walletAddress profileImage')
+			.exec();
+
+    // Transform the flat list of comments into a nested structure
+    const commentMap = new Map();
+
+    // Group comments by their IDs
+    comments.forEach(comment => {
+			commentMap.set(comment._id.toString(), { ...comment.toObject(), replies: [] });
+    });
+    const nestedComments = [];
+
+    comments.forEach(comment => {
+        const parentCommentId = comment.parentCommentId?.toString();
+
+        if (parentCommentId && commentMap.has(parentCommentId)) {
+            // Add the comment as a reply to its parent
+            commentMap.get(parentCommentId).replies.push(commentMap.get(comment._id.toString()));
+        } else {
+            // It's a top-level comment
+            nestedComments.push(commentMap.get(comment._id.toString()));
+        }
+    });
+
+    return nestedComments;
 	}
 
 	/** like comment */
