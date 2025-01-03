@@ -19,6 +19,7 @@ import { S3Service } from './s3.service';
 import { CommentsService } from 'src/comments/comments.service';
 import { RepostDto } from './dto/repost.dto';
 import { GetPostDto } from './dto/get-post.dto';
+import { SignedUserDto } from 'src/users/dto/signed-user.dto';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -327,8 +328,8 @@ export class PostsController {
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: 'Get All Comments' })
 	@ApiParam({name: 'postId', description: 'id of post'})
-	async getComments(@Param() params) {
-		return await this.commentsService.getComments(params.postId);
+	async getComments(@Param() params, @Query() body: SignedUserDto) {
+		return await this.commentsService.getComments(params.postId, body.signedUser);
 	}
 
 	

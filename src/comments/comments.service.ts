@@ -29,23 +29,39 @@ export class CommentsService {
 	}
 
 	/** get comments */
-	async getComments(postId: string): Promise<any> {
+	async getComments(postId: string, signedUser: string): Promise<any> {
 		// Fetch all comments for the given postId
     const comments = await this.commentModel
 			.find({ postId, isDeleted: false })
 			.populate('userId', 'fullName email walletAddress profileImage')
 			.exec();
 
+		const commentsWithLiked = await Promise.all(
+			comments.map(async (comment) => {
+				// Check if the user has followed this user
+				const commentLike = await this.commentLikeModel.findOne({
+					userId: signedUser,
+					commentId: comment._id
+				});
+		
+				// Add isFollowed to the comment object
+				return {
+					...comment.toObject(),
+					likedByUser: commentLike ? true : false,  
+				};
+			})
+		);
+		console.log(commentsWithLiked)
     // Transform the flat list of comments into a nested structure
     const commentMap = new Map();
 
     // Group comments by their IDs
-    comments.forEach(comment => {
-			commentMap.set(comment._id.toString(), { ...comment.toObject(), replies: [] });
+    commentsWithLiked.forEach(comment => {
+			commentMap.set(comment._id.toString(), { ...comment, replies: [] });
     });
     const nestedComments = [];
 
-    comments.forEach(comment => {
+    commentsWithLiked.forEach(comment => {
         const parentCommentId = comment.parentCommentId?.toString();
 
         if (parentCommentId && commentMap.has(parentCommentId)) {
