@@ -16,6 +16,7 @@ import { UserFollow } from './schemas/user-follow.schema';
 import { ResendOTPDto } from './dto/resend-otp.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
+import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 
 @Injectable()
 export class UsersService {
@@ -30,6 +31,7 @@ export class UsersService {
   
   constructor(
     @InjectModel('User') private readonly userModel: Model<User>,
+    @InjectModel('RefreshToken') private readonly refreshTokenModel: Model<RefreshToken>,
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
     @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     private readonly authService: AuthService,
@@ -51,6 +53,20 @@ export class UsersService {
     await this.checkPassword(loginUserDto.password, user);
     user.signinMethod = 'email';
     await user.save();
+    const userInfo = this.buildRegistrationInfo(user);
+    return {
+      ...userInfo,
+      refreshToken: await this.authService.createRefreshToken(req, user._id),
+      accessToken: await this.authService.createAccessToken(user._id),
+    };
+  }
+
+  /** generate token from refresh token */
+  async generateTokenFromRefresh(req: Request, refreshToken: string) {
+    const user = await this.refreshTokenModel.findOne({refreshToken});
+    if (!user) {
+      throw new BadRequestException('Invalid refreshToken');
+    }
     const userInfo = this.buildRegistrationInfo(user);
     return {
       ...userInfo,

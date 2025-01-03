@@ -39,7 +39,7 @@ export class UsersController {
   @ApiOperation({summary: 'Register user'})
   @ApiCreatedResponse({})
   async register(@Body() createUserDto: CreateUserDto) {
-      return await this.usersService.create(createUserDto);
+    return await this.usersService.create(createUserDto);
   }
 
   /** verify email */
@@ -48,7 +48,7 @@ export class UsersController {
   @ApiOperation({summary: 'Verify Email'})
   @ApiOkResponse({})
   async verifyEmail(@Req() req, @Body() verifyOTPDto: VerifyOTPDto) {
-      return await this.usersService.verifyEmail(req, verifyOTPDto);
+    return await this.usersService.verifyEmail(req, verifyOTPDto);
   }
 
   /** resend email */
@@ -57,7 +57,7 @@ export class UsersController {
   @ApiOperation({summary: 'Resend Verify Email'})
   @ApiOkResponse({})
   async resendOTP(@Body() resendOTPDto: ResendOTPDto) {
-      return await this.usersService.resendOTP(resendOTPDto);
+    return await this.usersService.resendOTP(resendOTPDto);
   }
 
   /** Signin user */
@@ -66,7 +66,19 @@ export class UsersController {
   @ApiOperation({summary: 'Login User'})
   @ApiOkResponse({})
   async login(@Req() req, @Body() loginUserDto: LoginUserDto) {
-      return await this.usersService.login(req, loginUserDto);
+    return await this.usersService.login(req, loginUserDto);
+  }
+
+  @Post('refresh-token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Reactive access token from refreshtoken'})
+  @ApiOkResponse({})
+  async generateTokenFromRefresh(@Req() req, @Body() body: { refreshToken: string }) {
+    const { refreshToken } = body;
+    if (!refreshToken) {
+      throw new BadRequestException('Refresh token is required.');
+    }
+    return await this.usersService.generateTokenFromRefresh(req, refreshToken);
   }
 
   /** generated wallet auth message */
