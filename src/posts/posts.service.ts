@@ -110,20 +110,15 @@ export class PostsService {
 	/** like a post */
 	async likePost(postId: string, userId: string): Promise<any> {
 		/** check if already liked */
-		try {
-			let userLike = await this.likePostModel.findOne({userId, postId});
-			if (!userLike) { /** add new like to a post */
-				userLike = new this.likePostModel({userId, postId});
-				await userLike.save();
-				/** increase the post like count */
-				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
-				return true;
-			} else { /** remove new like to a post */
-				throw new BadRequestException('You already like this post');
-			}
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not like this post.');
+		let userLike = await this.likePostModel.findOne({userId, postId});
+		if (!userLike) { /** add new like to a post */
+			userLike = new this.likePostModel({userId, postId});
+			await userLike.save();
+			/** increase the post like count */
+			await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
+			return true;
+		} else { /** remove new like to a post */
+			throw new BadRequestException('You already like this post');
 		}
 	}
 
@@ -190,18 +185,13 @@ export class PostsService {
 	/** unlike a post */
 	async unlikePost(postId: string, userId: string): Promise<any> {
 		/** check if already liked */
-		try {
-			let userLike = await this.likePostModel.findOne({userId, postId});
-			if (userLike) {
-				await this.likePostModel.findOneAndDelete({userId, postId});
-				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
-				return true;
-			} else {
-				throw new NotFoundException('Like relationship not found');
-			}
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not like this post.');
+		let userLike = await this.likePostModel.findOne({userId, postId});
+		if (userLike) {
+			await this.likePostModel.findOneAndDelete({userId, postId});
+			await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
+			return true;
+		} else {
+			throw new NotFoundException('Like relationship not found');
 		}
 	}
 

@@ -62,20 +62,15 @@ export class CommentsService {
 
 	/** like comment */
 	async likeComment(commentId: string, userId: string): Promise<any> {
-		try {
-			let userLike = await this.commentLikeModel.findOne({userId, commentId});
-			if (!userLike) { /** add new like to a comment */
-				userLike = new this.commentLikeModel({userId, commentId});
-				await userLike.save();
-				/** increase the comment like count */
-				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: 1 } });
-				return true;
-			} else { /** remove new like to a comment */
-				throw new BadRequestException('You already like this comment');
-			}
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not like this comment.');
+		let userLike = await this.commentLikeModel.findOne({userId, commentId});
+		if (!userLike) { /** add new like to a comment */
+			userLike = new this.commentLikeModel({userId, commentId});
+			await userLike.save();
+			/** increase the comment like count */
+			await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: 1 } });
+			return true;
+		} else { /** remove new like to a comment */
+			throw new BadRequestException('You already like this comment');
 		}
 	}
 
@@ -111,18 +106,13 @@ export class CommentsService {
 	/** unlike comment */
 	async unlikeComment(commentId: string, userId: string): Promise<any> {
 		/** check if already liked */
-		try {
-			let userLike = await this.commentLikeModel.findOne({userId, commentId});
-			if (userLike) {
-				await this.commentLikeModel.findOneAndDelete({userId, commentId});
-				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: -1 } })
-				return true;
-			} else {
-				throw new NotFoundException('Like relationship not found');
-			}
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not like this comment.');
+		let userLike = await this.commentLikeModel.findOne({userId, commentId});
+		if (userLike) {
+			await this.commentLikeModel.findOneAndDelete({userId, commentId});
+			await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: -1 } })
+			return true;
+		} else {
+			throw new NotFoundException('Like relationship not found');
 		}
 	}
 }
