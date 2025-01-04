@@ -7,12 +7,9 @@ export class UpdateProfileDto {
     example: 'agora',
     description: 'The full name of the User',
     format: 'string',
-    minLength: 2,
-    maxLength: 255,
   })
   @IsString()
-  @MinLength(2)
-  @MaxLength(255)
+  @IsOptional()
   @Matches(/^[A-Za-z\s]+$/, { message: 'Name must contain only alphabets' })
   readonly fullName: string;
 
@@ -22,13 +19,10 @@ export class UpdateProfileDto {
     description: 'The email of the User',
     format: 'email',
     uniqueItems: true,
-    minLength: 5,
-    maxLength: 255,
   })
   @IsString()
-  @MinLength(5)
-  @MaxLength(255)
   @IsEmail()
+  @IsOptional()
   readonly email: string;
 
   @ApiProperty({
