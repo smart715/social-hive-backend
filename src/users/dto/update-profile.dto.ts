@@ -21,7 +21,6 @@ export class UpdateProfileDto {
     uniqueItems: true,
   })
   @IsString()
-  @IsEmail()
   @IsOptional()
   readonly email: string;
 
