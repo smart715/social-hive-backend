@@ -8,6 +8,7 @@ import { LikePost } from './interfaces/like.interface';
 import { RepostDto } from './dto/repost.dto';
 import { GetPostDto } from './dto/get-post.dto';
 import { UserFollow } from 'src/users/schemas/user-follow.schema';
+import { SignedUserDto } from 'src/users/dto/signed-user.dto';
 
 @Injectable()
 export class PostsService {
@@ -64,9 +65,9 @@ export class PostsService {
 	}
 
 	/** getting one post from the id */
-	async getOnePost(id: string, getPostDto:GetPostDto): Promise<any> {
+	async getOnePost(id: string, signedUser: string): Promise<any> {
 		const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
-		const userLike = await this.likePostModel.findOne({userId: getPostDto.signedUser, postId: id});
+		const userLike = await this.likePostModel.findOne({userId: signedUser, postId: id});
 		const postWithLike = {...post.toObject(), likedByUser: userLike ? true : false}
 
 		/** Fetch comments for the post */

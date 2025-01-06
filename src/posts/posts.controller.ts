@@ -45,8 +45,8 @@ export class PostsController {
 	@ApiOperation({summary: 'Get One post',})
 	@ApiParam({name: 'id', description: 'id of post'})
 	@ApiOkResponse({})
-	async getOnePost(@Param() params, @Query() getPostDto: GetPostDto) {
-		return await this.postsService.getOnePost(params.id, getPostDto);
+	async getOnePost(@Param() params, @Query() signedUserDto: SignedUserDto) {
+		return await this.postsService.getOnePost(params.id, signedUserDto.signedUser);
 	}
 
 	/** creating post */
@@ -281,7 +281,7 @@ export class PostsController {
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: 'getting a post likers' })
 	@ApiParam({name: 'postId', description: 'id of post'})
-	async likers(@Param() params, @Query() query: GetPostDto) {
+	async likers(@Param() params, @Query() query: SignedUserDto) {
 		return await this.postsService.getLikers(params.postId, query.signedUser);
 	}
 

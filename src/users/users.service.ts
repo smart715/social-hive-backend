@@ -37,6 +37,17 @@ export class UsersService {
     private readonly authService: AuthService,
   ) {}
 
+  /** check email registered */
+  async checkEmailRegistered(email: string): Promise<Boolean> {
+    const user = await this.userModel.findOne({email, isDeleted: { $ne: true }});
+
+    if (user) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   /** create new user when register */
   async create(createUserDto: CreateUserDto): Promise<User> {
     const user = new this.userModel(createUserDto);

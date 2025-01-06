@@ -22,7 +22,6 @@ import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { S3Service } from 'src/posts/s3.service';
 import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
-import { GetPostDto } from 'src/posts/dto/get-post.dto';
 import { SignedUserDto } from './dto/signed-user.dto';
 
 @ApiTags('Users')
@@ -280,5 +279,23 @@ export class UsersController {
 	})
   async changePassword(@Body() changePasswordDto: ChangePasswordDto, @Request() req) {
     return await this.usersService.changePassword(req.user._id, changePasswordDto);
+  }
+
+  @Post('check-email-registered')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({
+		description: 'Update Profile',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+        email: { type: 'string', example: '' },
+      }
+    }
+  })
+  @ApiOperation({summary: 'Check Email if it is registered'})
+  @ApiOkResponse({})
+  async checkEmailRegistered(@Body() body: {email: string}) {
+    return await this.usersService.checkEmailRegistered(body.email);
   }
 }

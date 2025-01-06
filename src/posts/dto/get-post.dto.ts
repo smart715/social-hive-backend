@@ -21,4 +21,13 @@ export class GetPostDto {
 	@IsOptional()
 	@IsString()
 	readonly userId: string;
+
+	@ApiProperty({
+		description: 'Page number',
+		format: 'number',
+		example: '1',
+		required: false,
+	})
+	@IsString()
+	readonly page: number;
 }

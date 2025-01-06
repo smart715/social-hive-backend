@@ -10,7 +10,6 @@ export class UpdateProfileDto {
   })
   @IsString()
   @IsOptional()
-  @Matches(/^[A-Za-z\s]+$/, { message: 'Name must contain only alphabets' })
   readonly fullName: string;
 
   // Email
