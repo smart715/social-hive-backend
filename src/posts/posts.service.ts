@@ -53,11 +53,14 @@ export class PostsService {
 					userId: getPostDto.signedUser,
 					postId: post._id,
 			  });
+
+				const reposts = await this.postModel.find({repostId: post._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
 		
 			  // Add likedByUser to the post object
 			  return {
 					...post.toObject(),
 					likedByUser: like ? true : false,  // If like exists, user has liked the post
+					reposts
 			  };
 			})
 		);
