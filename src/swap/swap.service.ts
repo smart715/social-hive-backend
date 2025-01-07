@@ -27,17 +27,34 @@ export class SwapService {
 		}
 	}
 
+	/** check allowance */
+	async checkAllowance(walletAddress: string, approveTrxnDto: ApproveTrxnDto) {
+		const url = this.apiRequestUrl(
+			approveTrxnDto.chainId,
+			'/approve/allowance',
+			{walletAddress, tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount}
+		);
+		try {
+			const { data } = await axios.get(url, this.header);
+			console.log(data)
+		} catch (e) {
+			console.log(e)
+			throw new Error('Server Error');
+		}
+	}
+
 	/** getting approve transaction */
   async getApproveTrxn(approveTrxnDto: ApproveTrxnDto) {
 		const url = this.apiRequestUrl(
-				approveTrxnDto.chainId, 
-				'/approve/transaction', 
-				approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.baseTokenAddress}
+			approveTrxnDto.chainId, 
+			'/approve/transaction', 
+			approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.baseTokenAddress}
 		);
 		try {
 			const transaction = await axios.get(url, this.header);
 			return transaction.data;
 		} catch (e) {
+			console.log(e)
 			throw new Error('Server Error');
 		}
 	}

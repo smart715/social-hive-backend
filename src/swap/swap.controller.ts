@@ -28,6 +28,21 @@ export class SwapController {
 		return await this.swapService.tokens(query.chainId);
 	}
 
+	/** getting price */
+	@Post('check-allowance')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({summary: 'Checking allowance of token'})
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	@ApiOkResponse({})
+	async checkAllowance(@Request() req, @Body() approveTrxnDto: ApproveTrxnDto) {
+		return await this.swapService.checkAllowance(req.user.walletAddress, approveTrxnDto);
+	}
+
 	/** get approve transaction */
 	@Post('get-approvetrxn')
 	@HttpCode(HttpStatus.OK)
