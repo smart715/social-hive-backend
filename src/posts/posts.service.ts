@@ -245,6 +245,11 @@ export class PostsService {
 			return await this.postModel
       .find({ repostId: postId })
       .populate('userId', 'fullName walletAddress email profileImage')
+			.populate({
+				path: 'repostId',
+				populate: { path: 'userId', select: 'fullName walletAddress email profileImage' },
+				select: {createdAt: 1, updatedAt: 1}
+			})
       .exec();
 		} catch (e) {
 			console.log(e)
