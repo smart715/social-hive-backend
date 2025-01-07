@@ -1,0 +1,20 @@
+import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional  } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class SwapDto {
+    @ApiProperty({
+        description: 'chain id',
+        format: 'number',
+    })
+    @IsNotEmpty()
+    @IsString()
+    readonly chainId: number;
+
+    @ApiProperty({
+        description: 'src token address',
+        format: 'string',
+    })
+    @IsNotEmpty()
+    @IsString()
+    readonly baseTokenAddress: string;
+}

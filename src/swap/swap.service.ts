@@ -1,0 +1,49 @@
+import { Injectable } from '@nestjs/common';
+import { ApproveTrxnDto } from './dto/approveTrxn.dto';
+import axios from 'axios';
+
+@Injectable()
+export class SwapService {
+	private readonly header = {
+		headers: {
+			Authorization: `Bearer ${process.env.INCH_API_KEY}`,
+			accept: "application/json"
+		},
+		params: {},
+		paramsSerializer: {
+			indexes: null
+		}
+	};
+
+	/** getting tokens which are available for swap */
+	async tokens(chainId: string) {
+		const url = this.apiRequestUrl(chainId, '/tokens', '');
+		try {
+			const res = await axios.get(url, this.header);
+			return res.data;
+		} catch (e) {
+			console.log(e)
+			throw new Error('Server Error');
+		}
+	}
+
+	/** getting approve transaction */
+  async getApproveTrxn(approveTrxnDto: ApproveTrxnDto) {
+		const url = this.apiRequestUrl(
+				approveTrxnDto.chainId, 
+				'/approve/transaction', 
+				approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.baseTokenAddress}
+		);
+		try {
+			const transaction = axios.get(url, this.header);
+			return transaction;
+		} catch (e) {
+			throw new Error('Server Error');
+		}
+	}
+
+	/** private functions */
+	apiRequestUrl(chainId: string, methodName: string, queryParams) {
+		return process.env.INCH_SWAP_API_URL + chainId + methodName + "?" + new URLSearchParams(queryParams).toString();
+	}
+}
