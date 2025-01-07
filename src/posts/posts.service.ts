@@ -54,13 +54,20 @@ export class PostsService {
 					postId: post._id,
 			  });
 
-				const reposts = await this.postModel.find({repostId: post._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+				let reposts = [];
+				let originalPost;
+				if (post.repostId) {
+					originalPost = await this.postModel.findById(post.repostId).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+				} else {
+					reposts = await this.postModel.find({repostId: post._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+				}
 		
 			  // Add likedByUser to the post object
 			  return {
 					...post.toObject(),
 					likedByUser: like ? true : false,  // If like exists, user has liked the post
-					reposts
+					reposts,
+					originalPost
 			  };
 			})
 		);
