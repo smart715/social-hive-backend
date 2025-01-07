@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import axios from 'axios';
 
@@ -23,7 +23,7 @@ export class SwapService {
 			return res.data;
 		} catch (e) {
 			console.log(e)
-			throw new Error('Server Error');
+			throw new BadRequestException(e.message);
 		}
 	}
 
@@ -38,8 +38,7 @@ export class SwapService {
 			const { data } = await axios.get(url, this.header);
 			return data;
 		} catch (e) {
-			console.log(e)
-			throw new Error('Server Error');
+			throw new BadRequestException(e.message);
 		}
 	}
 
@@ -55,7 +54,7 @@ export class SwapService {
 			return transaction.data;
 		} catch (e) {
 			console.log(e)
-			throw new Error('Server Error');
+			throw new BadRequestException(e.message);
 		}
 	}
 
