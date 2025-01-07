@@ -36,7 +36,7 @@ export class SwapService {
 		);
 		try {
 			const { data } = await axios.get(url, this.header);
-			console.log(data)
+			return data;
 		} catch (e) {
 			console.log(e)
 			throw new Error('Server Error');
