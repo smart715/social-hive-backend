@@ -35,8 +35,8 @@ export class SwapService {
 				approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.baseTokenAddress}
 		);
 		try {
-			const transaction = axios.get(url, this.header);
-			return transaction;
+			const transaction = await axios.get(url, this.header);
+			return transaction.data;
 		} catch (e) {
 			throw new Error('Server Error');
 		}
