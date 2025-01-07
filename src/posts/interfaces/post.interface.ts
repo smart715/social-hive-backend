@@ -10,5 +10,6 @@ export interface Post extends Document {
 	isDeleted: Boolean;
 	repostId: string | null;
 	repostType: string | null;
+	repostedThought: string | null;
 	repostedCount: number;
 };

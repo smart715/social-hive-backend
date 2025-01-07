@@ -18,4 +18,13 @@ export class RepostDto {
     @IsNotEmpty()
     @IsString()
     readonly repostType: string;
+
+    @ApiProperty({
+        example: 'repost thought',
+        description: 'Repost thought',
+        format: 'string',
+    })
+    @IsOptional()
+    @IsString()
+    readonly repostedThought: string;
 }

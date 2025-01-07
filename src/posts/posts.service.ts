@@ -233,6 +233,7 @@ export class PostsService {
 			media: originalPost.media,
 			repostId: repostDto.postId,
 			repostType: repostDto.repostType,
+			repostedThought: repostDto.repostedThought
 		});
 	
 		return await repost.save();
@@ -243,8 +244,7 @@ export class PostsService {
 		try {
 			return await this.postModel
       .find({ repostId: postId })
-      .populate('userId', 'fullName walletAddress email')
-			.select('repostType')
+      .populate('userId', 'fullName walletAddress email profileImage')
       .exec();
 		} catch (e) {
 			console.log(e)

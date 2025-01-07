@@ -40,6 +40,10 @@ export const PostSchema = new Schema ({
 		type: String,
 		default: null, // Null if it's not a repost
 	},
+	repostedThought: {
+		type: String,
+		default: null, // Null if it's not a repost
+	},
 	repostedCount: {
 		type: Number,
 		default: 0
