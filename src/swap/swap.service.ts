@@ -25,7 +25,7 @@ export class SwapService {
 	/** getting tokens which are available for swap */
 	async tokens(chainId: string) {
 		const chainTokenList = await this.tokenModel.find({chainId});
-		if (chainTokenList) {
+		if (chainTokenList.length > 0) {
 			return chainTokenList;
 		}
 		const url = this.apiRequestUrl(chainId, '/tokens', '');
