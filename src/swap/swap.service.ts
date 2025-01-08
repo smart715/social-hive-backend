@@ -31,13 +31,23 @@ export class SwapService {
 		const url = this.apiRequestUrl(chainId, '/tokens', '');
 		try {
 			const res = await axios.get(url, this.header);
+			const tokens = res.data.tokens;
 			/** saving tokens in database */
-			await Promise.all(
-				res.data.tokens.map(async (element) => {
-					const token = new this.tokenModel({ ...element, chainId });
+			for (const address in tokens) {
+				if (Object.hasOwnProperty.call(tokens, address)) {
+					const tokenData = tokens[address];
+			
+					// Add the chainId or any additional properties if needed
+					const token = new this.tokenModel({
+						...tokenData,
+						chainId, // Assuming chainId is defined elsewhere
+						address, // Explicitly saving the address from the key
+					});
+			
+					// Save the token to the database
 					await token.save();
-				})
-			);
+				}
+			}
 			return res.data.tokens;
 		} catch (e) {
 			console.log(e)
