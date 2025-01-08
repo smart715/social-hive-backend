@@ -76,6 +76,22 @@ export class SwapService {
 		return topTokens;
 	}
 
+	/** search tokens */
+	async searchTokens(keyword: string) {
+		if (!keyword || typeof keyword !== 'string') {
+			throw new BadRequestException('Invalid keyword');
+		}
+	
+		const tokens = await this.tokenModel.find({
+			$or: [
+				{ symbol: { $regex: keyword, $options: 'i' } }, // Case-insensitive search for `symbol`
+				{ name: { $regex: keyword, $options: 'i' } },   // Case-insensitive search for `name`
+			],
+		}).exec();
+	
+		return tokens;
+	}
+
 	/** check allowance */
 	async checkAllowance(walletAddress: string, approveTrxnDto: ApproveTrxnDto) {
 		const url = this.apiRequestUrl(

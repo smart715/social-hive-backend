@@ -119,6 +119,22 @@ export class SwapController {
 		return await this.swapService.tokens(query.chainId);
 	}
 
+	/** getting tokens by search */
+	@Get('search-token')
+	@HttpCode(HttpStatus.OK)
+	@ApiQuery({
+		name: 'keyword',
+    type: 'string',
+    description: 'keywords',
+    example: '',
+    required: true,
+  })
+	@ApiOperation({summary: 'Getting tokens by keyword'})
+	@ApiOkResponse({})
+	async searchTokens(@Query() query: {keyword: string}) {
+		return await this.swapService.searchTokens(query.keyword);
+	}
+
 	/** getting price */
 	@Post('check-allowance')
 	@HttpCode(HttpStatus.OK)
