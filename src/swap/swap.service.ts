@@ -48,7 +48,8 @@ export class SwapService {
 					await token.save();
 				}
 			}
-			return res.data.tokens;
+			const chainTokenList = await this.tokenModel.find({chainId});
+			return chainTokenList;
 		} catch (e) {
 			console.log(e)
 			throw new BadRequestException(e.message);
