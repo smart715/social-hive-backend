@@ -1,6 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import axios from 'axios';
+import { Token } from './schemas/token.schema';
+import { Model } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
 export class SwapService {
@@ -15,12 +18,27 @@ export class SwapService {
 		}
 	};
 
+	constructor(
+		@InjectModel('Token') private readonly tokenModel: Model<Token>
+	) {}
+
 	/** getting tokens which are available for swap */
 	async tokens(chainId: string) {
+		const chainTokenList = await this.tokenModel.find({chainId});
+		if (chainTokenList) {
+			return chainTokenList;
+		}
 		const url = this.apiRequestUrl(chainId, '/tokens', '');
 		try {
 			const res = await axios.get(url, this.header);
-			return res.data;
+			/** saving tokens in database */
+			await Promise.all(
+				res.data.tokens.map(async (element) => {
+					const token = new this.tokenModel({ ...element, chainId });
+					await token.save();
+				})
+			);
+			return res.data.tokens;
 		} catch (e) {
 			console.log(e)
 			throw new BadRequestException(e.message);
