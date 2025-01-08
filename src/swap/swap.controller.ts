@@ -94,6 +94,15 @@ export class SwapController {
 		];		
 	}
 
+	/** getting top tokens */
+	@Get('top-tokens')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({summary: 'Getting available networks'})
+	@ApiOkResponse({})
+	async topTokens() {
+		return await this.swapService.topTokens();
+	}
+
 	/** getting tokens which are available for swap */
 	@Get('tokens')
 	@HttpCode(HttpStatus.OK)

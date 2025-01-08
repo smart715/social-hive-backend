@@ -57,6 +57,25 @@ export class SwapService {
 		}
 	}
 
+	/** getting top tokens */
+	async topTokens() {
+		const topTokensSymbol = [
+			{chainId: 1, symbol: "ETH"},
+			{chainId: 1, symbol: "USDC"},
+			{chainId: 56, symbol: "BNB"},
+		];
+		const orConditions = topTokensSymbol.map(token => ({
+			chainId: token.chainId,
+			symbol: token.symbol,
+		}));
+	
+		// Query the database using the $or operator to match chainId and symbol
+		const topTokens = await this.tokenModel.find({
+			$or: orConditions,
+		}).exec();
+		return topTokens;
+	}
+
 	/** check allowance */
 	async checkAllowance(walletAddress: string, approveTrxnDto: ApproveTrxnDto) {
 		const url = this.apiRequestUrl(
