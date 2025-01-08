@@ -12,6 +12,88 @@ export class SwapController {
 		private readonly swapService: SwapService,
 	) { }
 
+	/** getting 1inch available networks */
+	@Get('networks')
+	@HttpCode(HttpStatus.OK)
+	@ApiOperation({summary: 'Getting available networks'})
+	@ApiOkResponse({})
+	async networks() {
+		return [
+			{
+				"name": "Ethereum",
+				"chainId": 1,
+				"rpc": ["https://mainnet.infura.io/v3/YOUR_INFURA_PROJECT_ID", "https://rpc.ankr.com/eth"],
+				"logo": "https://cryptologos.cc/logos/ethereum-eth-logo.png"
+			},
+			{
+				"name": "BNB Chain",
+				"chainId": 56,
+				"rpc": ["https://bsc-dataseed.binance.org/", "https://bsc-dataseed1.defibit.io/"],
+				"logo": "https://cryptologos.cc/logos/binance-coin-bnb-logo.png"
+			},
+			{
+				"name": "Polygon",
+				"chainId": 137,
+				"rpc": ["https://polygon-rpc.com/", "https://rpc-mainnet.maticvigil.com/"],
+				"logo": "https://cryptologos.cc/logos/polygon-matic-logo.png"
+			},
+			{
+				"name": "Gnosis Chain",
+				"chainId": 100,
+				"rpc": ["https://rpc.gnosischain.com/", "https://xdai-rpc.gateway.pokt.network/"],
+				"logo": "https://cryptologos.cc/logos/xdai-xdai-logo.png"
+			},
+			{
+				"name": "Avalanche",
+				"chainId": 43114,
+				"rpc": ["https://api.avax.network/ext/bc/C/rpc", "https://rpc.ankr.com/avalanche"],
+				"logo": "https://cryptologos.cc/logos/avalanche-avax-logo.png"
+			},
+			{
+				"name": "Fantom",
+				"chainId": 250,
+				"rpc": ["https://rpc.ftm.tools/", "https://rpcapi.fantom.network"],
+				"logo": "https://cryptologos.cc/logos/fantom-ftm-logo.png"
+			},
+			{
+				"name": "Aurora",
+				"chainId": 1313161554,
+				"rpc": ["https://mainnet.aurora.dev", "https://rpc.ankr.com/aurora"],
+				"logo": "https://aurora.dev/assets/aurora-favicon.png"
+			},
+			{
+				"name": "Klaytn (Kaia)",
+				"chainId": 8217,
+				"rpc": ["https://public-node-api.klaytnapi.com/v1/cypress", "https://klaytn-mainnet-rpc.allthatnode.com:8551"],
+				"logo": "https://cryptologos.cc/logos/klaytn-klay-logo.png"
+			},
+			{
+				"name": "Arbitrum",
+				"chainId": 42161,
+				"rpc": ["https://arb1.arbitrum.io/rpc", "https://rpc.ankr.com/arbitrum"],
+				"logo": "https://cryptologos.cc/logos/arbitrum-arb-logo.png"
+			},
+			{
+				"name": "Optimism",
+				"chainId": 10,
+				"rpc": ["https://mainnet.optimism.io/", "https://rpc.ankr.com/optimism"],
+				"logo": "https://cryptologos.cc/logos/optimism-eth-logo.png"
+			},
+			{
+				"name": "Base",
+				"chainId": 8453,
+				"rpc": ["https://mainnet.base.org"],
+				"logo": "Custom logo needed"
+			},
+			{
+				"name": "zkSync Era",
+				"chainId": 324,
+				"rpc": ["https://mainnet.era.zksync.io"],
+				"logo": "https://zksync.io/images/favicon-32x32.png"
+			}
+		];		
+	}
+
 	/** getting tokens which are available for swap */
 	@Get('tokens')
 	@HttpCode(HttpStatus.OK)
