@@ -27,32 +27,33 @@ export class SwapService {
 		const chainTokenList = await this.tokenModel.find({chainId});
 		if (chainTokenList.length > 0) {
 			return chainTokenList;
-		}
-		const url = this.apiRequestUrl(chainId, '/tokens', '');
-		try {
-			const res = await axios.get(url, this.header);
-			const tokens = res.data.tokens;
-			/** saving tokens in database */
-			for (const address in tokens) {
-				if (Object.hasOwnProperty.call(tokens, address)) {
-					const tokenData = tokens[address];
+		} else {
+			const url = this.apiRequestUrl(chainId, '/tokens', '');
+			try {
+				const res = await axios.get(url, this.header);
+				const tokens = res.data.tokens;
+				/** saving tokens in database */
+				const tokenDocuments = [];
+				for (const address in tokens) {
+					if (Object.hasOwnProperty.call(tokens, address)) {
+						const tokenData = tokens[address];
 			
-					// Add the chainId or any additional properties if needed
-					const token = new this.tokenModel({
-						...tokenData,
-						chainId, // Assuming chainId is defined elsewhere
-						address, // Explicitly saving the address from the key
-					});
-			
-					// Save the token to the database
-					await token.save();
+						tokenDocuments.push({
+							...tokenData,
+							chainId, // Assuming chainId is defined elsewhere
+							address, // Explicitly saving the address from the key
+						});
+					}
 				}
+				if (tokenDocuments.length > 0) {
+					await this.tokenModel.insertMany(tokenDocuments);
+				}
+				const chainTokenList = await this.tokenModel.find({chainId});
+				return chainTokenList;
+			} catch (e) {
+				console.log(e)
+				throw new BadRequestException(e.message);
 			}
-			const chainTokenList = await this.tokenModel.find({chainId});
-			return chainTokenList;
-		} catch (e) {
-			console.log(e)
-			throw new BadRequestException(e.message);
 		}
 	}
 
