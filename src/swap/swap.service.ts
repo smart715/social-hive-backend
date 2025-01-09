@@ -23,7 +23,18 @@ export class SwapService {
 	) {}
 
 	/** getting tokens which are available for swap */
-	async tokens(chainId: string) {
+	async tokens(chainId: string, query: string) {
+		if (query && typeof query === 'string') {
+			const tokens = await this.tokenModel.find({
+			  chainId,
+			  $or: [
+				{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
+				{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
+			  ],
+			}).exec();
+		
+			return tokens;
+		}
 		const chainTokenList = await this.tokenModel.find({chainId});
 		if (chainTokenList.length > 0) {
 			return chainTokenList;
@@ -74,22 +85,6 @@ export class SwapService {
 			$or: orConditions,
 		}).exec();
 		return topTokens;
-	}
-
-	/** search tokens */
-	async searchTokens(keyword: string) {
-		if (!keyword || typeof keyword !== 'string') {
-			throw new BadRequestException('Invalid keyword');
-		}
-	
-		const tokens = await this.tokenModel.find({
-			$or: [
-				{ symbol: { $regex: keyword, $options: 'i' } }, // Case-insensitive search for `symbol`
-				{ name: { $regex: keyword, $options: 'i' } },   // Case-insensitive search for `name`
-			],
-		}).exec();
-	
-		return tokens;
 	}
 
 	/** check allowance */

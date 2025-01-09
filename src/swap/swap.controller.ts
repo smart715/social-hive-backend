@@ -113,26 +113,17 @@ export class SwapController {
     example: '1',
     required: true,
   })
+	@ApiQuery({
+		name: 'query',
+		type: 'string',
+		description: 'The keyword to search for tokens by symbol or name',
+		example: 'ETH',
+		required: false, // Set to false if this query parameter is optional
+	})
 	@ApiOperation({summary: 'Getting tokens'})
 	@ApiOkResponse({})
-	async tokens(@Query() query: {chainId: string}) {
-		return await this.swapService.tokens(query.chainId);
-	}
-
-	/** getting tokens by search */
-	@Get('search-token')
-	@HttpCode(HttpStatus.OK)
-	@ApiQuery({
-		name: 'keyword',
-    type: 'string',
-    description: 'keywords',
-    example: '',
-    required: true,
-  })
-	@ApiOperation({summary: 'Getting tokens by keyword'})
-	@ApiOkResponse({})
-	async searchTokens(@Query() query: {keyword: string}) {
-		return await this.swapService.searchTokens(query.keyword);
+	async tokens(@Query() query: {chainId: string, query: string}) {
+		return await this.swapService.tokens(query.chainId, query.query);
 	}
 
 	/** getting price */
