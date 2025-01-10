@@ -121,9 +121,15 @@ export class SwapController {
 		required: false, // Set to false if this query parameter is optional
 	})
 	@ApiOperation({summary: 'Getting tokens'})
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
 	@ApiOkResponse({})
-	async tokens(@Query() query: {chainId: string, query: string}) {
-		return await this.swapService.tokens(query.chainId, query.query);
+	async tokens(@Request() req, @Query() query: {chainId: string, query: string}) {
+		return await this.swapService.tokens(query.chainId, query.query, req.user.walletAddress);
 	}
 
 	/** getting price */
@@ -139,6 +145,30 @@ export class SwapController {
 	@ApiOkResponse({})
 	async checkAllowance(@Request() req, @Body() approveTrxnDto: ApproveTrxnDto) {
 		return await this.swapService.checkAllowance(req.user.walletAddress, approveTrxnDto);
+	}
+
+	/** getting balance and price */
+	@Post('balance')
+	@HttpCode(HttpStatus.OK)
+	@ApiBody({
+		description: 'Getting balance',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+        chainId: { type: 'string', example: '' },
+      }
+    }
+  })
+	@ApiOperation({summary: 'getting price and balance of a chainid tokens'})
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getBalance(@Request() req, @Body() body: {chainId: string}) {
+		return await this.swapService.getBalance(req.user.walletAddress, body.chainId);
 	}
 
 	/** get approve transaction */

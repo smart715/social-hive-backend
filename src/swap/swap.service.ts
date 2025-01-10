@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Token } from './schemas/token.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
+import { delay } from 'src/utils';
 
 @Injectable()
 export class SwapService {
@@ -23,7 +24,7 @@ export class SwapService {
 	) {}
 
 	/** getting tokens which are available for swap */
-	async tokens(chainId: string, query: string) {
+	async tokens(chainId: string, query: string, walletAddress: string) {
 		let queryStr;
 		if (chainId && typeof query === 'string') {
 			queryStr.chainId = chainId;
@@ -34,21 +35,25 @@ export class SwapService {
 				{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
 			];
 		}
-		const chainTokenList = await this.tokenModel.find(queryStr);
-		// if (query && typeof query === 'string') {
-		// 	const tokens = await this.tokenModel.find({
-		// 	  chainId,
-		// 	  $or: [
-		// 		{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
-		// 		{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
-		// 	  ],
-		// 	}).exec();
+		const chainTokenList = await this.tokenModel.find(queryStr).limit(10).skip(0).exec();
 		
-		// 	return tokens;
-		// }
-		// const chainTokenList = await this.tokenModel.find({chainId});
 		if (chainTokenList.length > 0) {
-			return chainTokenList;
+			/** getting balance and price for tokens */
+			const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
+			const priceUrl = `${process.env.INCH_PRICE_API_URL}${chainId}`;
+			const {data: balances} = await axios.get(balanceUrl, this.header);
+			await delay(1000);
+			const {data: prices} = await axios.get(priceUrl, this.header);
+			const updatedChainTokenList = chainTokenList.map(token => {
+				const balance = balances[token.address] || "0";
+				const price = prices[token.address] || "0";
+				return {
+					...token.toObject(),
+					balance,
+					price,
+				};
+			});
+			return updatedChainTokenList;
 		} else {
 			const url = this.apiRequestUrl(chainId, '/tokens', '');
 			try {
@@ -74,7 +79,10 @@ export class SwapService {
 				return chainTokenList;
 			} catch (e) {
 				console.log(e)
-				throw new BadRequestException(e.message);
+				if (e.message) 
+					throw new BadRequestException(e.message);
+				else
+					throw new Error('server failed');
 			}
 		}
 	}
@@ -109,7 +117,11 @@ export class SwapService {
 			const { data } = await axios.get(url, this.header);
 			return data;
 		} catch (e) {
-			throw new BadRequestException(e.message);
+			console.log(e)
+			if (e.message) 
+				throw new BadRequestException(e.message);
+			else
+				throw new Error('server failed');
 		}
 	}
 
@@ -125,7 +137,27 @@ export class SwapService {
 			return transaction.data;
 		} catch (e) {
 			console.log(e)
-			throw new BadRequestException(e.message);
+			if (e.message) 
+				throw new BadRequestException(e.message);
+			else
+				throw new Error('server failed');
+		}
+	}
+
+	/** getting price and balance api */
+	async getBalance(walletAddress, chainId) {
+		const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
+		const priceUrl = `${process.env.INCH_PRICE_API_URL}${chainId}`;
+		try {
+			const {data: balances} = await axios.get(balanceUrl, this.header);
+			// const {data: prices} = await axios.get(priceUrl, this.header);
+			return {balances}
+		} catch(e) {
+			console.log(e)
+			if (e.message) 
+				throw new BadRequestException(e.message);
+			else
+				throw new Error('server failed');
 		}
 	}
 
