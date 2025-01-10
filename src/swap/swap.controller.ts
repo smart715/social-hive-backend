@@ -111,7 +111,7 @@ export class SwapController {
     type: 'string',
     description: 'The chain ID for which to fetch tokens',
     example: '1',
-    required: true,
+    required: false,
   })
 	@ApiQuery({
 		name: 'query',

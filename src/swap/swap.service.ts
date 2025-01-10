@@ -24,18 +24,29 @@ export class SwapService {
 
 	/** getting tokens which are available for swap */
 	async tokens(chainId: string, query: string) {
+		let queryStr;
+		if (chainId && typeof query === 'string') {
+			queryStr.chainId = chainId;
+		}
 		if (query && typeof query === 'string') {
-			const tokens = await this.tokenModel.find({
-			  chainId,
-			  $or: [
+			queryStr.$or = [
 				{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
 				{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
-			  ],
-			}).exec();
-		
-			return tokens;
+			];
 		}
-		const chainTokenList = await this.tokenModel.find({chainId});
+		const chainTokenList = await this.tokenModel.find(queryStr);
+		// if (query && typeof query === 'string') {
+		// 	const tokens = await this.tokenModel.find({
+		// 	  chainId,
+		// 	  $or: [
+		// 		{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
+		// 		{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
+		// 	  ],
+		// 	}).exec();
+		
+		// 	return tokens;
+		// }
+		// const chainTokenList = await this.tokenModel.find({chainId});
 		if (chainTokenList.length > 0) {
 			return chainTokenList;
 		} else {
