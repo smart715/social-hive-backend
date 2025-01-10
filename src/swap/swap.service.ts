@@ -25,7 +25,7 @@ export class SwapService {
 
 	/** getting tokens which are available for swap */
 	async tokens(chainId: string, query: string, walletAddress: string) {
-		let queryStr;
+		let queryStr: any = {};
 		if (chainId && typeof query === 'string') {
 			queryStr.chainId = chainId;
 		}
