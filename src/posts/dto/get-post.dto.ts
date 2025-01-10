@@ -1,5 +1,6 @@
-import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional  } from 'class-validator';
+import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional, IsNumber  } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class GetPostDto {
 	@ApiProperty({
@@ -25,9 +26,22 @@ export class GetPostDto {
 	@ApiProperty({
 		description: 'Page number',
 		format: 'number',
-		example: '1',
+		example: 1,
 		required: false,
 	})
-	@IsString()
-	readonly page: number;
+	@IsOptional()
+	@Type(() => Number)
+	@IsNumber()
+	readonly pageNum: number;
+
+	@ApiProperty({
+		description: 'Page length',
+		format: 'number',
+		example: 10,
+		required: false,
+	})
+	@IsOptional()
+	@Type(() => Number)
+	@IsNumber()
+	readonly pageLength: number;
 }

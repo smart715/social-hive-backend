@@ -43,6 +43,8 @@ export class PostsService {
 				.find(query)
 				.populate('userId', 'fullName walletAddress email profileImage')
 				.sort({ createdAt: -1 })
+				.skip((getPostDto.pageNum - 1) * getPostDto.pageLength) 
+			  .limit(getPostDto.pageLength) 
 				.exec();
 
 		// Check if the user has liked each post

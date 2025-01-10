@@ -94,7 +94,7 @@ export class SwapService {
 		// Query the database using the $or operator to match chainId and symbol
 		const topTokens = await this.tokenModel.find({
 			$or: orConditions,
-		}).exec();
+		}).select({chainId: 1, address: 1, symbol: 1, decimals: 1, name: 1, logoURI: 1}).exec();
 		return topTokens;
 	}
 
