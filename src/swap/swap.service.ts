@@ -26,13 +26,24 @@ export class SwapService {
 	/** getting tokens which are available for swap */
 	async tokens(chainId: string, query: string, walletAddress: string) {
 		let queryStr: any = {};
-		if (chainId && typeof query === 'string') {
+		if (chainId && query && typeof query === 'string') {
+			queryStr.$and = [
+				{ chainId }, // Add chainId condition
+				{
+					$or: [
+						{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
+						{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
+					],
+				},
+			];
+		} else if (chainId) {
+			// If only chainId exists, use it directly
 			queryStr.chainId = chainId;
-		}
-		if (query && typeof query === 'string') {
+		} else if (query && typeof query === 'string') {
+			// If only query exists, use the `$or` condition
 			queryStr.$or = [
-				{ symbol: { $regex: query, $options: 'i' } }, // Case-insensitive search for `symbol`
-				{ name: { $regex: query, $options: 'i' } },   // Case-insensitive search for `name`
+				{ symbol: { $regex: query, $options: 'i' } },
+				{ name: { $regex: query, $options: 'i' } },
 			];
 		}
 		const chainTokenList = await this.tokenModel.find(queryStr).limit(10).skip(0).exec();
@@ -88,7 +99,7 @@ export class SwapService {
 	}
 
 	/** getting top tokens */
-	async topTokens() {
+	async topTokens(chainId: string) {
 		const topTokensSymbol = [
 			{chainId: 1, symbol: "ETH"},
 			{chainId: 1, symbol: "USDC"},

@@ -98,9 +98,16 @@ export class SwapController {
 	@Get('top-tokens')
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({summary: 'Getting available networks'})
+	@ApiQuery({
+		name: 'chainId',
+    type: 'string',
+    description: 'The chain ID for which to fetch tokens',
+    example: '1',
+    required: false,
+  })
 	@ApiOkResponse({})
-	async topTokens() {
-		return await this.swapService.topTokens();
+	async topTokens(@Query() query: {chainId: string}) {
+		return await this.swapService.topTokens(query.chainId);
 	}
 
 	/** getting tokens which are available for swap */
