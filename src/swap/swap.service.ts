@@ -46,7 +46,7 @@ export class SwapService {
 				{ name: { $regex: query, $options: 'i' } },
 			];
 		}
-		const chainTokenList = await this.tokenModel.find(queryStr).limit(10).skip(0).exec();
+		const chainTokenList = await this.tokenModel.find(queryStr).exec();
 		
 		if (chainTokenList.length > 0) {
 			/** getting balance and price for tokens */
