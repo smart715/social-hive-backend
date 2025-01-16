@@ -84,7 +84,7 @@ export class SwapController {
 	}
 
 	/** getting balance and price */
-	@Post('balance')
+	@Post('get-price')
 	@HttpCode(HttpStatus.OK)
 	@ApiBody({
 		description: 'Getting balance',
@@ -93,18 +93,17 @@ export class SwapController {
 			type: 'object',
 			properties: {
         chainId: { type: 'string', example: '' },
+        tokens: {
+					type: 'array',
+					items: { type: 'string' },
+					example: [''], // Example array for tokens
+				},
       }
     }
   })
 	@ApiOperation({summary: 'getting price and balance of a chainid tokens'})
-	@UseGuards(AuthGuard('jwt'))
-	@ApiBearerAuth()
-	@ApiHeader({
-		name: 'x-token',
-		description: 'the token we need for auth.'
-	})
-	async getBalance(@Request() req, @Body() body: {chainId: string}) {
-		return await this.swapService.getBalance(req.user.walletAddress, body.chainId);
+	async getBalance(@Body() body: {chainId: string, tokens: [string]}) {
+		return await this.swapService.getTokensPrice(body.chainId, body.tokens);
 	}
 
 	/** get approve transaction */

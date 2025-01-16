@@ -171,6 +171,23 @@ export class SwapService {
 		}
 	}
 
+	/** get tokens prices */
+	async getTokensPrice(chainId: string, tokens: [string]) {
+		const tokensStr = tokens.join(",");
+		const url = `${process.env.INCH_PRICE_API_URL}${chainId}/${tokensStr}`;
+		try {
+			const {data: prices} = await axios.get(url, this.header);
+			// const {data: prices} = await axios.get(priceUrl, this.header);
+			return {prices}
+		} catch(e) {
+			console.log(e)
+			if (e.message) 
+				throw new BadRequestException(e.message);
+			else
+				throw new Error('server failed');
+		}
+	}
+
 	/** private functions */
 	apiRequestUrl(chainId: string, methodName: string, queryParams) {
 		return process.env.INCH_SWAP_API_URL + chainId + methodName + "?" + new URLSearchParams(queryParams).toString();
