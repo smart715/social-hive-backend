@@ -8,6 +8,7 @@ import { AuthMessage } from './schemas/auth-message.schema';
 import { UserFollowSchema } from './schemas/user-follow.schema';
 import { S3Service } from 'src/posts/s3.service';
 import { RefreshTokenSchema } from 'src/auth/schemas/refresh-token.schema';
+import { IpfsService } from 'src/ipfs/ipfs.service';
 
 @Module({
   imports: [
@@ -18,6 +19,6 @@ import { RefreshTokenSchema } from 'src/auth/schemas/refresh-token.schema';
     AuthModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService, S3Service],
+  providers: [UsersService, S3Service, IpfsService],
 })
 export class UsersModule {}

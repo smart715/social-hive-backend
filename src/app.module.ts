@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
 import { SwapModule } from './swap/swap.module';
+import { IpfsService } from './ipfs/ipfs.service';
 
 @Module({
   imports: [
@@ -20,6 +21,6 @@ import { SwapModule } from './swap/swap.module';
     SwapModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, IpfsService],
 })
 export class AppModule {}

@@ -17,6 +17,7 @@ import { ResendOTPDto } from './dto/resend-otp.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
+import { IpfsService } from 'src/ipfs/ipfs.service';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +36,7 @@ export class UsersService {
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
     @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     private readonly authService: AuthService,
+    private readonly ipfsService: IpfsService
   ) {}
 
   /** check email registered */
@@ -54,6 +56,7 @@ export class UsersService {
     await this.isEmailUnique(user.email);
     this.setRegistrationInfo(user);
     await user.save();
+    
     await this.sendVerificationEmail(user.email, user.verification);
     return {...this.buildRegistrationInfo(user)};
   }
@@ -105,6 +108,8 @@ export class UsersService {
 
   /** login by wallet address */
   async loginByWallet(req: Request, walletAddress: string): Promise<any> {
+    /** check the cid for wallet address from the contract */
+    
     let foundUser = await this.userModel.findOne({walletAddress});
     /** create new user if wallet isn't exist in database */
     if (!foundUser) {
@@ -119,12 +124,17 @@ export class UsersService {
       await foundUser.save();
     }
 
+    /** save data to ipfs */
+    const data = this.buildIpfsInfo(foundUser);
+    const cid = await this.ipfsService.upload(data);
+
     const userInfo = this.buildRegistrationInfo(foundUser);
 
     return {
       ...userInfo,
       refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
       accessToken: await this.authService.createAccessToken(foundUser._id),
+      cid
     };
   }
 
@@ -237,18 +247,34 @@ export class UsersService {
       profileImage: profileImage === '' ? null : profileImage ?? user.profileImage,
       verified: true
     };
+    
+    /** check email is changed */
     let isEmailChanged = false;
     if (user.email != updateProfileDto.email) {
       updatedData.verified = false;
       isEmailChanged = true;
     }
-    await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
+
+    /** check wallet is changed */
+    let isWalletChanged = false;
+    if (user.walletAddress != updateProfileDto.walletAddress) {
+      isWalletChanged = true;
+    }
+
+    const updatedUser = await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
     
     /** if email is changed, resend OTP to new email. */
     if (isEmailChanged) {
       await this.resendOTP({userId});
     }
-    return true;
+
+    /** if wallet is changed, save user data to ipfs */
+    if (isWalletChanged) {
+      const data = this.buildIpfsInfo(updatedUser);
+      const cid = await this.ipfsService.upload(data);
+      return {success: true, cid};
+    }
+    return {success: true};
   }
 
   /** send reset token to user's email */
@@ -335,6 +361,17 @@ export class UsersService {
       signinMethod: user.signinMethod
     };
     return userRegistrationInfo;
+  }
+
+  private buildIpfsInfo(user): any {
+    return {
+      id: user._id,
+      walletAddress: user.walletAddress,
+      fullName: user.fullName,
+      email: user.email,
+      bannerImage: user.bannerImage,
+      profileImage: user.profileImage,
+    }
   }
 
   private async findUserByEmail(email: string): Promise<User> {

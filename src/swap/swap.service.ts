@@ -42,15 +42,15 @@ export class SwapService {
 			const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
 			const priceUrl = `${process.env.INCH_PRICE_API_URL}${chainId}`;
 			const {data: balances} = await axios.get(balanceUrl, this.header);
-			await delay(1000);
-			const {data: prices} = await axios.get(priceUrl, this.header);
+			// await delay(1000);
+			// const {data: prices} = await axios.get(priceUrl, this.header);
 			const updatedChainTokenList = chainTokenList.map(token => {
 				const balance = balances[token.address] || "0";
-				const price = prices[token.address] || "0";
+				// const price = prices[token.address] || "0";
 				return {
 					...token.toObject(),
 					balance,
-					price,
+					// price,
 				};
 			});
 			return updatedChainTokenList;
