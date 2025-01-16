@@ -244,13 +244,7 @@ export class UsersController {
   @ApiOperation({summary: 'Forgot Password'})
   @ApiOkResponse({})
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
-    const result = await this.usersService.sendResetPasswordToken(
-      forgotPasswordDto.email,
-    );
-    if (!result) {
-      throw new BadRequestException('User not found');
-    }
-    return true;
+    return await this.usersService.sendResetPasswordToken(forgotPasswordDto.email);
   }
 
   /** reset password */

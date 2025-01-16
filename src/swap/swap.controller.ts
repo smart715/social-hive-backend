@@ -20,7 +20,7 @@ export class SwapController {
 	@ApiOperation({summary: 'Getting available networks'})
 	@ApiOkResponse({})
 	async networks() {
-		return this.networklist;		
+		return this.networklist;
 	}
 
 	/** getting top tokens */

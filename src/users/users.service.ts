@@ -278,10 +278,10 @@ export class UsersService {
   }
 
   /** send reset token to user's email */
-  async sendResetPasswordToken(email: string): Promise<boolean> {
+  async sendResetPasswordToken(email: string): Promise<any> {
     const user = await this.userModel.findOne({ email });
     if (!user) {
-      return false;
+      throw new BadRequestException('Email is not available');
     }
 
     user.resetPasswordToken = Math.floor(100000 + Math.random() * 900000).toString();
@@ -289,7 +289,7 @@ export class UsersService {
     await user.save();
 
     await this.sendResetPasswordEmail(email, user.resetPasswordToken);
-    return true;
+    return user;
   }
 
   /** reset password */
