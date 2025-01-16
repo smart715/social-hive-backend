@@ -5,6 +5,7 @@ import { Token } from './schemas/token.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { delay } from 'src/utils';
+import { topTokens } from './swap.constant';
 
 @Injectable()
 export class SwapService {
@@ -18,6 +19,7 @@ export class SwapService {
 			indexes: null
 		}
 	};
+	private readonly topTokenList = topTokens;
 
 	constructor(
 		@InjectModel('Token') private readonly tokenModel: Model<Token>
@@ -100,11 +102,8 @@ export class SwapService {
 
 	/** getting top tokens */
 	async topTokens(chainId: string) {
-		const topTokensSymbol = [
-			{chainId: 1, symbol: "ETH"},
-			{chainId: 1, symbol: "USDC"},
-			{chainId: 56, symbol: "BNB"},
-		];
+		const topTokensSymbol = this.topTokenList.filter(item => item.chainId == chainId);
+
 		const orConditions = topTokensSymbol.map(token => ({
 			chainId: token.chainId,
 			symbol: token.symbol,
