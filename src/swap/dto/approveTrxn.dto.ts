@@ -16,7 +16,7 @@ export class ApproveTrxnDto {
     })
     @IsNotEmpty()
     @IsString()
-    readonly baseTokenAddress: string;
+    readonly srcTokenAddress: string;
 
     @ApiProperty({
         description: 'amount',

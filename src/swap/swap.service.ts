@@ -143,18 +143,19 @@ export class SwapService {
 
 	/** check allowance */
 	async checkAllowance(walletAddress: string, approveTrxnDto: ApproveTrxnDto) {
-		const url = this.apiRequestUrl(
-			approveTrxnDto.chainId,
-			'/approve/allowance',
-			{walletAddress, tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount}
-		);
+		const spender = await this.spenderModel.findOne({chainId: approveTrxnDto.chainId});
+		const url = `${process.env.INCH_BALANCE_API_URL}${approveTrxnDto.chainId}/allowancesAndBalances/${spender.address}/${walletAddress}`;
+
 		try {
-			const { data } = await axios.get(url, this.header);
-			return data;
+			const { data } = await axios.post(url, {tokens: [approveTrxnDto.srcTokenAddress]}, this.header);
+			let insufficent = false;
+			if (data.allowance < approveTrxnDto.amount) {
+				insufficent = true;
+			}
+			return {...data, insufficent};
 		} catch (e) {
-			console.log(e)
-			if (e.message) 
-				throw new BadRequestException(e.message);
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
 			else
 				throw new Error('server failed');
 		}
@@ -165,7 +166,7 @@ export class SwapService {
 		const url = this.apiRequestUrl(
 			approveTrxnDto.chainId, 
 			'/approve/transaction', 
-			approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.baseTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.baseTokenAddress}
+			approveTrxnDto.amount ? {tokenAddress: approveTrxnDto.srcTokenAddress, amount: approveTrxnDto.amount} : {tokenAddress: approveTrxnDto.srcTokenAddress}
 		);
 		try {
 			const transaction = await axios.get(url, this.header);
