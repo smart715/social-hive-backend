@@ -191,7 +191,12 @@ export class SwapService {
 
 	/** receive quote api */
 	async receiveQuote(walletAddress: string, receiveQuoteDto: any) {
-		const url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
+		let url = '';
+		if (receiveQuoteDto.srcChain != receiveQuoteDto.dstChain) {
+			url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
+		} else {
+			url =`${process.env.INCH_CHAIN_QUOTER_API_URL}${receiveQuoteDto.dstChain}/quote/receive?fromTokenAddress=${receiveQuoteDto.srcTokenAddress}&toTokenAddress=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&walletAddress=${walletAddress}`;
+		}
 		console.log(url);
 		try {
 			const {data} = await axios.get(url, this.header);
