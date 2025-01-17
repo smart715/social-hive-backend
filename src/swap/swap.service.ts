@@ -197,14 +197,13 @@ export class SwapService {
 		} else {
 			url =`${process.env.INCH_CHAIN_QUOTER_API_URL}${receiveQuoteDto.dstChain}/quote/receive?fromTokenAddress=${receiveQuoteDto.srcTokenAddress}&toTokenAddress=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&walletAddress=${walletAddress}`;
 		}
-		console.log(url);
 		try {
 			const {data} = await axios.get(url, this.header);
 			return {data}
 		} catch(e) {
-			console.log(e)
-			if (e.message) 
-				throw new BadRequestException(e.message);
+			console.log(e.code)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
 			else
 				throw new Error('server failed');
 		}
