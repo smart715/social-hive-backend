@@ -15,4 +15,5 @@ export interface User extends Document {
     signinMethod?: string;
     resetPasswordToken?: string;
     resetPasswordExpires?: Date;
+    resetPasswordVerified: boolean;
 }

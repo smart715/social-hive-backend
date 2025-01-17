@@ -15,7 +15,7 @@ import nodemailer from 'nodemailer';
 import { UserFollow } from './schemas/user-follow.schema';
 import { ResendOTPDto } from './dto/resend-otp.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ChangePasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 
@@ -292,25 +292,43 @@ export class UsersService {
     return user;
   }
 
-  /** reset password */
-  async resetPassword(resetPasswordDto: ResetPasswordDto): Promise<boolean> {
-    const { token, newPassword } = resetPasswordDto;
-    
+  /** verify reset password */
+  async verifyResetPassword(verifyResetPasswordDto: VerifyResetPasswordDto) {
+    const {token} = verifyResetPasswordDto;
     const user = await this.userModel.findOne({
       resetPasswordToken: token,
       resetPasswordExpires: { $gt: Date.now() }, // Ensure token is not expired
     });
+    if (!user) {
+      throw new BadRequestException('Incorrect OTP');
+    } else {
+      user.resetPasswordVerified = true;
+      await user.save();
+      return {userId: user._id};
+    }
+  }
+
+  /** reset password */
+  async resetPassword(resetPasswordDto: ResetPasswordDto): Promise<boolean> {
+    const { userId, newPassword } = resetPasswordDto;
+    
+    const user = await this.userModel.findOne({
+      _id: userId,
+      resetPasswordVerified: true, // Ensure token is not expired
+    });
 
     if (!user) {
-      return false; // Invalid or expired token
+      throw new BadRequestException('Not Verified yet');
+    } else {
+      user.password = newPassword;
+      user.resetPasswordToken = null;
+      user.resetPasswordExpires = null;
+      user.resetPasswordVerified = false;
+      await user.save();
+  
+      return true;
     }
 
-    user.password = newPassword;
-    user.resetPasswordToken = null;
-    user.resetPasswordExpires = null;
-    await user.save();
-
-    return true;
   }
 
   /** change password */

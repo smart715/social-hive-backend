@@ -21,7 +21,7 @@ import { ResendOTPDto } from './dto/resend-otp.dto';
 import { AnyFilesInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { S3Service } from 'src/posts/s3.service';
-import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
 import { SignedUserDto } from './dto/signed-user.dto';
 
 @ApiTags('Users')
@@ -247,17 +247,22 @@ export class UsersController {
     return await this.usersService.sendResetPasswordToken(forgotPasswordDto.email);
   }
 
+  /** verify reset password OTP */
+  @Post('verify-reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Reset Password'})
+  @ApiOkResponse({})
+  async verifyResetPassword(@Body() verifyResetPasswordDto: VerifyResetPasswordDto) {
+    return await this.usersService.verifyResetPassword(verifyResetPasswordDto);
+  }
+
   /** reset password */
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Reset Password'})
   @ApiOkResponse({})
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    const result = await this.usersService.resetPassword(resetPasswordDto);
-    if (!result) {
-      throw new BadRequestException('Invalid or expired token');
-    }
-    return true;
+    return await this.usersService.resetPassword(resetPasswordDto);
   }
 
   /** change password */

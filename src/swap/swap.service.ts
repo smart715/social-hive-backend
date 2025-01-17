@@ -201,7 +201,7 @@ export class SwapService {
 			const {data} = await axios.get(url, this.header);
 			return {data}
 		} catch(e) {
-			console.log(e.code)
+			console.log(e)
 			if (e.code == "ERR_BAD_REQUEST") 
 				throw new BadRequestException(e.response.data);
 			else

@@ -59,6 +59,10 @@ export const UserSchema = new mongoose.Schema ({
 		type: Date,
 		default: null,
 	},
+	resetPasswordVerified: {
+		type: Boolean,
+		default: false,
+	},
 }, {
 	timestamps: true,
 });

@@ -13,8 +13,8 @@ export class ForgotPasswordDto {
 	readonly email: string;
 }
 
-export class ResetPasswordDto {
-	@ApiProperty({
+export class VerifyResetPasswordDto {
+  @ApiProperty({
     example: '123456',
     description: 'OTP for reset password',
     format: 'string',
@@ -22,6 +22,16 @@ export class ResetPasswordDto {
 	@IsString()
   @IsNotEmpty()
   readonly token: string;
+}
+
+export class ResetPasswordDto {
+  @ApiProperty({
+    example: '',
+    description: 'user id',
+    format: 'string',
+  })
+  @IsNotEmpty()
+  userId: string;
 
 	@ApiProperty({
     example: '',
