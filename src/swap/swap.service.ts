@@ -6,6 +6,7 @@ import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { delay } from 'src/utils';
 import { topTokens } from './swap.constant';
+import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 
 @Injectable()
 export class SwapService {
@@ -179,6 +180,22 @@ export class SwapService {
 			const {data: prices} = await axios.get(url, this.header);
 			// const {data: prices} = await axios.get(priceUrl, this.header);
 			return {prices}
+		} catch(e) {
+			console.log(e)
+			if (e.message) 
+				throw new BadRequestException(e.message);
+			else
+				throw new Error('server failed');
+		}
+	}
+
+	/** receive quote api */
+	async receiveQuote(walletAddress: string, receiveQuoteDto: any) {
+		const url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
+		console.log(url);
+		try {
+			const {data} = await axios.get(url, this.header);
+			return {data}
 		} catch(e) {
 			console.log(e)
 			if (e.message) 

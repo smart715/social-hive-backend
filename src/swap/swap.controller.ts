@@ -5,6 +5,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { SwapDto } from './dto/swap.dto';
 import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import { networks } from './swap.constant';
+import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 
 @ApiTags('Swap')
 @Controller('swap')
@@ -104,6 +105,19 @@ export class SwapController {
 	@ApiOperation({summary: 'getting price and balance of a chainid tokens'})
 	async getBalance(@Body() body: {chainId: string, tokens: [string]}) {
 		return await this.swapService.getTokensPrice(body.chainId, body.tokens);
+	}
+
+	/** getting dst token price and balance */
+	@Post('receive-quote')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async receiveQuote(@Request() req, @Body() receiveQuoteDto: ReceiveQuoteDto) {
+		return await this.swapService.receiveQuote(req.user.walletAddress, receiveQuoteDto)
 	}
 
 	/** get approve transaction */
