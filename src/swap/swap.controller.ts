@@ -69,6 +69,21 @@ export class SwapController {
 		return await this.swapService.tokens(query.chainId, query.query, req.user.walletAddress);
 	}
 
+	/** get spender address */
+	@Get('get-spender')
+	@HttpCode(HttpStatus.OK)
+	@ApiQuery({
+		name: 'chainId',
+    type: 'string',
+    description: 'The chain ID for which to fetch tokens',
+    example: '1',
+    required: false,
+  })
+	@ApiOperation({summary: 'getting spender'})
+	async getSpender(@Query() query: {chainId: string}) {
+		return await this.swapService.getSpenders(query.chainId);
+	}
+
 	/** getting price */
 	@Post('check-allowance')
 	@HttpCode(HttpStatus.OK)

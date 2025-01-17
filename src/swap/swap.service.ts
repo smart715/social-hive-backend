@@ -7,6 +7,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { delay } from 'src/utils';
 import { topTokens } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
+import { Spender } from './schemas/spender.schema';
 
 @Injectable()
 export class SwapService {
@@ -23,7 +24,8 @@ export class SwapService {
 	private readonly topTokenList = topTokens;
 
 	constructor(
-		@InjectModel('Token') private readonly tokenModel: Model<Token>
+		@InjectModel('Token') private readonly tokenModel: Model<Token>,
+		@InjectModel('Spender') private readonly spenderModel: Model<Spender>
 	) {}
 
 	/** getting tokens which are available for swap */
@@ -115,6 +117,28 @@ export class SwapService {
 			$or: orConditions,
 		}).select({chainId: 1, address: 1, symbol: 1, decimals: 1, name: 1, logoURI: 1}).exec();
 		return topTokens;
+	}
+
+	/** get spenders */
+	async getSpenders(chainId: string) {
+		let spender = await this.spenderModel.findOne({chainId});
+		if (spender) {
+			return spender;
+		}
+		const url = `${process.env.INCH_SWAP_API_URL}${chainId}/approve/spender`;
+		try {
+			const { data } = await axios.get(url, this.header);
+			if (!spender) {
+				spender = new this.spenderModel({chainId, address: data.address});
+				await spender.save();
+			}
+			return spender;
+		} catch (e) {
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
 	}
 
 	/** check allowance */
