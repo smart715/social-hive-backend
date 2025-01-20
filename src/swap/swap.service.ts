@@ -17,6 +17,7 @@ import {
 	SDK  
 } from '@1inch/cross-chain-sdk'  
 import {randomBytes} from 'node:crypto'  
+import { SubmitOrderDto } from './dto/submitOrderDto';
 
 @Injectable()
 export class SwapService {
@@ -264,13 +265,16 @@ export class SwapService {
 			const secrets = Array.from({  
 				length: quote.presets[preset].secretsCount
 			}).map(() => '0x' + randomBytes(32).toString('hex'))  
-	
+			
+			console.log(secrets)
+
 			const hashLock =  
 					secrets.length === 1  
 							? HashLock.forSingleFill(secrets[0])  
 							: HashLock.forMultipleFills(HashLock.getMerkleLeaves(secrets))  
 	
 			const secretHashes = secrets.map((s) => HashLock.hashSecret(s))  
+			console.log(secretHashes)
 			// // create order
 			const {hash, quoteId, order} = await this.sdk.createOrder(quote, {  
 					walletAddress,  
@@ -284,14 +288,20 @@ export class SwapService {
 					secretHashes  
 			});
 			const serializedOrder = this.serializeBigInt(order);
-			return {maker: order.build().maker, typedData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: serializedOrder}
+			return {maker: order.build().maker, typedData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: order.build(), secretHashes, extension: order.extension.encode()}
 		} catch (e) {
 			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
 		}
 	}
 
 	/** submit order */
-
+	submitOrder(walletAddress: string, submitOrderDto: SubmitOrderDto) {
+		
+	}
 
 	/** private functions */
 	apiRequestUrl(chainId: string, methodName: string, queryParams) {

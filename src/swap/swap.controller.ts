@@ -6,6 +6,7 @@ import { SwapDto } from './dto/swap.dto';
 import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import { networks } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
+import { SubmitOrderDto } from './dto/submitOrderDto';
 
 
 @ApiTags('Swap')
@@ -164,6 +165,19 @@ export class SwapController {
 	})
 	async createOrder(@Request() req, @Body() createOrderDto: ReceiveQuoteDto) {
 		return await this.swapService.createOrder(req.user.walletAddress, createOrderDto);
+	}
+
+	/** get signData for cross chain swap */
+	@Post('submit-order')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async submitOrder(@Request() req, @Body() submitOrderDto: SubmitOrderDto) {
+		return await this.swapService.submitOrder(req.user.walletAddress, submitOrderDto);
 	}
 
 	@Post('get-swaptrxn')
