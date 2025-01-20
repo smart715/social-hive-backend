@@ -284,11 +284,14 @@ export class SwapService {
 					secretHashes  
 			});
 			const serializedOrder = this.serializeBigInt(order);
-			return {maker: order.build().maker, signData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: serializedOrder}
+			return {maker: order.build().maker, typedData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: serializedOrder}
 		} catch (e) {
 			console.log(e)
 		}
 	}
+
+	/** submit order */
+
 
 	/** private functions */
 	apiRequestUrl(chainId: string, methodName: string, queryParams) {
