@@ -250,7 +250,7 @@ export class UsersService {
     
     /** check email is changed */
     let isEmailChanged = false;
-    if (user.email != updateProfileDto.email) {
+    if (user.email && updateProfileDto.email && user.email != updateProfileDto.email) {
       updatedData.verified = false;
       isEmailChanged = true;
     }
