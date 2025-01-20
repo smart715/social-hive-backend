@@ -11,7 +11,6 @@ export const UserSchema = new mongoose.Schema ({
 	email: {
 		type: String,
 		lowercase: true,
-		validate: validator.isEmail,
 	},
 	password: {
 		type: String,
