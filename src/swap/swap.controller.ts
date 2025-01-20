@@ -7,10 +7,12 @@ import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import { networks } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 
+
 @ApiTags('Swap')
 @Controller('swap')
 export class SwapController {
 	private readonly networklist = networks;
+	
 	constructor(
 		private readonly swapService: SwapService,
 	) { }
@@ -135,6 +137,9 @@ export class SwapController {
 		return await this.swapService.receiveQuote(req.user.walletAddress, receiveQuoteDto)
 	}
 
+	/** receive quotes for single chain */
+
+
 	/** get approve transaction */
 	@Post('get-approvetrxn')
 	@HttpCode(HttpStatus.OK)
@@ -146,6 +151,19 @@ export class SwapController {
 	})
 	async getApproveTrxn(@Request() req, @Body() approveTrxnDto: ApproveTrxnDto) {
 		return await this.swapService.getApproveTrxn(approveTrxnDto);
+	}
+
+	/** get signData for cross chain swap */
+	@Post('create-order')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async createOrder(@Request() req, @Body() createOrderDto: ReceiveQuoteDto) {
+		return await this.swapService.createOrder(req.user.walletAddress, createOrderDto);
 	}
 
 	@Post('get-swaptrxn')

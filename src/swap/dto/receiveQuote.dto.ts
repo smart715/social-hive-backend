@@ -1,14 +1,14 @@
-import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional  } from 'class-validator';
+import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional, IsNumber  } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ReceiveQuoteDto {
     @ApiProperty({
         description: 'source chain id',
-        format: 'string',
+        format: 'number',
     })
     @IsNotEmpty()
-    @IsString()
-    readonly srcChain: string;
+    @IsNumber()
+    readonly srcChain: number;
 
     @ApiProperty({
         description: 'source token address',
@@ -20,11 +20,11 @@ export class ReceiveQuoteDto {
 
     @ApiProperty({
         description: 'destination chain id',
-        format: 'string',
+        format: 'number',
     })
     @IsNotEmpty()
-    @IsString()
-    readonly dstChain: string;
+    @IsNumber()
+    readonly dstChain: number;
 
     @ApiProperty({
         description: 'destination token address',

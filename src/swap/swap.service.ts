@@ -8,6 +8,15 @@ import { delay } from 'src/utils';
 import { topTokens } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { Spender } from './schemas/spender.schema';
+import {  
+	HashLock,  
+	NetworkEnum,  
+	OrderStatus,  
+	PresetEnum,  
+	PrivateKeyProviderConnector,  
+	SDK  
+} from '@1inch/cross-chain-sdk'  
+import {randomBytes} from 'node:crypto'  
 
 @Injectable()
 export class SwapService {
@@ -22,6 +31,10 @@ export class SwapService {
 		}
 	};
 	private readonly topTokenList = topTokens;
+	private readonly sdk = new SDK({
+    url: 'https://api.1inch.dev/fusion-plus',
+    authKey: process.env.INCH_API_KEY,
+	})  
 
 	constructor(
 		@InjectModel('Token') private readonly tokenModel: Model<Token>,
@@ -215,7 +228,7 @@ export class SwapService {
 	}
 
 	/** receive quote api */
-	async receiveQuote(walletAddress: string, receiveQuoteDto: any) {
+	async receiveQuote(walletAddress: string, receiveQuoteDto: any): Promise<any> {
 		let url = '';
 		if (receiveQuoteDto.srcChain != receiveQuoteDto.dstChain) {
 			url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
@@ -234,8 +247,69 @@ export class SwapService {
 		}
 	}
 
+	/** create order */
+	async createOrder(walletAddress, createOrderDto: ReceiveQuoteDto) {
+		try {
+			const quote = await this.sdk.getQuote({  
+				amount: createOrderDto.amount,  
+				srcChainId: createOrderDto.srcChain,  
+				dstChainId: createOrderDto.dstChain,  
+				enableEstimate: true,  
+				srcTokenAddress: createOrderDto.srcTokenAddress, // USDT  
+				dstTokenAddress: createOrderDto.dstTokenAddress, // BNB  
+				walletAddress  
+			})  
+			const preset = PresetEnum.fast;
+			// generate secrets  
+			const secrets = Array.from({  
+				length: quote.presets[preset].secretsCount
+			}).map(() => '0x' + randomBytes(32).toString('hex'))  
+	
+			const hashLock =  
+					secrets.length === 1  
+							? HashLock.forSingleFill(secrets[0])  
+							: HashLock.forMultipleFills(HashLock.getMerkleLeaves(secrets))  
+	
+			const secretHashes = secrets.map((s) => HashLock.hashSecret(s))  
+			// // create order
+			const {hash, quoteId, order} = await this.sdk.createOrder(quote, {  
+					walletAddress,  
+					hashLock,  
+					preset,
+					source: 'sdk-tutorial',
+					fee: {
+						takingFeeBps: 300,
+						takingFeeReceiver: '0x991efBFe0e0456a5969e7E33AE7b4bB1C329C833'
+					},  
+					secretHashes  
+			});
+			const serializedOrder = this.serializeBigInt(order);
+			return {maker: order.build().maker, signData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: serializedOrder}
+		} catch (e) {
+			console.log(e)
+		}
+	}
+
 	/** private functions */
 	apiRequestUrl(chainId: string, methodName: string, queryParams) {
 		return process.env.INCH_SWAP_API_URL + chainId + methodName + "?" + new URLSearchParams(queryParams).toString();
 	}
+
+	private serializeBigInt(obj: any): any {
+    if (typeof obj === 'bigint') {
+      return obj.toString(); // Convert BigInt to string
+    }
+
+    if (Array.isArray(obj)) {
+      return obj.map((item) => this.serializeBigInt(item));
+    }
+
+    if (obj && typeof obj === 'object') {
+      return Object.fromEntries(
+        Object.entries(obj).map(([key, value]) => [key, this.serializeBigInt(value)]),
+      );
+    }
+
+    return obj; // Return primitive values as-is
+  }
 }
