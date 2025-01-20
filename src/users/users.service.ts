@@ -245,7 +245,7 @@ export class UsersService {
       ...updateProfileDto, 
       bannerImage: bannerImage === '' ? null : bannerImage ?? user.bannerImage, 
       profileImage: profileImage === '' ? null : profileImage ?? user.profileImage,
-      verified: true
+      verified: user.verified
     };
     
     /** check email is changed */
