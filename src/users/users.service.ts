@@ -264,7 +264,7 @@ export class UsersService {
     const updatedUser = await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
     
     /** if email is changed, resend OTP to new email. */
-    if (isEmailChanged) {
+    if (updateProfileDto.email != "" && isEmailChanged) {
       await this.resendOTP({userId});
     }
 
