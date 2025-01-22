@@ -174,6 +174,9 @@ export class UsersService {
   async resendOTP(resendOTPDto: ResendOTPDto): Promise<any> {
     try {
       const user = await this.userModel.findById(resendOTPDto.userId);
+      if (!user) {
+        throw new NotFoundException('Not Found User');
+      }
       this.setRegistrationInfo(user);
       await user.save();
       await this.sendVerificationEmail(user.email, user.verification);
