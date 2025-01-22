@@ -3,9 +3,9 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class ResendOTPDto {
 	@ApiProperty({
-		description: 'user_id',
+		description: 'email',
 		uniqueItems: true,
 	})
 	@IsNotEmpty()
-	readonly userId: string;
+	readonly email: string;
 }

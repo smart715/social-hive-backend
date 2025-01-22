@@ -179,7 +179,7 @@ export class UsersService {
   /** resend otp by email */
   async resendOTP(resendOTPDto: ResendOTPDto): Promise<any> {
     try {
-      const user = await this.userModel.findById(resendOTPDto.userId);
+      const user = await this.userModel.findOne({email: resendOTPDto.email});
       if (!user) {
         throw new NotFoundException('Not Found User');
       }
@@ -301,7 +301,7 @@ export class UsersService {
     
     /** if email is changed, resend OTP to new email. */
     if (updateProfileDto.email != "" && isEmailChanged) {
-      await this.resendOTP({userId});
+      await this.resendOTP({email: updatedUser.email});
     }
 
     /** if wallet is changed, save user data to ipfs */
