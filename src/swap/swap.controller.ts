@@ -1,5 +1,5 @@
-import { Controller, HttpCode, HttpStatus, Post, UseGuards, Request, Body, Get, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, HttpCode, HttpStatus, Post, UseGuards, Request, Body, Get, Query, Param } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SwapService } from './swap.service';
 import { AuthGuard } from '@nestjs/passport';
 import { SwapDto } from './dto/swap.dto';
@@ -180,14 +180,28 @@ export class SwapController {
 		return await this.swapService.submitOrder(req.user.walletAddress, submitOrderDto);
 	}
 
+	/** check secret filling */
+	@Post('ready-to-accept-secret-fills/:orderHash')
+	@ApiParam({name: 'orderHash', description: 'Order Hash'})
+	@HttpCode(HttpStatus.OK)
+	async readyToAcceptSecretFills(@Param() params) {
+		return await this.swapService.readyToAcceptSecretFills(params.orderHash);
+	}
+
+	@Post('submit-secret/:orderHash/:idx')
+	@ApiParam({name: 'orderHash', description: 'Order Hash'})
+	@ApiParam({name: 'idx', description: 'index'})
+	@HttpCode(HttpStatus.OK)
+	async submitSecret(
+		@Param('orderHash') orderHash: string, 
+    	@Param('idx') idx: number
+	) {
+		return await this.swapService.submitSecret(orderHash, idx);
+	}
+
 	@Post('get-swaptrxn')
 	@HttpCode(HttpStatus.OK)
-	@UseGuards(AuthGuard('jwt'))
-	@ApiBearerAuth()
-	@ApiHeader({
-		name: 'x-token',
-		description: 'the token we need for auth.'
-	})
+	
 	async getSwapTrxn(@Request() req, @Body() swapDto: SwapDto) {
 		
 	}

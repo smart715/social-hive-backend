@@ -13,11 +13,11 @@ import {
 	NetworkEnum,  
 	OrderStatus,  
 	PresetEnum,  
-	PrivateKeyProviderConnector,  
 	SDK  
-} from '@1inch/cross-chain-sdk'  
-import {randomBytes} from 'node:crypto'  
+} from '@1inch/cross-chain-sdk';
+import {randomBytes} from 'node:crypto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
+import { Order } from './schemas/order.schema';
 
 @Injectable()
 export class SwapService {
@@ -39,7 +39,8 @@ export class SwapService {
 
 	constructor(
 		@InjectModel('Token') private readonly tokenModel: Model<Token>,
-		@InjectModel('Spender') private readonly spenderModel: Model<Spender>
+		@InjectModel('Spender') private readonly spenderModel: Model<Spender>,
+		@InjectModel('Order') private readonly orderModel: Model<Order>,
 	) {}
 
 	/** getting tokens which are available for swap */
@@ -266,29 +267,46 @@ export class SwapService {
 				length: quote.presets[preset].secretsCount
 			}).map(() => '0x' + randomBytes(32).toString('hex'))  
 			
-			console.log(secrets)
-
 			const hashLock =  
 					secrets.length === 1  
 							? HashLock.forSingleFill(secrets[0])  
 							: HashLock.forMultipleFills(HashLock.getMerkleLeaves(secrets))  
 	
 			const secretHashes = secrets.map((s) => HashLock.hashSecret(s))  
-			console.log(secretHashes)
+
 			// // create order
 			const {hash, quoteId, order} = await this.sdk.createOrder(quote, {  
 					walletAddress,  
 					hashLock,  
 					preset,
 					source: 'sdk-tutorial',
-					fee: {
-						takingFeeBps: 300,
-						takingFeeReceiver: '0x991efBFe0e0456a5969e7E33AE7b4bB1C329C833'
-					},  
+					// fee: {
+					// 	takingFeeBps: 300,
+					// 	takingFeeReceiver: '0x991efBFe0e0456a5969e7E33AE7b4bB1C329C833'
+					// },  
 					secretHashes  
 			});
-			const serializedOrder = this.serializeBigInt(order);
-			return {maker: order.build().maker, typedData: order.getTypedData(createOrderDto.srcChain), hash, quoteId, order: order.build(), secretHashes, extension: order.extension.encode()}
+			/** save secret to database for hash */
+			let orderSecrets = await this.orderModel.findOne({orderHash: hash});
+			if (!orderSecrets) {
+				orderSecrets = new this.orderModel({
+					orderHash: hash,
+					secrets
+				});
+				await orderSecrets.save();
+			}
+			return {
+				maker: order.build().maker, 
+				typedData: order.getTypedData(createOrderDto.srcChain), 
+				hash, 
+				submitData: {
+					order: order.build(),
+					srcChainId: createOrderDto.srcChain,
+					extension: order.extension.encode(),
+					quoteId,
+					secretHashes
+				}
+			};
 		} catch (e) {
 			console.log(e)
 			if (e.code == "ERR_BAD_REQUEST") 
@@ -299,8 +317,65 @@ export class SwapService {
 	}
 
 	/** submit order */
-	submitOrder(walletAddress: string, submitOrderDto: SubmitOrderDto) {
+	async submitOrder(walletAddress: string, submitOrderDto: SubmitOrderDto) {
+		const url = `https://api.1inch.dev/fusion-plus/relayer/v1.0/submit`;
+		try {
+			if (submitOrderDto.secretHashes.length == 1) {
+				delete submitOrderDto.secretHashes;
+			}
+			await axios.post(url, submitOrderDto, this.header);
+			
+			return true;
+		} catch (e) {
+			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
+	}
+
+	/** ready to accept secret fills */
+	async readyToAcceptSecretFills(orderHash: string) {
+		/** check order status first */
+		let url = `https://api.1inch.dev/fusion-plus/orders/v1.0/order/status/${orderHash}`;
+		const {data} = await axios.get(url, this.header);
+		if (  
+			data.status === OrderStatus.Executed ||  
+			data.status === OrderStatus.Expired ||  
+			data.status === OrderStatus.Refunded  
+		) {
+			return data.status;
+		}
 		
+		await delay(1000);
+		url = `https://api.1inch.dev/fusion-plus/orders/v1.0/order/ready-to-accept-secret-fills/${orderHash}`
+		try {
+			const {data} = await axios.get(url, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
+	}
+
+	/** submit secret */
+	async submitSecret(orderHash: string, idx: number) {
+		const url = `https://api.1inch.dev/fusion-plus/relayer/v1.0/submit/secret`;
+		const order = await this.orderModel.findOne({orderHash});
+		try {
+			const {data} = await axios.post(url, {secret: order.secrets[idx], orderHash}, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
 	}
 
 	/** private functions */
