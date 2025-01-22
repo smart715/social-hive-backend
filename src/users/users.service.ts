@@ -172,11 +172,18 @@ export class UsersService {
 
   /** resend otp by email */
   async resendOTP(resendOTPDto: ResendOTPDto): Promise<any> {
-    const user = await this.userModel.findById(resendOTPDto.userId);
-    this.setRegistrationInfo(user);
-    await user.save();
-    await this.sendVerificationEmail(user.email, user.verification);
-    return true;
+    try {
+      const user = await this.userModel.findById(resendOTPDto.userId);
+      this.setRegistrationInfo(user);
+      await user.save();
+      await this.sendVerificationEmail(user.email, user.verification);
+      return true;
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+    }
   }
 
   /** follwing user */
