@@ -345,14 +345,14 @@ export class SwapService {
 			data.status === OrderStatus.Expired ||  
 			data.status === OrderStatus.Refunded  
 		) {
-			return data.status;
+			return {status: data.status};
 		}
 		
 		await delay(1000);
 		url = `https://api.1inch.dev/fusion-plus/orders/v1.0/order/ready-to-accept-secret-fills/${orderHash}`
 		try {
 			const {data} = await axios.get(url, this.header);
-			return data;
+			return {data, status: "pending"};
 		} catch (e) {
 			console.log(e)
 			if (e.code == "ERR_BAD_REQUEST") 

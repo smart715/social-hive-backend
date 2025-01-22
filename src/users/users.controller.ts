@@ -71,6 +71,16 @@ export class UsersController {
   @Post('refresh-token')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Reactive access token from refreshtoken'})
+  @ApiBody({
+		description: 'Update Profile',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+        refreshToken: { type: 'string', example: '' },
+      }
+    }
+  })
   @ApiOkResponse({})
   async generateTokenFromRefresh(@Req() req, @Body() body: { refreshToken: string }) {
     const { refreshToken } = body;
