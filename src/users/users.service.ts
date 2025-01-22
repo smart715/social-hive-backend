@@ -52,13 +52,26 @@ export class UsersService {
 
   /** create new user when register */
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const user = new this.userModel(createUserDto);
-    await this.isEmailUnique(user.email);
-    this.setRegistrationInfo(user);
-    await user.save();
-    
-    await this.sendVerificationEmail(user.email, user.verification);
-    return {...this.buildRegistrationInfo(user)};
+    try {
+      const user = new this.userModel(createUserDto);
+      await this.isEmailUnique(user.email);
+      this.setRegistrationInfo(user);
+      await user.save();
+      
+      await this.sendVerificationEmail(user.email, user.verification);
+      return {...this.buildRegistrationInfo(user)};
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        // Map Mongoose validation errors to BadRequestException
+        throw new BadRequestException(
+          Object.values(error.errors).map((e: any) => ({
+            field: e.path,
+            message: e.message,
+          })),
+        );
+      }
+      throw error;
+    }
   }
 
   /** login with email&password. */
