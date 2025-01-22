@@ -153,14 +153,21 @@ export class UsersService {
 
   /** verify by email */
   async verifyEmail(req: Request, verifyUuidDto: VerifyOTPDto): Promise<any> {
-    const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.userId);
-    await this.setUserAsVerified(user);
-    const userInfo = this.buildRegistrationInfo(user);
-    return {
-      ...userInfo,
-      accessToken: await this.authService.createAccessToken(user._id),
-      refreshToken: await this.authService.createRefreshToken(req, user._id),
-    };
+    try {
+      const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.userId);
+      await this.setUserAsVerified(user);
+      const userInfo = this.buildRegistrationInfo(user);
+      return {
+        ...userInfo,
+        accessToken: await this.authService.createAccessToken(user._id),
+        refreshToken: await this.authService.createRefreshToken(req, user._id),
+      };
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+    }
   }
 
   /** resend otp by email */
