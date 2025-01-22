@@ -378,6 +378,11 @@ export class SwapService {
 		}
 	}
 
+	/** receive quotes for single chain swap */
+	async receiveSingleChainQuote() {
+		
+	}
+
 	/** private functions */
 	apiRequestUrl(chainId: string, methodName: string, queryParams) {
 		return process.env.INCH_SWAP_API_URL + chainId + methodName + "?" + new URLSearchParams(queryParams).toString();

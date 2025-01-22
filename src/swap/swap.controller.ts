@@ -138,9 +138,6 @@ export class SwapController {
 		return await this.swapService.receiveQuote(req.user.walletAddress, receiveQuoteDto)
 	}
 
-	/** receive quotes for single chain */
-
-
 	/** get approve transaction */
 	@Post('get-approvetrxn')
 	@HttpCode(HttpStatus.OK)
@@ -199,10 +196,16 @@ export class SwapController {
 		return await this.swapService.submitSecret(orderHash, idx);
 	}
 
-	@Post('get-swaptrxn')
+	/** receive quotes for single chain swap */
+	@Post('single-chain/receive-quote')
 	@HttpCode(HttpStatus.OK)
-	
-	async getSwapTrxn(@Request() req, @Body() swapDto: SwapDto) {
-		
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async receiveSingleChainQuote(@Request() req, @Body() receiveQuoteDto: ReceiveQuoteDto) {
+		// return await this.swapService.receiveSingleChainQuote(req.user.walletAddress, receiveQuoteDto)
 	}
 }

@@ -14,9 +14,9 @@ export class VerifyOTPDto {
 	readonly verification: string;
 
 	@ApiProperty({
-		description: 'user_id',
+		description: 'email',
 		uniqueItems: true,
 	})
 	@IsNotEmpty()
-	readonly userId: string;
+	readonly email: string;
 }

@@ -160,7 +160,7 @@ export class UsersService {
   /** verify by email */
   async verifyEmail(req: Request, verifyUuidDto: VerifyOTPDto): Promise<any> {
     try {
-      const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.userId);
+      const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.email);
       await this.setUserAsVerified(user);
       const userInfo = this.buildRegistrationInfo(user);
       return {
@@ -446,8 +446,8 @@ export class UsersService {
     return match;
   }
 
-  private async findByVerification(verification: string, userId: string): Promise<User> {
-    const user = await this.userModel.findById(userId);
+  private async findByVerification(verification: string, email: string): Promise<User> {
+    const user = await this.userModel.findOne({email});
     if (!user) {
       throw new NotFoundException('Incorrect User');
     }
