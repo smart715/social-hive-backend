@@ -122,33 +122,39 @@ export class UsersService {
   /** login by wallet address */
   async loginByWallet(req: Request, walletAddress: string): Promise<any> {
     /** check the cid for wallet address from the contract */
-    
-    let foundUser = await this.userModel.findOne({walletAddress});
-    /** create new user if wallet isn't exist in database */
-    if (!foundUser) {
-      foundUser = new this.userModel({
-        walletAddress,
-        fullName: walletAddress.substring(0, 6),
-        signinMethod: 'wallet'
-      });
-      await foundUser.save();
-    } else {
-      foundUser.signinMethod = 'wallet';
-      await foundUser.save();
+    try {
+      let foundUser = await this.userModel.findOne({walletAddress});
+      /** create new user if wallet isn't exist in database */
+      if (!foundUser) {
+        foundUser = new this.userModel({
+          walletAddress,
+          fullName: walletAddress.substring(0, 6),
+          signinMethod: 'wallet'
+        });
+        await foundUser.save();
+      } else {
+        foundUser.signinMethod = 'wallet';
+        await foundUser.save();
+      }
+  
+      /** save data to ipfs */
+      const data = this.buildIpfsInfo(foundUser);
+      const cid = await this.ipfsService.upload(data);
+  
+      const userInfo = this.buildRegistrationInfo(foundUser);
+  
+      return {
+        ...userInfo,
+        refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
+        accessToken: await this.authService.createAccessToken(foundUser._id),
+        cid
+      };
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid nonce format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
-
-    /** save data to ipfs */
-    const data = this.buildIpfsInfo(foundUser);
-    const cid = await this.ipfsService.upload(data);
-
-    const userInfo = this.buildRegistrationInfo(foundUser);
-
-    return {
-      ...userInfo,
-      refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
-      accessToken: await this.authService.createAccessToken(foundUser._id),
-      cid
-    };
   }
 
   /** verify by email */

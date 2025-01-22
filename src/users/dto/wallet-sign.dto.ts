@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsEmail, IsString } from 'class-validator';
+import { IsNotEmpty, IsEmail, IsString, Matches } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class WalletSignDto {
@@ -28,5 +28,6 @@ export class WalletSignDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Matches(/^0x[a-fA-F0-9]{40}$/, { message: 'Invalid Ethereum wallet address format.' })
   readonly walletAddress: string;
 }

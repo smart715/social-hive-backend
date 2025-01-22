@@ -27,62 +27,69 @@ export class VerifySignatureGuard implements CanActivate {
     const { signature, nonce, walletAddress } = body as WalletSignDto;
 
     /** finding auth message from nonce in database */
-    const foundMessage = await this.authMessageModel.findById(nonce);
-
-    if (!foundMessage) {
-      throw new NotFoundException('Nonce not found');
-    }
-
-    /** check if wallet address is existed one in database */
-    if (
-      foundMessage.walletAddress.toLowerCase() !== walletAddress.toLowerCase()
-    ) {
-      throw new BadRequestException('Unmatched wallet address');
-    }
-
-    /** check the signature expire time  */
-    if (
-      dayjs(foundMessage?.createdAt).isBefore(dayjs().subtract(120, 'seconds'))
-    ) {
-      await this.authMessageModel.updateOne({_id: foundMessage._id}, {
-        status: AuthMessageStatus.expired,
-      });
-
-      throw new UnauthorizedException('The signature had already expired');
-    }
-
-    if (foundMessage.authMessageStatus !== AuthMessageStatus.pending) {
-      throw new UnauthorizedException(
-        `The message had already been ${foundMessage.authMessageStatus}`,
-      );
-    }
-
-    let signerWalletAddress: string;
-
     try {
-      signerWalletAddress = this.verifySignature({
-        signature,
-        walletAddress,
-        nonce,
+      const foundMessage = await this.authMessageModel.findById(nonce);
+      if (!foundMessage) {
+        throw new NotFoundException('User not found');
+      }
+  
+      /** check if wallet address is existed one in database */
+      if (
+        foundMessage.walletAddress.toLowerCase() !== walletAddress.toLowerCase()
+      ) {
+        throw new BadRequestException('Unmatched wallet address');
+      }
+  
+      /** check the signature expire time  */
+      if (
+        dayjs(foundMessage?.createdAt).isBefore(dayjs().subtract(120, 'seconds'))
+      ) {
+        await this.authMessageModel.updateOne({_id: foundMessage._id}, {
+          status: AuthMessageStatus.expired,
+        });
+  
+        throw new UnauthorizedException('The signature had already expired');
+      }
+  
+      if (foundMessage.authMessageStatus !== AuthMessageStatus.pending) {
+        throw new UnauthorizedException(
+          `The message had already been ${foundMessage.authMessageStatus}`,
+        );
+      }
+  
+      let signerWalletAddress: string;
+  
+      try {
+        signerWalletAddress = this.verifySignature({
+          signature,
+          walletAddress,
+          nonce,
+        });
+      } catch (error) {
+        throw new BadRequestException('Error verifying signature');
+      }
+  
+      /** check if signer wallet and wallet are same */
+      if (
+        !signerWalletAddress ||
+        signerWalletAddress?.toLowerCase() !== walletAddress?.toLowerCase()
+      ) {
+        throw new BadRequestException('Wrong signature');
+      }
+  
+      /** set auth message status as used */
+      await this.authMessageModel.updateOne({_id: foundMessage.id}, {
+        status: AuthMessageStatus.used,
       });
+  
+      return true;
     } catch (error) {
-      throw new BadRequestException('Error verifying signature');
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid nonce format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
 
-    /** check if signer wallet and wallet are same */
-    if (
-      !signerWalletAddress ||
-      signerWalletAddress?.toLowerCase() !== walletAddress?.toLowerCase()
-    ) {
-      throw new BadRequestException('Wrong signature');
-    }
-
-    /** set auth message status as used */
-    await this.authMessageModel.updateOne({_id: foundMessage.id}, {
-      status: AuthMessageStatus.used,
-    });
-
-    return true;
   }
 
   /** verify signature */
