@@ -310,6 +310,15 @@ export class UsersController {
   @ApiOperation({summary: 'Check Email if it is registered'})
   @ApiOkResponse({})
   async checkEmailRegistered(@Body() body: {email: string}) {
-    return await this.usersService.checkEmailRegistered(body.email);
+    const email = body.email;
+
+    // Regular expression for email validation
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    // Validate email
+    if (!email || !emailRegex.test(email)) {
+      throw new BadRequestException('Invalid email format');
+    }
+    return await this.usersService.checkEmailRegistered(email);
   }
 }
