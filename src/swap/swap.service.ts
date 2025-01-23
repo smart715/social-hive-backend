@@ -232,21 +232,44 @@ export class SwapService {
 
 	/** receive quote api */
 	async receiveQuote(walletAddress: string, receiveQuoteDto: any): Promise<any> {
-		let url = '';
+		let srcTokenAmount, srcTokenPrice, dstTokenAmount, dstTokenPrice;
 		if (receiveQuoteDto.srcChain != receiveQuoteDto.dstChain) {
-			url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
+			const url =`${process.env.INCH_CROSSCHAIN_QUOTER_API_URL}?${new URLSearchParams(receiveQuoteDto).toString()}&walletAddress=${walletAddress}`;
+			try {
+				const {data} = await axios.get(url, this.header);
+				srcTokenAmount = data.srcTokenAmount;
+				dstTokenAmount = data.dstTokenAmount;
+				srcTokenPrice = data.prices.usd.srcToken;
+				dstTokenPrice = data.prices.usd.dstToken;
+				return {srcTokenAmount, srcTokenPrice, dstTokenAmount, dstTokenPrice};
+			} catch (e) {
+				console.log(e)
+				if (e.code == "ERR_BAD_REQUEST") 
+					throw new BadRequestException(e.response.data);
+				else
+					throw new Error('server failed');
+			}
 		} else {
-			url =`${process.env.INCH_CHAIN_QUOTER_API_URL}${receiveQuoteDto.dstChain}/quote/receive?fromTokenAddress=${receiveQuoteDto.srcTokenAddress}&toTokenAddress=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&walletAddress=${walletAddress}`;
-		}
-		try {
-			const {data} = await axios.get(url, this.header);
-			return {data}
-		} catch(e) {
-			console.log(e)
-			if (e.code == "ERR_BAD_REQUEST") 
-				throw new BadRequestException(e.response.data);
-			else
-				throw new Error('server failed');
+			// url =`${process.env.INCH_CHAIN_QUOTER_API_URL}${receiveQuoteDto.dstChain}/quote/receive?fromTokenAddress=${receiveQuoteDto.srcTokenAddress}&toTokenAddress=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&walletAddress=${walletAddress}&gasPrice=maxReturnResult&gasPrice=5000000000`;
+			const url = `https://api.1inch.dev/swap/v6.0/${receiveQuoteDto.dstChain}/quote?src=${receiveQuoteDto.srcTokenAddress}&dst=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}`;
+			const priceUrl = `https://api.1inch.dev/price/v1.1/${receiveQuoteDto.dstChain}/${receiveQuoteDto.srcTokenAddress},${receiveQuoteDto.dstTokenAddress}?currency=USD`;
+			try {
+				const {data} = await axios.get(url, this.header);
+				await delay(1000)
+				const {data: priceData} = await axios.get(priceUrl, this.header);
+				console.log(priceData)
+				srcTokenAmount = receiveQuoteDto.amount;
+				dstTokenAmount = data.dstAmount;
+				srcTokenPrice = priceData[receiveQuoteDto.srcTokenAddress];
+				dstTokenPrice = priceData[receiveQuoteDto.dstTokenAddress];
+				return {srcTokenAmount, srcTokenPrice, dstTokenAmount, dstTokenPrice};
+			} catch(e) {
+				console.log(e)
+				if (e.code == "ERR_BAD_REQUEST") 
+					throw new BadRequestException(e.response.data);
+				else
+					throw new Error('server failed');
+			}
 		}
 	}
 
