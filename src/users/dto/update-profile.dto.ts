@@ -32,6 +32,8 @@ export class UpdateProfileDto {
   })
   @IsOptional()
   @IsString()
+  @ValidateIf((o) => o.walletAddress !== '' && o.walletAddress !== null && o.walletAddress !== undefined)
+  @Matches(/^0x[a-fA-F0-9]{40}$/, { message: 'Invalid Ethereum wallet address format.' })
   readonly walletAddress: string;
 
   @ApiProperty({
