@@ -197,14 +197,25 @@ export class UsersService {
 
   /** follwing user */
   async followUser(following: string, follower: string): Promise<any> {
-    let userFollow = await this.userFollowModel.findOne({follower, following});
-    if (!userFollow) {
-      userFollow = new this.userFollowModel({follower, following});
-      await userFollow.save();
-      await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
-      return true;
-    } else {
-      throw new BadRequestException("You are already following this user");
+    try {
+      const followedUser = await this.userModel.findById(following);
+      if (!followedUser) {
+        throw new NotFoundException("following is not available");
+      }
+      let userFollow = await this.userFollowModel.findOne({follower, following});
+      if (!userFollow) {
+        userFollow = new this.userFollowModel({follower, following});
+        await userFollow.save();
+        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: 1 } });
+        return true;
+      } else {
+        throw new BadRequestException("You are already following this user");
+      }
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
   }
 
@@ -231,9 +242,11 @@ export class UsersService {
         })
       );
       return followersWithFollowed;
-    } catch (e) {
-      console.log(e)
-			throw new Error('Could not fetch followers.');
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
   }
 
@@ -244,9 +257,11 @@ export class UsersService {
       .find({ follower: userId })
       .populate('following', 'fullName walletAddress email profileImage')
       .exec();
-    } catch (e) {
-      console.log(e)
-			throw new Error('Could not fetch followings.');
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
   }
 
@@ -263,13 +278,20 @@ export class UsersService {
 
   /** unfollow user */
   async unfollowUser(following: string, follower: string): Promise<any> {
-    let userFollow = await this.userFollowModel.findOne({follower, following});
-    if (userFollow) {
-      await this.userFollowModel.findOneAndDelete({follower, following});
-      await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: -1 } });
-      return true;
-    } else {
-      throw new NotFoundException('Follow relationship not found');
+    try {
+      let userFollow = await this.userFollowModel.findOne({follower, following});
+      if (userFollow) {
+        await this.userFollowModel.findOneAndDelete({follower, following});
+        await this.userModel.findOneAndUpdate({_id: following}, { $inc: { followerCount: -1 } });
+        return true;
+      } else {
+        throw new NotFoundException('Follow relationship not found');
+      }
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
   }
 
