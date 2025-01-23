@@ -370,23 +370,30 @@ export class UsersService {
 
   /** reset password */
   async resetPassword(resetPasswordDto: ResetPasswordDto): Promise<boolean> {
-    const { userId, newPassword } = resetPasswordDto;
-    
-    const user = await this.userModel.findOne({
-      _id: userId,
-      resetPasswordVerified: true, // Ensure token is not expired
-    });
-
-    if (!user) {
-      throw new BadRequestException('Not Verified yet');
-    } else {
-      user.password = newPassword;
-      user.resetPasswordToken = null;
-      user.resetPasswordExpires = null;
-      user.resetPasswordVerified = false;
-      await user.save();
+    try {
+      const { userId, newPassword } = resetPasswordDto;
+      
+      const user = await this.userModel.findOne({
+        _id: userId,
+        resetPasswordVerified: true, // Ensure token is not expired
+      });
   
-      return true;
+      if (!user) {
+        throw new BadRequestException('Not Verified yet');
+      } else {
+        user.password = newPassword;
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
+        user.resetPasswordVerified = false;
+        await user.save();
+    
+        return true;
+      }
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
 
   }
