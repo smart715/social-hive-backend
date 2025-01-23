@@ -270,9 +270,11 @@ export class UsersService {
     try {
       const user = await this.userModel.findById(userId);
       return this.buildRegistrationInfo(user);
-    } catch (e) {
-      console.log(e)
-      throw new Error('Could not fetch followers.');
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
     }
   }
 
