@@ -18,6 +18,7 @@ import {
 import {randomBytes} from 'node:crypto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
 import { Order } from './schemas/order.schema';
+import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 
 @Injectable()
 export class SwapService {
@@ -44,7 +45,7 @@ export class SwapService {
 	) {}
 
 	/** getting tokens which are available for swap */
-	async tokens(chainId: string, query: string, walletAddress: string) {
+	async tokens(chainId: number, query: string, walletAddress: string) {
 		let queryStr: any = {};
 		if (chainId && query && typeof query === 'string') {
 			queryStr.$and = [
@@ -379,12 +380,29 @@ export class SwapService {
 	}
 
 	/** receive quotes for single chain swap */
-	async receiveSingleChainQuote() {
-		
+	async singleGetSwapTrxn(singleGetSwapTrxnDto: SingleGetSwapTrxnDto, walletAddress: string) {
+		const url = this.apiRequestUrl(singleGetSwapTrxnDto.chain, '/swap', {
+			...singleGetSwapTrxnDto,
+			from: walletAddress,
+			origin: walletAddress
+		});
+		try {
+			const {data} = await axios.get(url, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
 	}
 
+
+
+
 	/** private functions */
-	apiRequestUrl(chainId: string, methodName: string, queryParams) {
+	apiRequestUrl(chainId: number, methodName: string, queryParams) {
 		return process.env.INCH_SWAP_API_URL + chainId + methodName + "?" + new URLSearchParams(queryParams).toString();
 	}
 

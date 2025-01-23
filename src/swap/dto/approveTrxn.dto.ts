@@ -4,11 +4,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class ApproveTrxnDto {
     @ApiProperty({
         description: 'chain id',
-        format: 'string',
+        format: 'number',
     })
     @IsNotEmpty()
     @IsString()
-    readonly chainId: string;
+    readonly chainId: number;
 
     @ApiProperty({
         description: 'src token address',

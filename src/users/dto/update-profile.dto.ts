@@ -1,4 +1,4 @@
-import { IsNotEmpty, MinLength, MaxLength, Matches, IsEmail, IsString, IsOptional } from 'class-validator';
+import { IsNotEmpty, MinLength, MaxLength, Matches, IsEmail, IsString, IsOptional, ValidateIf } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
@@ -21,6 +21,8 @@ export class UpdateProfileDto {
   })
   @IsString()
   @IsOptional()
+  @ValidateIf((o) => o.email !== '' && o.email !== null && o.email !== undefined)
+  @IsEmail()
   readonly email: string;
 
   @ApiProperty({

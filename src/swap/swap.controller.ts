@@ -7,6 +7,7 @@ import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import { networks } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
+import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 
 
 @ApiTags('Swap')
@@ -48,7 +49,7 @@ export class SwapController {
 	@HttpCode(HttpStatus.OK)
 	@ApiQuery({
 		name: 'chainId',
-    type: 'string',
+    type: 'number',
     description: 'The chain ID for which to fetch tokens',
     example: '1',
     required: false,
@@ -68,7 +69,7 @@ export class SwapController {
 		description: 'the token we need for auth.'
 	})
 	@ApiOkResponse({})
-	async tokens(@Request() req, @Query() query: {chainId: string, query: string}) {
+	async tokens(@Request() req, @Query() query: {chainId: number, query: string}) {
 		return await this.swapService.tokens(query.chainId, query.query, req.user.walletAddress);
 	}
 
@@ -195,9 +196,9 @@ export class SwapController {
 	) {
 		return await this.swapService.submitSecret(orderHash, idx);
 	}
-
-	/** receive quotes for single chain swap */
-	@Post('single-chain/receive-quote')
+	
+	/** single chain swap */
+	@Post('/single/get-swap-trxn')
 	@HttpCode(HttpStatus.OK)
 	@UseGuards(AuthGuard('jwt'))
 	@ApiBearerAuth()
@@ -205,7 +206,7 @@ export class SwapController {
 		name: 'x-token',
 		description: 'the token we need for auth.'
 	})
-	async receiveSingleChainQuote(@Request() req, @Body() receiveQuoteDto: ReceiveQuoteDto) {
-		// return await this.swapService.receiveSingleChainQuote(req.user.walletAddress, receiveQuoteDto)
+	async singleGetSwapTrxn(@Request() req, @Body() singleGetSwapTrxnDto: SingleGetSwapTrxnDto) {
+		return await this.swapService.singleGetSwapTrxn(singleGetSwapTrxnDto, req.user.walletAddress);
 	}
 }
