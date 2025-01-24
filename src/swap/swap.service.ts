@@ -421,7 +421,19 @@ export class SwapService {
 		}
 	}
 
-
+	async getWalletTrxns(walletAddress: string) {
+		const url = `https://api.1inch.dev/history/v2.0/history/${walletAddress}/events`;
+		try {
+			const {data} = await axios.get(url, this.header);
+			return data;
+		} catch(e) {
+			console.log(e)
+			if (e.code == "ERR_BAD_REQUEST") 
+				throw new BadRequestException(e.response.data);
+			else
+				throw new Error('server failed');
+		}
+	}
 
 
 	/** private functions */

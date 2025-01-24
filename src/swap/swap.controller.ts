@@ -209,4 +209,12 @@ export class SwapController {
 	async singleGetSwapTrxn(@Request() req, @Body() singleGetSwapTrxnDto: SingleGetSwapTrxnDto) {
 		return await this.swapService.singleGetSwapTrxn(singleGetSwapTrxnDto, req.user.walletAddress);
 	}
+
+	/** getting wallet's transaction histories */
+	@Get(':walletAddress/trxns')
+	@ApiParam({name: 'walletAddress', description: 'wallet address'})
+	async getWalletTrxns(@Param('walletAddress') walletAddress: string) {
+		return await this.swapService.getWalletTrxns(walletAddress);
+	}
+
 }
