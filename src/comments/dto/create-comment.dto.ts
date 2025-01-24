@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString  } from 'class-validator';
+import { IsMongoId, IsNotEmpty, IsOptional, IsString  } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateCommentDto {
@@ -8,6 +8,7 @@ export class CreateCommentDto {
     })
     @IsNotEmpty()
     @IsString()
+    @IsMongoId()
     readonly postId: string;
 
     @ApiPropertyOptional({

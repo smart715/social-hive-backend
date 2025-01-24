@@ -30,63 +30,77 @@ export class CommentsService {
 
 	/** get comments */
 	async getComments(postId: string, signedUser: string): Promise<any> {
-		// Fetch all comments for the given postId
-    const comments = await this.commentModel
-			.find({ postId, isDeleted: false })
-			.populate('userId', 'fullName email walletAddress profileImage')
-			.exec();
-
-		const commentsWithLiked = await Promise.all(
-			comments.map(async (comment) => {
-				// Check if the user has followed this user
-				const commentLike = await this.commentLikeModel.findOne({
-					userId: signedUser,
-					commentId: comment._id
-				});
-		
-				// Add isFollowed to the comment object
-				return {
-					...comment.toObject(),
-					likedByUser: commentLike ? true : false,  
-				};
-			})
-		);
-		console.log(commentsWithLiked)
-    // Transform the flat list of comments into a nested structure
-    const commentMap = new Map();
-
-    // Group comments by their IDs
-    commentsWithLiked.forEach(comment => {
-			commentMap.set(comment._id.toString(), { ...comment, replies: [] });
-    });
-    const nestedComments = [];
-
-    commentsWithLiked.forEach(comment => {
-        const parentCommentId = comment.parentCommentId?.toString();
-
-        if (parentCommentId && commentMap.has(parentCommentId)) {
-            // Add the comment as a reply to its parent
-            commentMap.get(parentCommentId).replies.push(commentMap.get(comment._id.toString()));
-        } else {
-            // It's a top-level comment
-            nestedComments.push(commentMap.get(comment._id.toString()));
-        }
-    });
-
-    return nestedComments;
+		try {
+			// Fetch all comments for the given postId
+			const comments = await this.commentModel
+				.find({ postId, isDeleted: false })
+				.populate('userId', 'fullName email walletAddress profileImage')
+				.exec();
+	
+			const commentsWithLiked = await Promise.all(
+				comments.map(async (comment) => {
+					// Check if the user has followed this user
+					const commentLike = await this.commentLikeModel.findOne({
+						userId: signedUser,
+						commentId: comment._id
+					});
+			
+					// Add isFollowed to the comment object
+					return {
+						...comment.toObject(),
+						likedByUser: commentLike ? true : false,  
+					};
+				})
+			);
+			console.log(commentsWithLiked)
+			// Transform the flat list of comments into a nested structure
+			const commentMap = new Map();
+	
+			// Group comments by their IDs
+			commentsWithLiked.forEach(comment => {
+				commentMap.set(comment._id.toString(), { ...comment, replies: [] });
+			});
+			const nestedComments = [];
+	
+			commentsWithLiked.forEach(comment => {
+					const parentCommentId = comment.parentCommentId?.toString();
+	
+					if (parentCommentId && commentMap.has(parentCommentId)) {
+							// Add the comment as a reply to its parent
+							commentMap.get(parentCommentId).replies.push(commentMap.get(comment._id.toString()));
+					} else {
+							// It's a top-level comment
+							nestedComments.push(commentMap.get(comment._id.toString()));
+					}
+			});
+	
+			return nestedComments;
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+		}
 	}
 
 	/** like comment */
 	async likeComment(commentId: string, userId: string): Promise<any> {
-		let userLike = await this.commentLikeModel.findOne({userId, commentId});
-		if (!userLike) { /** add new like to a comment */
-			userLike = new this.commentLikeModel({userId, commentId});
-			await userLike.save();
-			/** increase the comment like count */
-			await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: 1 } });
-			return true;
-		} else { /** remove new like to a comment */
-			throw new BadRequestException('You already like this comment');
+		try {
+			let userLike = await this.commentLikeModel.findOne({userId, commentId});
+			if (!userLike) { /** add new like to a comment */
+				userLike = new this.commentLikeModel({userId, commentId});
+				await userLike.save();
+				/** increase the comment like count */
+				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: 1 } });
+				return true;
+			} else { /** remove new like to a comment */
+				throw new BadRequestException('You already like this comment');
+			}
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid commentId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 
@@ -113,22 +127,31 @@ export class CommentsService {
         })
       );
 			return likersWithFollowed;
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not fetch likers.');
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid commentId or signedUserId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 
 	/** unlike comment */
 	async unlikeComment(commentId: string, userId: string): Promise<any> {
-		/** check if already liked */
-		let userLike = await this.commentLikeModel.findOne({userId, commentId});
-		if (userLike) {
-			await this.commentLikeModel.findOneAndDelete({userId, commentId});
-			await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: -1 } })
-			return true;
-		} else {
-			throw new NotFoundException('Like relationship not found');
+		try {
+			/** check if already liked */
+			let userLike = await this.commentLikeModel.findOne({userId, commentId});
+			if (userLike) {
+				await this.commentLikeModel.findOneAndDelete({userId, commentId});
+				await this.commentModel.findOneAndUpdate({_id: commentId}, { $inc: { likesCount: -1 } })
+				return true;
+			} else {
+				throw new NotFoundException('Like relationship not found');
+			}
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid commentId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 }

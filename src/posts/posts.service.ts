@@ -157,16 +157,23 @@ export class PostsService {
 
 	/** like a post */
 	async likePost(postId: string, userId: string): Promise<any> {
-		/** check if already liked */
-		let userLike = await this.likePostModel.findOne({userId, postId});
-		if (!userLike) { /** add new like to a post */
-			userLike = new this.likePostModel({userId, postId});
-			await userLike.save();
-			/** increase the post like count */
-			await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
-			return true;
-		} else { /** remove new like to a post */
-			throw new BadRequestException('You already like this post');
+		try {
+			/** check if already liked */
+			let userLike = await this.likePostModel.findOne({userId, postId});
+			if (!userLike) { /** add new like to a post */
+				userLike = new this.likePostModel({userId, postId});
+				await userLike.save();
+				/** increase the post like count */
+				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: 1 } });
+				return true;
+			} else { /** remove new like to a post */
+				throw new BadRequestException('You already like this post');
+			}
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 
@@ -224,22 +231,31 @@ export class PostsService {
 					},
 				},
 			]).exec();
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not fetch likers.');
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId or signedUserId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 
 	/** unlike a post */
 	async unlikePost(postId: string, userId: string): Promise<any> {
-		/** check if already liked */
-		let userLike = await this.likePostModel.findOne({userId, postId});
-		if (userLike) {
-			await this.likePostModel.findOneAndDelete({userId, postId});
-			await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
-			return true;
-		} else {
-			throw new NotFoundException('Like relationship not found');
+		try {
+			/** check if already liked */
+			let userLike = await this.likePostModel.findOne({userId, postId});
+			if (userLike) {
+				await this.likePostModel.findOneAndDelete({userId, postId});
+				await this.postModel.findOneAndUpdate({_id: postId}, { $inc: { likesCount: -1 } })
+				return true;
+			} else {
+				throw new NotFoundException('Like relationship not found');
+			}
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 
@@ -298,9 +314,11 @@ export class PostsService {
 				select: {createdAt: 1, updatedAt: 1}
 			})
       .exec();
-		} catch (e) {
-			console.log(e)
-			throw new Error('Could not fetch reposters.');
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
 	}
 }

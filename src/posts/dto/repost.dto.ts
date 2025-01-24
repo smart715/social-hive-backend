@@ -1,4 +1,4 @@
-import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional  } from 'class-validator';
+import { IsNotEmpty, MinLength, MaxLength, IsEmail, IsString, IsOptional, IsMongoId  } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RepostDto {
@@ -8,6 +8,7 @@ export class RepostDto {
     })
     @IsNotEmpty()
     @IsString()
+    @IsMongoId()
     readonly postId: string;
 
     @ApiProperty({
