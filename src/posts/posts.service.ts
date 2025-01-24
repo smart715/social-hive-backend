@@ -21,14 +21,28 @@ export class PostsService {
 
 	/** creating post */
 	async createPost(createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
-		const post = new this.postModel({userId, ...createPostDto, media: mediaUrls});
-		await post.save();
-		return post;
+		try {
+			const post = new this.postModel({userId, ...createPostDto, media: mediaUrls});
+			await post.save();
+			return post;
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+		}
 	}
 
 	/** creating post */
 	async updatePost(postId, createPostDto: CreatePostDto, mediaUrls: string[], userId): Promise<Post> {
-		return await this.postModel.findOneAndUpdate({_id: postId}, {userId, ...createPostDto, media: mediaUrls, createdAt: new Date()});
+		try {
+			return await this.postModel.findOneAndUpdate({_id: postId}, {userId, ...createPostDto, media: mediaUrls, createdAt: new Date()});
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+		}
 	}
 
 	/** getting all posts */

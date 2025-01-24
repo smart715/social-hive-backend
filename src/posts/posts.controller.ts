@@ -148,8 +148,8 @@ export class PostsController {
 		};
 	}
 
-	/** creating post */
-	@Post(':postId/update')
+	/** updating post */
+	@Put(':postId/update')
 	@HttpCode(HttpStatus.OK)
 	@UseGuards(AuthGuard('jwt'))
 	@ApiOperation({ summary: 'Create a post with optional media' })
