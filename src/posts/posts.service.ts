@@ -33,47 +33,54 @@ export class PostsService {
 
 	/** getting all posts */
 	async getAllPosts(getPostDto: GetPostDto): Promise<any> {
-		const query: any = { isDeleted: false }; // Base query
-
-		// Add userId to the query if it exists in getPostDto
-		if (getPostDto.userId) {
-			query.userId = getPostDto.userId;
+		try {
+			const query: any = { isDeleted: false }; // Base query
+	
+			// Add userId to the query if it exists in getPostDto
+			if (getPostDto.userId) {
+				query.userId = getPostDto.userId;
+			}
+			const posts = await this.postModel
+					.find(query)
+					.populate('userId', 'fullName walletAddress email profileImage')
+					.sort({ createdAt: -1 })
+					.skip((getPostDto.pageNum - 1) * getPostDto.pageLength) 
+					.limit(getPostDto.pageLength) 
+					.exec();
+	
+			// Check if the user has liked each post
+			const postsWithLikes = await Promise.all(
+				posts.map(async (post) => {
+					// Check if the user has liked this post
+					const like = await this.likePostModel.findOne({
+						userId: getPostDto.signedUser,
+						postId: post._id,
+					});
+	
+					let reposts = [];
+					let originalPost;
+					if (post.repostId) {
+						originalPost = await this.postModel.findById(post.repostId).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+					} else {
+						reposts = await this.postModel.find({repostId: post._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+					}
+			
+					// Add likedByUser to the post object
+					return {
+						...post.toObject(),
+						likedByUser: like ? true : false,  // If like exists, user has liked the post
+						reposts,
+						originalPost
+					};
+				})
+			);
+			return postsWithLikes;
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
-		const posts = await this.postModel
-				.find(query)
-				.populate('userId', 'fullName walletAddress email profileImage')
-				.sort({ createdAt: -1 })
-				.skip((getPostDto.pageNum - 1) * getPostDto.pageLength) 
-			  .limit(getPostDto.pageLength) 
-				.exec();
-
-		// Check if the user has liked each post
-		const postsWithLikes = await Promise.all(
-			posts.map(async (post) => {
-			  // Check if the user has liked this post
-			  const like = await this.likePostModel.findOne({
-					userId: getPostDto.signedUser,
-					postId: post._id,
-			  });
-
-				let reposts = [];
-				let originalPost;
-				if (post.repostId) {
-					originalPost = await this.postModel.findById(post.repostId).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
-				} else {
-					reposts = await this.postModel.find({repostId: post._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
-				}
-		
-			  // Add likedByUser to the post object
-			  return {
-					...post.toObject(),
-					likedByUser: like ? true : false,  // If like exists, user has liked the post
-					reposts,
-					originalPost
-			  };
-			})
-		);
-		return postsWithLikes;
 	}
 
 	/** getting one post from the id */
