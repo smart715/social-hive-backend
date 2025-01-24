@@ -248,7 +248,7 @@ export class PostsController {
 	}
 
 	/** delete post */
-	@Get(':postId/delete')
+	@Delete(':postId/delete')
 	@HttpCode(HttpStatus.OK)
 	@ApiParam({name: 'postId', description: 'id of post'})
 	@UseGuards(AuthGuard('jwt'))

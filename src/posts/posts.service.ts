@@ -138,14 +138,21 @@ export class PostsService {
 
 	/** deleteing post from id */
 	async deletePost(id: string, userId: string): Promise<any> {
-		const post = await this.postModel.findById(id);
-		
-		if (post.userId.toString() != userId) {
-			throw new BadRequestException('you are not poster');
+		try {
+			const post = await this.postModel.findById(id);
+			
+			if (post.userId.toString() != userId) {
+				throw new BadRequestException('you are not poster');
+			}
+			post.isDeleted = true;
+			await post.save();
+			return true;
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+      }
+      throw error;
 		}
-		post.isDeleted = true;
-		await post.save();
-		return true;
 	}
 
 	/** like a post */
