@@ -85,24 +85,31 @@ export class PostsService {
 
 	/** getting one post from the id */
 	async getOnePost(id: string, signedUser: string): Promise<any> {
-		const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
-		const userLike = await this.likePostModel.findOne({userId: signedUser, postId: id});
-		const postWithLike = {...post.toObject(), likedByUser: userLike ? true : false}
-
-		/** Fetch comments for the post */
-		const comments = await this.commentModel
-		.find({ postId: id })
-		.populate('userId', 'fullName walletAddress email profileImage') // Populate user details
-		.populate({
-				path: 'parentCommentId',
-				select: 'content userId', // If you want parent comment details
-		})
-		.exec();
-
-		/** Fetch reposters for the post */
-		const reposters = await this.getReposters(id);
-
-		return {postWithLike, comments, reposters};
+		try {
+			const post =await this.postModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
+			const userLike = await this.likePostModel.findOne({userId: signedUser, postId: id});
+			const postWithLike = {...post.toObject(), likedByUser: userLike ? true : false}
+	
+			/** Fetch comments for the post */
+			const comments = await this.commentModel
+			.find({ postId: id })
+			.populate('userId', 'fullName walletAddress email profileImage') // Populate user details
+			.populate({
+					path: 'parentCommentId',
+					select: 'content userId', // If you want parent comment details
+			})
+			.exec();
+	
+			/** Fetch reposters for the post */
+			const reposters = await this.getReposters(id);
+	
+			return {postWithLike, comments, reposters};
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+		}
 	}
 
 	/** getting user post */
