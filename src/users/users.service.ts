@@ -399,7 +399,7 @@ export class UsersService {
   }
 
   /** change password */
-  async changePassword(userId: string, changePasswordDto: ChangePasswordDto): Promise<boolean> {
+  async changePassword(userId: string, changePasswordDto: ChangePasswordDto): Promise<any> {
     const { oldPassword, newPassword } = changePasswordDto;
 
     const user = await this.userModel.findById(userId);
@@ -415,7 +415,7 @@ export class UsersService {
     user.password = changePasswordDto.newPassword;
     await user.save();
 
-    return true;
+    return {message: 'Password changed successfully'};
   }
 
 
