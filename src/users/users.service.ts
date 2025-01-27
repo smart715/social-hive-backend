@@ -506,10 +506,74 @@ export class UsersService {
       to: email,
       subject: 'Email Verification',
       html: `
-        <h1>Email Verification</h1>
-        <p>Your OTP for registration is:</p>
-        <h2>${verification}</h2>
-        <p>It will expire in ${this.HOURS_TO_VERIFY} minutes.</p>
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              background-color: #f9f9f9;
+              margin: 0;
+              padding: 0;
+            }
+            .email-container {
+              max-width: 600px;
+              margin: 20px auto;
+              background-color: #ffffff;
+              border: 1px solid #dddddd;
+              border-radius: 8px;
+              overflow: hidden;
+            }
+            .email-header {
+              background-color: #4CAF50;
+              color: white;
+              text-align: center;
+              padding: 20px;
+              font-size: 24px;
+            }
+            .email-content {
+              padding: 20px;
+              color: #333333;
+            }
+            .otp {
+              font-size: 24px;
+              font-weight: bold;
+              color: #4CAF50;
+              text-align: center;
+              margin: 20px 0;
+            }
+            .footer {
+              text-align: center;
+              padding: 10px;
+              background-color: #f1f1f1;
+              font-size: 12px;
+              color: #555555;
+            }
+            a {
+              color: #4CAF50;
+              text-decoration: none;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="email-container">
+            <div class="email-header">
+              Agoria Email Verification
+            </div>
+            <div class="email-content">
+              <p>Dear User,</p>
+              <p>Thank you for registering with Agoria. To complete your registration, please use the OTP below:</p>
+              <div class="otp">${verification}</div>
+              <p>This OTP will expire in <strong>${this.HOURS_TO_VERIFY} minutes</strong>. Please enter it promptly.</p>
+              <p>If you did not request this email, you can safely ignore it.</p>
+            </div>
+            <div class="footer">
+              <p>&copy; ${new Date().getFullYear()} Agoria. All rights reserved.</p>
+              <p><a href="https://agoraswap.io">Visit our website</a></p>
+            </div>
+          </div>
+        </body>
+        </html>
       `,
     };
 
@@ -527,10 +591,74 @@ export class UsersService {
       to: email,
       subject: 'Reset Password Verification',
       html: `
-        <h1>Reset Password Verification</h1>
-        <p>Your OTP for reset password is:</p>
-        <h2>${verification}</h2>
-        <p>It will expire in ${this.HOURS_TO_VERIFY} minutes.</p>
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              background-color: #f9f9f9;
+              margin: 0;
+              padding: 0;
+            }
+            .email-container {
+              max-width: 600px;
+              margin: 20px auto;
+              background-color: #ffffff;
+              border: 1px solid #dddddd;
+              border-radius: 8px;
+              overflow: hidden;
+            }
+            .email-header {
+              background-color: #4CAF50;
+              color: white;
+              text-align: center;
+              padding: 20px;
+              font-size: 24px;
+            }
+            .email-content {
+              padding: 20px;
+              color: #333333;
+            }
+            .otp {
+              font-size: 24px;
+              font-weight: bold;
+              color: #4CAF50;
+              text-align: center;
+              margin: 20px 0;
+            }
+            .footer {
+              text-align: center;
+              padding: 10px;
+              background-color: #f1f1f1;
+              font-size: 12px;
+              color: #555555;
+            }
+            a {
+              color: #4CAF50;
+              text-decoration: none;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="email-container">
+            <div class="email-header">
+              Reset Password Verification
+            </div>
+            <div class="email-content">
+              <p>Dear User,</p>
+              <p>Your OTP for reset password is:</p>
+              <div class="otp">${verification}</div>
+              <p>This OTP will expire in <strong>${this.HOURS_TO_VERIFY} minutes</strong>. Please enter it promptly.</p>
+              <p>If you did not request this email, you can safely ignore it.</p>
+            </div>
+            <div class="footer">
+              <p>&copy; ${new Date().getFullYear()} Agoria. All rights reserved.</p>
+              <p><a href="https://agoraswap.io">Visit our website</a></p>
+            </div>
+          </div>
+        </body>
+        </html>
       `,
     };
 
