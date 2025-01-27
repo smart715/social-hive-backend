@@ -309,6 +309,9 @@ export class UsersService {
     };
     
     /** check email is changed */
+    if (updateProfileDto.email != "") {
+      await this.isEmailUnique(updateProfileDto.email);
+    }
     let isEmailChanged = false;
     if ((user.email && user.email != updateProfileDto.email) || (!user.email && updateProfileDto.email != "")) {
       updatedData.verified = false;
