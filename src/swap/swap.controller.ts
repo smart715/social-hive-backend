@@ -1,4 +1,4 @@
-import { Controller, HttpCode, HttpStatus, Post, UseGuards, Request, Body, Get, Query, Param } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Post, UseGuards, Request, Body, Get, Query, Param, BadRequestException } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SwapService } from './swap.service';
 import { AuthGuard } from '@nestjs/passport';
@@ -100,6 +100,9 @@ export class SwapController {
 	})
 	@ApiOkResponse({})
 	async checkAllowance(@Request() req, @Body() approveTrxnDto: ApproveTrxnDto) {
+		if (!req.user.walletAddress || req.user.walletAddress == '') {
+			throw new BadRequestException('User need to login by wallet');
+		}
 		return await this.swapService.checkAllowance(req.user.walletAddress, approveTrxnDto);
 	}
 
