@@ -9,6 +9,7 @@ import { RepostDto } from './dto/repost.dto';
 import { GetPostDto } from './dto/get-post.dto';
 import { UserFollow } from 'src/users/schemas/user-follow.schema';
 import { SignedUserDto } from 'src/users/dto/signed-user.dto';
+import { ExternalPost } from './schemas/externalPost.schema';
 
 @Injectable()
 export class PostsService {
@@ -17,6 +18,7 @@ export class PostsService {
 		@InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
 		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
 		@InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
+		@InjectModel('ExternalPost') private readonly externalPostModel: Model<ExternalPost>,
 	) { }
 
 	/** creating post */
@@ -319,6 +321,15 @@ export class PostsService {
         throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
       }
       throw error;
+		}
+	}
+
+	/** getting external post */
+	async getExternalPosts() {
+		try {
+			return await this.externalPostModel.find().skip(1).limit(100).sort({ createdAt: -1 }).exec();
+		} catch (e) {
+			throw e;
 		}
 	}
 }

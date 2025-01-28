@@ -165,7 +165,6 @@ export class SwapService {
 		try {
 			const { data } = await axios.post(url, {tokens: [approveTrxnDto.srcTokenAddress]}, this.header);
 			let insufficent = false;
-			console.log(data.allowance)
 			if (data[approveTrxnDto.srcTokenAddress].allowance < approveTrxnDto.amount) {
 				insufficent = true;
 			}

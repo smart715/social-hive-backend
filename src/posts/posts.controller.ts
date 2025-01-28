@@ -332,5 +332,9 @@ export class PostsController {
 		return await this.commentsService.getComments(params.postId, body.signedUser);
 	}
 
-	
+	@Post('get-external-posts')
+	@HttpCode(HttpStatus.OK)
+	async getExternalPosts() {
+		return await this.postsService.getExternalPosts();
+	}
 }
