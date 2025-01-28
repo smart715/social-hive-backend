@@ -12,7 +12,7 @@ export class TasksService {
 		@InjectModel('ExternalPost') private readonly externalPostModel: Model<ExternalPost>,
 	) {}
 
-  @Interval(10000)
+  @Interval(300000)
 	async handleInterval() {
 		if (process.env.ALLOW_CRON) {
 			try {
@@ -26,7 +26,6 @@ export class TasksService {
 	}
 
 	private upsertMany = async (documents: any[]) => {
-		console.log(documents)
 		const bulkOps = documents.map(doc => ({
 			updateOne: {
 				filter: { news_url: doc.news_url, source_name: doc.source_name, date: doc.date }, 
