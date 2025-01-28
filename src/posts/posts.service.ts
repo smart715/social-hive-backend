@@ -327,7 +327,7 @@ export class PostsService {
 	/** getting external post */
 	async getExternalPosts() {
 		try {
-			return await this.externalPostModel.find().skip(1).limit(100).sort({ createdAt: -1 }).exec();
+			return await this.externalPostModel.find().skip(1).limit(100).sort({ date: -1 }).exec();
 		} catch (e) {
 			throw e;
 		}

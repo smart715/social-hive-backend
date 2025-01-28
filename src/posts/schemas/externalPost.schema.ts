@@ -18,7 +18,7 @@ export const ExternalPostSchema = new Schema ({
 		type: String
 	},
 	date: {
-		type: String
+		type: Date
 	},
 	topics: {
 		type: [String]
@@ -42,7 +42,7 @@ export interface ExternalPost extends Document {
 	title: string;
 	text: string;
 	source_name: string;
-	date: string;
+	date: Date;
 	topics: [string];
 	sentiment: string;
 	type: string;
