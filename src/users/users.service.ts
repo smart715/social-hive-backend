@@ -310,7 +310,10 @@ export class UsersService {
     
     /** check email is changed */
     if (updateProfileDto.email != "") {
-      await this.isEmailUnique(updateProfileDto.email);
+      const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
+      if (user._id != emailUser._id) {
+        throw new BadRequestException("Email must be unique");
+      }
     }
     let isEmailChanged = false;
     if ((user.email && user.email != updateProfileDto.email) || (!user.email && updateProfileDto.email != "")) {
