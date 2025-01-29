@@ -328,7 +328,7 @@ export class UsersService {
     
     /** if email is changed, resend OTP to new email. */
     if (updateProfileDto.email != "" && isEmailChanged) {
-      await this.resendOTP({email: updatedUser.email});
+      await this.resendOTP({email: updateProfileDto.email});
     }
 
     /** if wallet is changed, save user data to ipfs */
