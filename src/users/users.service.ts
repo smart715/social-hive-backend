@@ -311,7 +311,7 @@ export class UsersService {
     /** check email is changed */
     if (updateProfileDto.email != "") {
       const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
-      if (user._id != emailUser._id) {
+      if (emailUser && user._id != emailUser._id) {
         throw new BadRequestException("Email must be unique");
       }
     }
