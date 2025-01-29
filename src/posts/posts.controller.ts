@@ -9,6 +9,7 @@ import {
     ApiParam,
     ApiConsumes,
     ApiBody,
+	ApiQuery,
 } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -334,7 +335,14 @@ export class PostsController {
 
 	@Post('get-external-posts')
 	@HttpCode(HttpStatus.OK)
-	async getExternalPosts() {
-		return await this.postsService.getExternalPosts();
+	@ApiQuery({
+		name: 'pageNum',
+    type: 'number',
+    description: 'page number',
+    example: '1',
+    required: false,
+  })
+	async getExternalPosts(@Query() query: {pageNum: number}) {
+		return await this.postsService.getExternalPosts(query.pageNum);
 	}
 }
