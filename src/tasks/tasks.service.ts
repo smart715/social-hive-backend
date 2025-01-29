@@ -12,7 +12,7 @@ export class TasksService {
 		@InjectModel('ExternalPost') private readonly externalPostModel: Model<ExternalPost>,
 	) {}
 
-  @Interval(300000)
+  @Interval(1800000)
 	async handleInterval() {
 		if (process.env.ALLOW_CRON) {
 			try {
