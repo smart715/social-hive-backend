@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Reward } from './schemas/reward.schema';
@@ -8,6 +8,7 @@ import { Comment } from 'src/comments/schemas/comment.schema';
 import { Post } from 'src/posts/interfaces/post.interface';
 import { RewardClaim } from './schemas/rewardClaim.schema';
 import { RewardDetail } from './schemas/rewardDetail.schema';
+import {solidityPackedKeccak256, keccak256, getBytes, parseUnits, Wallet, hashMessage } from 'ethers';
 
 @Injectable()
 export class RewardService {
@@ -110,8 +111,26 @@ export class RewardService {
       { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimedRound} } },
       { $group: { _id: null, totalAmount: { $sum: '$totalAmount' } } },
     ]);
-    return result.length > 0 ? result[0].totalAmount : 0;
+    return {totalAmount: result.length > 0 ? result[0].totalAmount : 0, nonce: lastClaimedRound + 1};
 	}
+
+  /** get admin signature */
+  async getAdminSignature(userId: string) {
+    const rewardData = await this.getUserTotalReward(userId);
+    if (rewardData.totalAmount == 0) {
+      throw new BadRequestException("User doesn't have claimable amount");
+    }
+    const wallet = new Wallet(process.env.PRIVATE_KEY);
+    const userIdBytes32 = keccak256(getBytes("0x" + userId));
+    /** getting user's claimable amount */
+    const messageHash = solidityPackedKeccak256(
+      ["bytes32", "uint256", "uint256"],
+      [userIdBytes32, parseUnits(rewardData.totalAmount, 18), rewardData.nonce]
+    );
+    const ethSignedMessageHash = hashMessage(getBytes(messageHash));
+
+    return await wallet.signMessage(ethSignedMessageHash);
+  }
 
   /** Reward distribution function */
   private calculateReward(rank: number, totalUsers: number): number {
