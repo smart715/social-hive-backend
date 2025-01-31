@@ -105,17 +105,18 @@ export class RewardService {
 	async getUserTotalReward(userId: string) {
     /** check user's last claimed round */
     const lastClaimed = await this.rewardClaimModel.findOne({userId}).sort({rewardRound: -1});
+    const lastClaimedRound = lastClaimed ? lastClaimed.rewardRound : 0;
 		const result = await this.rewardModel.aggregate([
-      { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimed ? lastClaimed.rewardRound : 0} } },
-      { $group: { _id: null, totalScore: { $sum: '$totalScore' } } },
+      { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimedRound} } },
+      { $group: { _id: null, totalAmount: { $sum: '$totalAmount' } } },
     ]);
-    return result.length > 0 ? result[0].totalScore : 0;
+    return result.length > 0 ? result[0].totalAmount : 0;
 	}
 
   /** Reward distribution function */
   private calculateReward(rank: number, totalUsers: number): number {
     const sumOfRanks = (totalUsers * (totalUsers + 1)) / 2; // Formula for sum of first N natural numbers
-    const totalRewardPool = Number(process.env.TOTAL_REWARD_POOL) || 10000;
-    return (totalRewardPool * (totalUsers - rank + 1)) / sumOfRanks; ; // Example formula
+    const totalRewardPool = Number(process.env.TOTAL_REWARD_POOL) || 10;
+    return (totalRewardPool * totalUsers * (totalUsers - rank + 1)) / sumOfRanks; ; // Example formula
   }
 }
