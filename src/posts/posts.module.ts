@@ -21,6 +21,7 @@ import { ExternalPostSchema } from './schemas/externalPost.schema';
     MongooseModule.forFeature([{name: 'ExternalPost', schema: ExternalPostSchema}]),
   ],
   providers: [PostsService, CommentsService, S3Service],
+  exports: [PostsService],
   controllers: [PostsController]
 })
 export class PostsModule {}

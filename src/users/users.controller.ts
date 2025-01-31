@@ -24,6 +24,7 @@ import { S3Service } from 'src/posts/s3.service';
 import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
 import { SignedUserDto } from './dto/signed-user.dto';
 import { IsNotEmpty, Matches } from 'class-validator';
+import { validateWalletAddress } from 'src/utils';
 
 @ApiTags('Users')
 @Controller('users')
@@ -97,10 +98,7 @@ export class UsersController {
   @ApiOperation({summary: 'Generate Wallet Auth Message'})
   @ApiOkResponse({})
   async getAuthMessage(@Param('walletAddress') walletAddress: string) {
-    const regex = /^0x[a-fA-F0-9]{40}$/;
-    if (!regex.test(walletAddress)) {
-      throw new BadRequestException("Invalid wallet address");
-    }
+    validateWalletAddress(walletAddress)
     return await this.usersService.generateAuthMessage(walletAddress);
   }
 

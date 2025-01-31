@@ -1,0 +1,121 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { Reward } from './schemas/reward.schema';
+import { PostsService } from 'src/posts/posts.service';
+import { LikePost } from 'src/posts/interfaces/like.interface';
+import { Comment } from 'src/comments/schemas/comment.schema';
+import { Post } from 'src/posts/interfaces/post.interface';
+import { RewardClaim } from './schemas/rewardClaim.schema';
+import { RewardDetail } from './schemas/rewardDetail.schema';
+
+@Injectable()
+export class RewardService {
+  constructor(
+		@InjectModel('Reward') private readonly rewardModel: Model<Reward>,
+		@InjectModel('RewardDetail') private readonly rewardDetailModel: Model<RewardDetail>,
+		@InjectModel('RewardClaim') private readonly rewardClaimModel: Model<RewardClaim>,
+		@InjectModel('LikePost') private readonly likePostModel: Model<LikePost>,
+		@InjectModel('Comment') private readonly commentModel: Model<Comment>,
+		@InjectModel('Post') private readonly postModel: Model<Post>,
+		private readonly postService: PostsService,
+	) {}
+
+	async calculateRewards(): Promise<void> {
+    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+		const fromTime = sixHoursAgo;
+		const toTime = new Date(Date.now());
+		/** getting the last reward round */
+		const lastReward = await this.rewardModel.findOne().sort({createdAt: - 1});
+    const rewardRound = lastReward ? lastReward.rewardRound + 1 : 1;
+    console.log(rewardRound)
+    // Fetch posts created/updated in the last 6 hours
+    const posts = await this.postService.getPostsSince(sixHoursAgo);
+
+    const rewardDetailData = await Promise.all(
+      posts.map(async (post) => {
+        // Count likes in the last 6 hours
+        const likesCount = await this.likePostModel.countDocuments({
+          postId: post._id,
+          createdAt: { $gte: sixHoursAgo },
+        });
+
+        // Count comments in the last 6 hours
+        const commentsCount = await this.commentModel.countDocuments({
+          postId: post._id,
+          createdAt: { $gte: sixHoursAgo },
+        });
+
+        // Count reposts in the last 6 hours
+        const repostsCount = await this.postModel.countDocuments({
+          repostId: post._id,
+          createdAt: { $gte: sixHoursAgo },
+        });
+
+        const score = Number(process.env.COMMENT_WEIGHT) * commentsCount + 
+                      Number(process.env.LIKE_WEIGHT) * likesCount + 
+                      Number(process.env.REPOST_WEIGHT) * repostsCount;
+        if (score > 0) {
+          return {
+            userId: post.userId,
+            postId: post._id,
+            commentsCount,
+            likesCount,
+            repostsCount,
+            score,
+            rewardRound,
+          };
+        }
+        return null;
+      }),
+    );
+    // Filter out null values
+    const filteredRewardDetailData = rewardDetailData.filter((item) => item !== null);
+
+    // Insert only valid reward data
+    if (filteredRewardDetailData.length > 0) {
+      await this.rewardDetailModel.insertMany(filteredRewardDetailData);
+    }
+
+    /** calculate the user ranking and reward amount */
+    const userScores = await this.rewardDetailModel.aggregate([
+      { $match: { rewardRound, score: {$gt: 0} } },
+      {
+        $group: {
+          _id: "$userId",
+          totalScore: { $sum: "$score" }
+        }
+      },
+      { $sort: { totalScore: -1 } } // Sort by score in descending order
+    ]);
+    const totalUsers = userScores.length;
+    const rewardData = userScores.map((user, index) => ({
+        userId: user._id,
+        totalScore: user.totalScore,
+        ranking: index + 1, // Rank is index + 1 (1-based ranking)
+        totalReward: this.calculateReward(index + 1, totalUsers), // Custom function to distribute rewards
+        fromTime,
+        toTime,
+        rewardRound
+    }));
+    await this.rewardModel.insertMany(rewardData);
+  }
+
+  /** getting user's total reward */
+	async getUserTotalReward(userId: string) {
+    /** check user's last claimed round */
+    const lastClaimed = await this.rewardClaimModel.findOne({userId}).sort({rewardRound: -1});
+		const result = await this.rewardModel.aggregate([
+      { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimed ? lastClaimed.rewardRound : 0} } },
+      { $group: { _id: null, totalScore: { $sum: '$totalScore' } } },
+    ]);
+    return result.length > 0 ? result[0].totalScore : 0;
+	}
+
+  /** Reward distribution function */
+  private calculateReward(rank: number, totalUsers: number): number {
+    const sumOfRanks = (totalUsers * (totalUsers + 1)) / 2; // Formula for sum of first N natural numbers
+    const totalRewardPool = Number(process.env.TOTAL_REWARD_POOL) || 10000;
+    return (totalRewardPool * (totalUsers - rank + 1)) / sumOfRanks; ; // Example formula
+  }
+}

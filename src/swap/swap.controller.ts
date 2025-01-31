@@ -8,6 +8,7 @@ import { networks } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
+import { validateWalletAddress } from 'src/utils';
 
 
 @ApiTags('Swap')
@@ -217,6 +218,7 @@ export class SwapController {
 	@Get(':walletAddress/trxns')
 	@ApiParam({name: 'walletAddress', description: 'wallet address'})
 	async getWalletTrxns(@Param('walletAddress') walletAddress: string) {
+		validateWalletAddress(walletAddress);
 		return await this.swapService.getWalletTrxns(walletAddress);
 	}
 

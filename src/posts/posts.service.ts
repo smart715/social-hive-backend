@@ -333,4 +333,8 @@ export class PostsService {
 			throw e;
 		}
 	}
+
+  async getPostsSince(date: Date): Promise<Post[]> {
+    return this.postModel.find({ updatedAt: { $gte: date }, repostId: null }).exec();
+  }
 }

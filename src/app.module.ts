@@ -12,6 +12,7 @@ import { IpfsService } from './ipfs/ipfs.service';
 import { TasksService } from './tasks/tasks.service';
 import { TasksModule } from './tasks/tasks.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { RewardModule } from './reward/reward.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     CommentsModule,
     SwapModule,
     TasksModule,
+    RewardModule,
   ],
   controllers: [AppController],
   providers: [AppService, IpfsService],
