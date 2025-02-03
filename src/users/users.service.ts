@@ -329,8 +329,8 @@ export class UsersService {
   async updateEmail(userId: string, email) {
     const user = await this.userModel.findById(userId);
     const emailUser = await this.userModel.findOne({email});
-    if (emailUser._id != user._id) {
-      throw new BadRequestException('Email must be same');
+    if (emailUser && emailUser._id != user._id) {
+      throw new BadRequestException('Email must be unique');
     }
     if (email && email != '') {
       await this.resendOTP({email: email});
