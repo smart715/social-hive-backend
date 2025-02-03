@@ -308,33 +308,6 @@ export class UsersService {
       verified: user.verified
     };
     
-    /** check email is changed */
-    let isEmailChanged = false;
-    if (updateProfileDto.email != user.email) {
-      if (updateProfileDto.email && user.email) {
-        const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
-        if (emailUser) {
-          throw new BadRequestException("Email must be unique");
-        }
-        updatedData.verified = false;
-        isEmailChanged = true;
-      }
-    } else {
-      if (updateProfileDto.email != "") {
-        const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
-        if (emailUser && String(user._id) != String(emailUser._id)) {
-          throw new BadRequestException("Email must be unique");
-        } else if (!emailUser.verified) {
-          updatedData.verified = false;
-          isEmailChanged = true;
-        }
-      } else if (user.email && user.email != "") {
-        updatedData.verified = false;
-        isEmailChanged = true;
-      }
-
-    }
-
     /** check wallet is changed */
     let isWalletChanged = false;
     if (user.walletAddress != updateProfileDto.walletAddress) {
@@ -342,11 +315,6 @@ export class UsersService {
     }
 
     const updatedUser = await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
-    
-    /** if email is changed, resend OTP to new email. */
-    if (updateProfileDto.email != "" && isEmailChanged) {
-      await this.resendOTP({email: updateProfileDto.email});
-    }
 
     /** if wallet is changed, save user data to ipfs */
     if (isWalletChanged) {
@@ -355,6 +323,18 @@ export class UsersService {
       return {success: true, cid};
     }
     return {success: true};
+  }
+
+  /** udpate email */
+  async updateEmail(userId: string, email) {
+    const user = await this.userModel.findById(userId);
+    const emailUser = await this.userModel.findOne({email});
+    if (emailUser._id != user._id) {
+      throw new BadRequestException('Email must be same');
+    }
+    if (email && email != '') {
+      await this.resendOTP({email: email});
+    }
   }
 
   /** send reset token to user's email */

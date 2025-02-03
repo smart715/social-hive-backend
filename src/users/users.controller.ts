@@ -240,6 +240,28 @@ export class UsersController {
     return await this.usersService.updateProfile(req.user._id, updateProfileDto, bannerImageUrl, profileImageUrl);
   }
 
+  @Post('update-email')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({summary: 'Update user profile'})
+  @ApiBody({
+		description: 'Update Profile',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+        email: { type: 'string', example: '' },
+      }
+    }
+  })
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async updateEmail(@Body() body: {email}, @Request() req) {
+    return await this.usersService.updateEmail(req.user._id, body.email);
+  }
 
   /** get user information by id */
   @Get(':userId')
