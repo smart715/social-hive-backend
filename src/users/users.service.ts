@@ -333,6 +333,7 @@ export class UsersService {
     if (emailUser && emailUser._id != user._id) {
       throw new BadRequestException('Email must be unique');
     }
+    user.verified = false;
     user.email = email;
     await user.save();
     if (email && email != '') {
