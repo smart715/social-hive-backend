@@ -310,17 +310,29 @@ export class UsersService {
     
     /** check email is changed */
     let isEmailChanged = false;
-    if (updateProfileDto.email != "" && updateProfileDto.email != user.email) {
-      const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
-      if (emailUser && String(user._id) != String(emailUser._id)) {
-        throw new BadRequestException("Email must be unique");
-      } else {
+    if (updateProfileDto.email != user.email) {
+      if (updateProfileDto.email && user.email) {
+        const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
+        if (emailUser) {
+          throw new BadRequestException("Email must be unique");
+        }
         updatedData.verified = false;
         isEmailChanged = true;
       }
-    } else if (user.email && user.email != "" && updateProfileDto.email != user.email) {
-      updatedData.verified = false;
-      isEmailChanged = true;
+    } else {
+      if (updateProfileDto.email != "") {
+        const emailUser = await this.userModel.findOne({email: updateProfileDto.email});
+        if (emailUser && String(user._id) != String(emailUser._id)) {
+          throw new BadRequestException("Email must be unique");
+        } else if (!emailUser.verified) {
+          updatedData.verified = false;
+          isEmailChanged = true;
+        }
+      } else if (user.email && user.email != "") {
+        updatedData.verified = false;
+        isEmailChanged = true;
+      }
+
     }
 
     /** check wallet is changed */
