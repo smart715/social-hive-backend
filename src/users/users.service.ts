@@ -335,6 +335,9 @@ export class UsersService {
     if (email && email != '') {
       await this.resendOTP({email: email});
     }
+    user.email = email;
+    await user.save();
+    return {success: true};
   }
 
   /** send reset token to user's email */
