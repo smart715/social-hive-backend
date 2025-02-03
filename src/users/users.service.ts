@@ -326,20 +326,35 @@ export class UsersService {
   }
 
   /** udpate email */
-  async updateEmail(userId: string, email) {
+  async updateEmail(userId: string, email: string) {
     const user = await this.userModel.findById(userId);
-    const emailUser = await this.userModel.findOne({email});
-    console.log(emailUser)
-    if (emailUser && emailUser._id != user._id) {
-      throw new BadRequestException('Email must be unique');
-    }
-    user.verified = false;
-    user.email = email;
-    await user.save();
     if (email && email != '') {
-      await this.resendOTP({email: email});
+      await this.isEmailUnique(email);
+      this.setRegistrationInfo(user);
+      await user.save();
+      await this.sendVerificationEmail(email, user.verification);
+      return {sent_email: true}
+    } else {
+      user.email = email;
+      user.verified = false;
+      await user.save();
+      return {sent_email: false}
     }
-    return {success: true};
+  }
+
+  async verifyUpdatedEmail(userId, email, verification) {
+    const user = await this.userModel.findById(userId);
+    if (user.verification != verification) {
+      throw new BadRequestException('Code is not correct');
+    }
+    console.log(user.verificationExpires, new Date())
+    if (user.verificationExpires < new Date()) {
+      throw new BadRequestException('OTP expired. Try again with new OTP');
+    }
+    user.email = email;
+    user.verified = true;
+    await user.save();
+    return true;
   }
 
   /** send reset token to user's email */

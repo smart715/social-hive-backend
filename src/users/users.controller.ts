@@ -178,7 +178,6 @@ export class UsersController {
 			type: 'object',
 			properties: {
 				fullName: { type: 'string', example: '' },
-				email: { type: 'string', example: '' },
 				walletAddress: { type: 'string', example: '' },
         profileImageUrl: { type: 'string', example: '' },
         profileImage: {
@@ -261,6 +260,30 @@ export class UsersController {
 	})
   async updateEmail(@Body() body: {email}, @Request() req) {
     return await this.usersService.updateEmail(req.user._id, body.email);
+  }
+
+  @Post('verify-updatedEmail')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({summary: 'Update user email verify'})
+  @ApiBody({
+		description: 'Update Profile',
+		type: 'object',
+		schema: {
+			type: 'object',
+			properties: {
+        email: { type: 'string', example: '' },
+        verification: { type: 'string', example: '' },
+      }
+    }
+  })
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async verifyUpdatedEmail(@Body() body: {email: string, verification: string}, @Request() req) {
+    return await this.usersService.verifyUpdatedEmail(req.user._id, body.email, body.verification);
   }
 
   /** get user information by id */
