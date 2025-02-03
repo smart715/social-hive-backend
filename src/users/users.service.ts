@@ -318,7 +318,7 @@ export class UsersService {
         updatedData.verified = false;
         isEmailChanged = true;
       }
-    } else if (user.email && user.email != "") {
+    } else if (user.email && user.email != "" && updateProfileDto.email != user.email) {
       updatedData.verified = false;
       isEmailChanged = true;
     }
