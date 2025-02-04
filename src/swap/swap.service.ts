@@ -19,6 +19,8 @@ import {randomBytes} from 'node:crypto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
 import { Order } from './schemas/order.schema';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
+import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
+import { SwapHistory } from './schemas/swapHistory.schema';
 
 @Injectable()
 export class SwapService {
@@ -42,6 +44,7 @@ export class SwapService {
 		@InjectModel('Token') private readonly tokenModel: Model<Token>,
 		@InjectModel('Spender') private readonly spenderModel: Model<Spender>,
 		@InjectModel('Order') private readonly orderModel: Model<Order>,
+		@InjectModel('SwapHistory') private readonly swapHistoryModel: Model<SwapHistory>,
 	) {}
 
 	/** getting tokens which are available for swap */
@@ -422,17 +425,19 @@ export class SwapService {
 	}
 
 	async getWalletTrxns(walletAddress: string) {
-		const url = `https://api.1inch.dev/history/v2.0/history/${walletAddress}/events`;
-		try {
-			const {data} = await axios.get(url, this.header);
-			return data;
-		} catch(e) {
-			console.log(e)
-			if (e.code == "ERR_BAD_REQUEST") 
-				throw new BadRequestException(e.response.data);
-			else
-				throw new Error('server failed');
+		return await this.swapHistoryModel.find({walletAddress}).sort({createdAt: -1}).exec();
+	}
+
+	async submitSwapHistory(userId, data: SubmitSwapHistory) {
+		let history = await this.swapHistoryModel.findOne({transactionHash: data.transactionHash});
+		if (history) {
+			throw new BadRequestException('transaction id existed already');
 		}
+		history = new this.swapHistoryModel({
+			...data,
+			userId
+		});
+		return await history.save();
 	}
 
 

@@ -9,6 +9,7 @@ import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 import { validateWalletAddress } from 'src/utils';
+import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 
 
 @ApiTags('Swap')
@@ -213,6 +214,19 @@ export class SwapController {
 	async singleGetSwapTrxn(@Request() req, @Body() singleGetSwapTrxnDto: SingleGetSwapTrxnDto) {
 		return await this.swapService.singleGetSwapTrxn(singleGetSwapTrxnDto, req.user.walletAddress);
 	}
+
+	@Post('/single/submit-swap-history')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async submitSwapHistory(@Request() req, @Body() body: SubmitSwapHistory) {
+		return await this.swapService.submitSwapHistory(req.user._id, body);
+	}
+
 
 	/** getting wallet's transaction histories */
 	@Get(':walletAddress/trxns')
