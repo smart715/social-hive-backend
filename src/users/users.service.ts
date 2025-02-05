@@ -76,16 +76,23 @@ export class UsersService {
 
   /** login with email&password. */
   async login(req: Request, loginUserDto: LoginUserDto) {
-    const user = await this.findUserByEmail(loginUserDto.email);
-    await this.checkPassword(loginUserDto.password, user);
-    user.signinMethod = 'email';
-    await user.save();
-    const userInfo = this.buildRegistrationInfo(user);
-    return {
-      ...userInfo,
-      refreshToken: await this.authService.createRefreshToken(req, user._id),
-      accessToken: await this.authService.createAccessToken(user._id),
-    };
+    try {
+      const user = await this.findUserByEmail(loginUserDto.email);
+      if (!loginUserDto.password) {
+        throw new BadRequestException('Wrong Password');
+      }
+      await this.checkPassword(loginUserDto.password, user);
+      user.signinMethod = 'email';
+      await user.save();
+      const userInfo = this.buildRegistrationInfo(user);
+      return {
+        ...userInfo,
+        refreshToken: await this.authService.createRefreshToken(req, user._id),
+        accessToken: await this.authService.createAccessToken(user._id),
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   /** generate token from refresh token */
