@@ -377,8 +377,10 @@ export class UsersService {
     const {token} = verifyResetPasswordDto;
     const user = await this.userModel.findOne({
       resetPasswordToken: token,
-      resetPasswordExpires: { $gt: Date.now() }, // Ensure token is not expired
     });
+    if (user.resetPasswordExpires.getTime() < Date.now()) {
+      throw new BadRequestException('OTP was Expired')
+    }
     if (!user) {
       throw new BadRequestException('Incorrect OTP');
     } else {
