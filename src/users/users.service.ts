@@ -79,7 +79,7 @@ export class UsersService {
     try {
       const user = await this.findUserByEmail(loginUserDto.email);
       if (!user.password) {
-        throw new BadRequestException('Wrong Password');
+        throw new BadRequestException('Email associated with Wallet. Try to continue with Wallet');
       }
       await this.checkPassword(loginUserDto.password, user);
       user.signinMethod = 'email';
