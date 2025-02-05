@@ -78,7 +78,7 @@ export class UsersService {
   async login(req: Request, loginUserDto: LoginUserDto) {
     try {
       const user = await this.findUserByEmail(loginUserDto.email);
-      if (!loginUserDto.password) {
+      if (!user.password) {
         throw new BadRequestException('Wrong Password');
       }
       await this.checkPassword(loginUserDto.password, user);
