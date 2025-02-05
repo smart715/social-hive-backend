@@ -104,14 +104,30 @@ export class RewardService {
 
   /** getting user's total reward */
 	async getUserTotalReward(userId: string) {
+    console.log(userId, "userIds")
     /** check user's last claimed round */
-    const lastClaimed = await this.rewardClaimModel.findOne({userId}).sort({rewardRound: -1});
+    const lastClaimed = await this.rewardClaimModel.findOne({userId: new Types.ObjectId(userId)}).sort({rewardRound: -1});
     const lastClaimedRound = lastClaimed ? lastClaimed.rewardRound : 0;
+    const lastRewardRound = await this.rewardModel.findOne({userId: new Types.ObjectId(userId)}).sort({createdAt: -1}).exec();
+
+    if (lastClaimedRound >= lastRewardRound.rewardRound) {
+      return {
+        totalAmount: 0,
+        totalScore: 0,
+        nonce: lastClaimedRound
+      }
+    }
+
 		const result = await this.rewardModel.aggregate([
       { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimedRound} } },
-      { $group: { _id: null, totalAmount: { $sum: '$totalAmount' } } },
+      { $group: { _id: null, totalAmount: { $sum: '$totalReward' }, totalScore: { $sum: '$totalScore'} } },
     ]);
-    return {totalAmount: result.length > 0 ? result[0].totalAmount : 0, nonce: lastClaimedRound + 1};
+    /** getting the last reward round for user */
+    return {
+      totalAmount: result.length > 0 ? result[0].totalAmount : 0, 
+      totalScore: result.length > 0 ? result[0].totalScore : 0, 
+      nonce: lastRewardRound.rewardRound
+    };
 	}
 
   /** get admin signature */
@@ -130,6 +146,41 @@ export class RewardService {
     const ethSignedMessageHash = hashMessage(getBytes(messageHash));
 
     return await wallet.signMessage(ethSignedMessageHash);
+  }
+
+  /** get leaderboard */
+  async getLeaderboard() {
+    return await this.rewardModel.aggregate([
+      {
+        $group: {
+          _id: '$userId',
+          totalScore: { $sum: '$totalScore' }
+        }
+      },
+      {
+        $lookup: {
+          from: 'users', // Assuming your user collection name is 'users'
+          localField: '_id',
+          foreignField: '_id',
+          as: 'user'
+        }
+      },
+      {
+        $unwind: '$user' // Convert array result from lookup to object
+      },
+      {
+        $sort: { totalScore: -1 } // Sort by highest totalScore
+      },
+      {
+        $project: {
+          _id: 0,
+          userId: '$_id',
+          totalScore: 1,
+          email: '$user.email', // Assuming users have a "username" field
+          fullName: '$user.fullName',
+        }
+      }
+    ]).exec();
   }
 
   /** Reward distribution function */

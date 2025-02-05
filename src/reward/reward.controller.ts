@@ -6,11 +6,11 @@ import { ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiParam } from '@nest
 
 @Controller('reward')
 export class RewardController {
-    constructor(
+	constructor(
 		private readonly rewardService: RewardService,
 	) { }
 
-	@Get(':userId')
+	@Get(':userId/reward-detail')
 	@HttpCode(HttpStatus.OK)
 	@ApiParam({name: 'userId', description: 'user id'})
   async getUserReward(@Param('userId') userId: string) {
@@ -29,6 +29,11 @@ export class RewardController {
 	})
   async getAdminSignature(@Request() req) {
     return await this.rewardService.getAdminSignature(req.user._id);
-    
   }
+
+	@Get('leaderboard')
+	@HttpCode(HttpStatus.OK)
+	async getLeaderboard() {
+		return await this.rewardService.getLeaderboard();
+	}
 }
