@@ -17,8 +17,8 @@ export class S3Service {
 			medium: 400, // width 500
 		},
 		video: {
-			low: '480p',
-			medium: '720p',
+			low: '640x?',
+			medium: '1280x?'
 		},
 	};
 	private bucketName;
