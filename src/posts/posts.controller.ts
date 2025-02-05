@@ -107,6 +107,7 @@ export class PostsController {
 	) {
 		const mediaUrls: string[] = [];
 		for (const media of mediaFiles) {
+			
 			const isImage = media.mimetype.startsWith('image/');
 			if (isImage) {
 				/** the maximum size is 8MB for image */
@@ -135,6 +136,7 @@ export class PostsController {
 			}
 			/** Upload the file to S3 */ 
 			const mediaUrl = await this.s3Service.uploadFileToS3(media);
+			// this.compressImage(media).catch((err) => console.error('Compressiong Image Task Error:', err));
 			mediaUrls.push(mediaUrl);
 		}
 
@@ -344,5 +346,14 @@ export class PostsController {
   })
 	async getExternalPosts(@Query() query: {pageNum: number}) {
 		return await this.postsService.getExternalPosts(query.pageNum);
+	}
+
+	private async compressImage(media): Promise<void> {
+		console.log('Background task started...');
+		
+		// Simulate a long-running process
+		await new Promise((resolve) => setTimeout(resolve, 5000));
+
+		console.log('Background task completed!');
 	}
 }
