@@ -285,7 +285,7 @@ export class PostsService {
 			userId
 		});
 		if (repost.repostType == repostDto.repostType) {
-			throw new BadRequestException(`You reposted on ${repostDto.repostType} already`);
+			throw new BadRequestException(`You reposted on ${repostDto.repostType} type already`);
 		}
 		
 		originalPost.repostedCount++;
