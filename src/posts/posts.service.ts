@@ -285,7 +285,11 @@ export class PostsService {
 			userId
 		});
 		if (repost.repostType == repostDto.repostType) {
-			throw new BadRequestException(`You reposted on ${repostDto.repostType} type already`);
+			if (repost.repostType == 'Instantly') {
+				throw new BadRequestException('You have reposted this post Instantly')
+			} else {
+				throw new BadRequestException('You have reposted this post With your own thoughts')
+			}
 		}
 		
 		originalPost.repostedCount++;
