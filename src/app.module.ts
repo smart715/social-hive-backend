@@ -29,6 +29,6 @@ import { ContractService } from './contract/contract.service';
     RewardModule,
   ],
   controllers: [AppController],
-  providers: [AppService, IpfsService, ContractService],
+  providers: [AppService, IpfsService],
 })
 export class AppModule {}
