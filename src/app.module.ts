@@ -13,6 +13,7 @@ import { TasksService } from './tasks/tasks.service';
 import { TasksModule } from './tasks/tasks.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { RewardModule } from './reward/reward.module';
+import { ContractService } from './contract/contract.service';
 
 @Module({
   imports: [
@@ -28,6 +29,6 @@ import { RewardModule } from './reward/reward.module';
     RewardModule,
   ],
   controllers: [AppController],
-  providers: [AppService, IpfsService],
+  providers: [AppService, IpfsService, ContractService],
 })
 export class AppModule {}

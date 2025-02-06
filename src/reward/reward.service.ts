@@ -104,30 +104,39 @@ export class RewardService {
 
   /** getting user's total reward */
 	async getUserTotalReward(userId: string) {
-    console.log(userId, "userIds")
-    /** check user's last claimed round */
-    const lastClaimed = await this.rewardClaimModel.findOne({userId: new Types.ObjectId(userId)}).sort({rewardRound: -1});
-    const lastClaimedRound = lastClaimed ? lastClaimed.rewardRound : 0;
-    const lastRewardRound = await this.rewardModel.findOne({userId: new Types.ObjectId(userId)}).sort({createdAt: -1}).exec();
-
-    if (lastClaimedRound >= lastRewardRound.rewardRound) {
-      return {
-        totalAmount: 0,
-        totalScore: 0,
-        nonce: lastClaimedRound
-      }
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid userId');
     }
-
-		const result = await this.rewardModel.aggregate([
-      { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimedRound} } },
-      { $group: { _id: null, totalAmount: { $sum: '$totalReward' }, totalScore: { $sum: '$totalScore'} } },
-    ]);
-    /** getting the last reward round for user */
-    return {
-      totalAmount: result.length > 0 ? result[0].totalAmount : 0, 
-      totalScore: result.length > 0 ? result[0].totalScore : 0, 
-      nonce: lastRewardRound.rewardRound
-    };
+    try {
+      /** check user's last claimed round */
+      const lastClaimed = await this.rewardClaimModel.findOne({userId}).sort({rewardRound: -1}).exec();
+      const lastClaimedRound = lastClaimed ? lastClaimed.rewardRound : 0;
+      const lastRewardRound = await this.rewardModel.findOne({userId: new Types.ObjectId(userId)}).sort({createdAt: -1}).exec();
+  
+      if (lastRewardRound && lastClaimedRound >= lastRewardRound.rewardRound || !lastRewardRound) {
+        return {
+          totalAmount: 0,
+          totalScore: 0,
+          nonce: lastClaimedRound
+        }
+      }
+  
+      const result = await this.rewardModel.aggregate([
+        { $match: { userId: new Types.ObjectId(userId), rewardRound: {$gt: lastClaimedRound} } },
+        { $group: { _id: null, totalAmount: { $sum: '$totalReward' }, totalScore: { $sum: '$totalScore'} } },
+      ]);
+      /** getting the last reward round for user */
+      const latestRound = await this.getLatestRewardRound();
+      const rank = await this.getUserRank(userId, latestRound);
+      return {
+        totalAmount: result.length > 0 ? result[0].totalAmount : 0, 
+        totalScore: result.length > 0 ? result[0].totalScore : 0, 
+        nonce: lastRewardRound.rewardRound,
+        rank
+      };
+    } catch (error) {
+      console.log(error)
+    }
 	}
 
   /** get admin signature */
@@ -138,14 +147,17 @@ export class RewardService {
     }
     const wallet = new Wallet(process.env.PRIVATE_KEY);
     const userIdBytes32 = keccak256(getBytes("0x" + userId));
+    console.log(userIdBytes32)
+    console.log(parseUnits(String(rewardData.totalAmount), 18))
+    console.log(rewardData.nonce)
     /** getting user's claimable amount */
     const messageHash = solidityPackedKeccak256(
       ["bytes32", "uint256", "uint256"],
-      [userIdBytes32, parseUnits(rewardData.totalAmount, 18), rewardData.nonce]
+      [userIdBytes32, parseUnits(String(rewardData.totalAmount), 18).toString(), rewardData.nonce]
     );
-    const ethSignedMessageHash = hashMessage(getBytes(messageHash));
-
-    return await wallet.signMessage(ethSignedMessageHash);
+    const ethSignedMessageHash = hashMessage(messageHash);
+    console.log(ethSignedMessageHash)
+    return await wallet.signMessage(getBytes(ethSignedMessageHash));
   }
 
   /** get leaderboard */
@@ -188,5 +200,23 @@ export class RewardService {
     const sumOfRanks = (totalUsers * (totalUsers + 1)) / 2; // Formula for sum of first N natural numbers
     const totalRewardPool = Number(process.env.TOTAL_REWARD_POOL) || 10;
     return (totalRewardPool * totalUsers * (totalUsers - rank + 1)) / sumOfRanks; ; // Example formula
+  }
+
+  /** getting the current reward round */
+  private async getLatestRewardRound() {
+    const latestReward = await this.rewardModel.findOne().sort({createdAt: -1}).exec();
+    return latestReward ? latestReward.rewardRound : 0;
+  }
+
+  private async getUserRank(userId: string, rewardRound: number): Promise<number | null> {
+    const rankings = await this.rewardModel
+      .find({ rewardRound })
+      .sort({ totalScore: -1 }) // Sort in descending order
+      .select('_id userId totalScore') // Select only necessary fields
+      .lean(); // Convert to plain JS object for better performance
+
+    const rank = rankings.findIndex(r => r.userId.toString() === userId) + 1;
+
+    return rank > 0 ? rank : null; // Return null if user is not found
   }
 }

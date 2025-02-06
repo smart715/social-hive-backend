@@ -30,7 +30,7 @@ export class TasksService {
 
 	/** calculate reward every 6hours */
 	@Cron('33 3,9,15,21 * * *', { timeZone: 'Europe/Athens' })
-	// @Interval(10000)
+	// @Interval(60000)
 	async calReward() {
 		await this.rewardService.calculateRewards();
 	}

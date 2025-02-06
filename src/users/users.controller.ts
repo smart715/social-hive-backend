@@ -86,6 +86,7 @@ export class UsersController {
   @ApiOkResponse({})
   async generateTokenFromRefresh(@Req() req, @Body() body: { refreshToken: string }) {
     const { refreshToken } = body;
+    console.log(refreshToken)
     if (!refreshToken) {
       throw new BadRequestException('Refresh token is required.');
     }
