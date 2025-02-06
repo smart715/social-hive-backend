@@ -19,25 +19,6 @@
         "anonymous": false,
         "inputs": [
             {
-                "indexed": false,
-                "internalType": "bytes32",
-                "name": "messageHash",
-                "type": "bytes32"
-            },
-            {
-                "indexed": false,
-                "internalType": "bytes32",
-                "name": "ethSignedMessageHash",
-                "type": "bytes32"
-            }
-        ],
-        "name": "DebugMessageHash",
-        "type": "event"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {
                 "indexed": true,
                 "internalType": "address",
                 "name": "previousOwner",
@@ -70,9 +51,9 @@
             },
             {
                 "indexed": false,
-                "internalType": "bytes32",
+                "internalType": "string",
                 "name": "userId",
-                "type": "bytes32"
+                "type": "string"
             },
             {
                 "indexed": false,
@@ -110,9 +91,9 @@
                 "type": "uint256"
             },
             {
-                "internalType": "bytes32",
+                "internalType": "string",
                 "name": "userId",
-                "type": "bytes32"
+                "type": "string"
             },
             {
                 "internalType": "bytes",
@@ -128,9 +109,9 @@
     {
         "inputs": [
             {
-                "internalType": "bytes32",
+                "internalType": "string",
                 "name": "",
-                "type": "bytes32"
+                "type": "string"
             }
         ],
         "name": "lastClaimedNonce",
@@ -219,9 +200,9 @@
     {
         "inputs": [
             {
-                "internalType": "bytes32",
+                "internalType": "string",
                 "name": "userId",
-                "type": "bytes32"
+                "type": "string"
             },
             {
                 "internalType": "uint256",

@@ -22,14 +22,6 @@ export class ContractService implements OnModuleInit {
   async onModuleInit() {
     console.log('Listening for contract events...');
 
-    // Listening to the DebugMessageHash event
-    this.contract.on('DebugMessageHash', (messageHash, ethSignedMessageHash, event) => {
-      console.log('DebugMessageHash Event Received:');
-      console.log('Message Hash:', messageHash);
-      console.log('Ethereum Signed Message Hash:', ethSignedMessageHash);
-      console.log('Block:', event.blockNumber);
-    });
-
     // Listening to the RewardClaimed event
     this.contract.on('RewardClaimed', (user, amount, userId, nonce, event) => {
         console.log(event)

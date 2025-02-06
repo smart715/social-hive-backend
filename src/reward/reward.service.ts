@@ -8,7 +8,7 @@ import { Comment } from 'src/comments/schemas/comment.schema';
 import { Post } from 'src/posts/interfaces/post.interface';
 import { RewardClaim } from './schemas/rewardClaim.schema';
 import { RewardDetail } from './schemas/rewardDetail.schema';
-import {solidityPackedKeccak256, keccak256, getBytes, parseUnits, Wallet, hashMessage } from 'ethers';
+import {solidityPackedKeccak256, keccak256, parseUnits, Wallet, solidityPacked } from 'ethers';
 
 @Injectable()
 export class RewardService {
@@ -146,18 +146,16 @@ export class RewardService {
       throw new BadRequestException("User doesn't have claimable amount");
     }
     const wallet = new Wallet(process.env.PRIVATE_KEY);
-    const userIdBytes32 = keccak256(getBytes("0x" + userId));
-    console.log(userIdBytes32)
-    console.log(parseUnits(String(rewardData.totalAmount), 18))
-    console.log(rewardData.nonce)
     /** getting user's claimable amount */
     const messageHash = solidityPackedKeccak256(
-      ["bytes32", "uint256", "uint256"],
-      [userIdBytes32, parseUnits(String(rewardData.totalAmount), 18).toString(), rewardData.nonce]
+      ["string", "uint256", "uint256"],
+      [userId.toString(), parseUnits(String(rewardData.totalAmount), 18).toString(), rewardData.nonce]
     );
-    const ethSignedMessageHash = hashMessage(messageHash);
-    console.log(ethSignedMessageHash)
-    return await wallet.signMessage(getBytes(ethSignedMessageHash));
+    const ethSignedMessageHash = keccak256(
+      solidityPacked(["string", "bytes32"], ["\x19Ethereum Signed Message:\n32", messageHash])
+    );
+    
+    return await wallet.signingKey.sign(ethSignedMessageHash).serialized;
   }
 
   /** get leaderboard */
