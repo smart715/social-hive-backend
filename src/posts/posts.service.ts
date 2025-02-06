@@ -282,9 +282,10 @@ export class PostsService {
 		/** check if reposter reposted already */
 		let repost = await this.postModel.findOne({
 			repostId: repostDto.postId,
+			repostType: repostDto.repostType,
 			userId
 		});
-		if (repost.repostType == repostDto.repostType) {
+		if (repost) {
 			if (repost.repostType == 'Instantly') {
 				throw new BadRequestException('You have reposted this post Instantly')
 			} else {
