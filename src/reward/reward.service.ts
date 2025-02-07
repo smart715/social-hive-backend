@@ -9,6 +9,7 @@ import { Post } from 'src/posts/interfaces/post.interface';
 import { RewardClaim } from './schemas/rewardClaim.schema';
 import { RewardDetail } from './schemas/rewardDetail.schema';
 import {solidityPackedKeccak256, keccak256, parseUnits, Wallet, solidityPacked } from 'ethers';
+import { SubmitClaimDto } from './dto/submitClaim.dto';
 
 @Injectable()
 export class RewardService {
@@ -159,8 +160,8 @@ export class RewardService {
   }
 
   /** get leaderboard */
-  async getLeaderboard() {
-    return await this.rewardModel.aggregate([
+  async getLeaderboard(pageNum: number, pageSize: number) {
+    const pipeline: any = [
       {
         $group: {
           _id: '$userId',
@@ -182,15 +183,40 @@ export class RewardService {
         $sort: { totalScore: -1 } // Sort by highest totalScore
       },
       {
+        $setWindowFields: {
+          sortBy: { totalScore: -1 },
+          output: {
+            rank: { $rank: {} }
+          }
+        }
+      },
+      {
         $project: {
           _id: 0,
           userId: '$_id',
           totalScore: 1,
           email: '$user.email', // Assuming users have a "username" field
           fullName: '$user.fullName',
+          profileImage: '$user.profileImage',
+          rank: 1
         }
       }
-    ]).exec();
+    ];
+    const total = await this.rewardModel.aggregate(pipeline);
+    console.log(total.length);
+    pipeline.push({$skip: (pageNum - 1) * pageSize});
+    pipeline.push({$limit: pageSize * 1});
+    const data = await this.rewardModel.aggregate(pipeline);
+    return {totalCount: total.length, data}
+  }
+
+  async submitClaim(userId, submitClaimDto: SubmitClaimDto) {
+    let claimHistory = await this.rewardClaimModel.findOne({transactionHash: submitClaimDto.transactionHash});
+    if (claimHistory) {
+      return false;
+    }
+    claimHistory = new this.rewardClaimModel({...submitClaimDto, userId});
+    return await claimHistory.save();
   }
 
   /** Reward distribution function */

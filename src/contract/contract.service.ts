@@ -1,36 +1,37 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ethers, WebSocketProvider, formatUnits } from 'ethers';
 import RewardManagerABI from './abi/RewardManagerABI.json'; // Your ABI file
+import { RewardService } from 'src/reward/reward.service';
 
 @Injectable()
 export class ContractService implements OnModuleInit {
   private provider: WebSocketProvider;
   private contract: ethers.Contract;
 
-  constructor() {
+  constructor(private readonly rewardService: RewardService) {
     this.provider = new WebSocketProvider(
       `wss://go.getblock.io/${process.env.GETBLOCK_KEY}`
     );
-
     this.contract = new ethers.Contract(
-      process.env.REWARD_CONTRACT_ADDRESS, // Your contract address
+      '0xE4218DdB975e48b0546Ec040f422563fE8868EcC', // Your contract address
       RewardManagerABI,
       this.provider
     );
   }
 
   async onModuleInit() {
-    console.log('Listening for contract events...');
-
     // Listening to the RewardClaimed event
-    this.contract.on('RewardClaimed', (user, amount, userId, nonce, event) => {
-        console.log(event)
-      console.log('RewardClaimed Event:');
-      console.log(`User: ${user}`);
-      console.log(`Amount: ${formatUnits(amount, 18)}`);
-      console.log(`User ID: ${userId}`);
-      console.log(`Nonce: ${nonce}`);
-      console.log('Transaction Hash:', event.transactionHash);
+    this.contract.on('RewardClaimed', async (user, amount, userId, nonce, event) => {
+      try {
+        await this.rewardService.submitClaim(userId, {
+          walletAddress: user,
+          claimedAmount: parseFloat(formatUnits(amount, 18)),
+          rewardRound: parseFloat(nonce),
+          transactionHash: event.log.transactionHash
+        })
+      } catch (e) {
+        console.log(e)
+      }
     });
 
     console.log('Event listeners are active.');

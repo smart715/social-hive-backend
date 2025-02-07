@@ -16,12 +16,21 @@ export const RewardClaimSchema = new Schema ({
 		type: Number,
 		default: 0
 	},
+	transactionHash: {
+		type: String,
+		unique: true
+	},
+	walletAddress: {
+		type: String
+	}
 }, {
 	timestamps: true,
 });
 
 export interface RewardClaim extends Document {
-	userId: Schema.Types.ObjectId;
+	userId: string;
 	rewardRound: number;
     claimedAmount: number;
+	transactionHash: string;
+	walletAddress: string;
 };
