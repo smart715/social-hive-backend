@@ -254,7 +254,7 @@ export class SwapService {
 			}
 		} else {
 			// url =`${process.env.INCH_CHAIN_QUOTER_API_URL}${receiveQuoteDto.dstChain}/quote/receive?fromTokenAddress=${receiveQuoteDto.srcTokenAddress}&toTokenAddress=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&walletAddress=${walletAddress}&gasPrice=maxReturnResult&gasPrice=5000000000`;
-			const url = `https://api.1inch.dev/swap/v6.0/${receiveQuoteDto.dstChain}/quote?src=${receiveQuoteDto.srcTokenAddress}&dst=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}`;
+			const url = `https://api.1inch.dev/swap/v6.0/${receiveQuoteDto.dstChain}/quote?src=${receiveQuoteDto.srcTokenAddress}&dst=${receiveQuoteDto.dstTokenAddress}&amount=${receiveQuoteDto.amount}&fee=3`;
 			const priceUrl = `https://api.1inch.dev/price/v1.1/${receiveQuoteDto.dstChain}/${receiveQuoteDto.srcTokenAddress},${receiveQuoteDto.dstTokenAddress}?currency=USD`;
 			try {
 				const {data} = await axios.get(url, this.header);
