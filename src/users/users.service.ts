@@ -97,14 +97,15 @@ export class UsersService {
 
   /** generate token from refresh token */
   async generateTokenFromRefresh(req: Request, refreshToken: string) {
-    const user = await this.refreshTokenModel.findOne({refreshToken});
-    if (!user) {
+    const userRefreshToken = await this.refreshTokenModel.findOne({refreshToken});
+    if (!userRefreshToken) {
       throw new BadRequestException('Invalid refreshToken');
     }
+    const user = await this.userModel.findById(userRefreshToken.userId);
     const userInfo = this.buildRegistrationInfo(user);
     return {
       ...userInfo,
-      refreshToken: await this.authService.createRefreshToken(req, user._id),
+      refreshToken: await this.authService.updateRefreshToken(req, userRefreshToken._id),
       accessToken: await this.authService.createAccessToken(user._id),
     };
   }

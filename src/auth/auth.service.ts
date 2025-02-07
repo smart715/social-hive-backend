@@ -41,6 +41,15 @@ export class AuthService {
     return refreshToken.refreshToken;
   }
 
+  /** update fresh token  */
+  async updateRefreshToken(req: Request, id) {
+    const refreshToken = await this.refreshTokenModel.findById(id);
+    refreshToken.refreshToken = v4();
+    refreshToken.ip = this.getIp(req)
+    await refreshToken.save();
+    return refreshToken.refreshToken;
+  }
+
   /** find refresh token in database */
   async findRefreshToken(token: string) {
     const refreshToken = await this.refreshTokenModel.findOne({refreshToken: token});
