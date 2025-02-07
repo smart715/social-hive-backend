@@ -425,7 +425,11 @@ export class SwapService {
 	}
 
 	async getWalletTrxns(walletAddress: string) {
-		return await this.swapHistoryModel.find({walletAddress}).populate('userId', 'fullName walletAddress email profileImage').sort({createdAt: -1}).exec();
+		console.log(walletAddress)
+		return await this.swapHistoryModel.find({ walletAddress })
+			.populate({ path: 'userId', select: 'fullName walletAddress email profileImage' })
+			.sort({ createdAt: -1 })
+			.exec();
 	}
 
 	async submitSwapHistory(userId, data: SubmitSwapHistory) {
