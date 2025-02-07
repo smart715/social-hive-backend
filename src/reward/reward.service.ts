@@ -30,7 +30,7 @@ export class RewardService {
 		/** getting the last reward round */
 		const lastReward = await this.rewardModel.findOne().sort({createdAt: - 1});
     const rewardRound = lastReward ? lastReward.rewardRound + 1 : 1;
-    console.log(rewardRound)
+    console.log("rewardRound", rewardRound)
     // Fetch posts created/updated in the last 6 hours
     const posts = await this.postService.getPostsSince(sixHoursAgo);
 
