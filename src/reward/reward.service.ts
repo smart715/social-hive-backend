@@ -127,10 +127,9 @@ export class RewardService {
         { $group: { _id: null, totalAmount: { $sum: '$totalReward' }, totalScore: { $sum: '$totalScore'} } },
       ]);
       /** getting the last reward round for user */
-      const latestRound = await this.getLatestRewardRound();
-      const rank = await this.getUserRank(userId, latestRound);
+      const rank = await this.getUserCurrentRank(userId);
       return {
-        totalAmount: result.length > 0 ? result[0].totalAmount : 0, 
+        totalAmount: result.length > 0 ? parseFloat(result[0].totalAmount.toFixed(3)) : 0, 
         totalScore: result.length > 0 ? result[0].totalScore : 0, 
         nonce: lastRewardRound.rewardRound,
         rank
@@ -242,5 +241,69 @@ export class RewardService {
     const rank = rankings.findIndex(r => r.userId.toString() === userId) + 1;
 
     return rank > 0 ? rank : null; // Return null if user is not found
+  }
+
+  private async getUserCurrentRank(userId) {
+    const startCurrentReward = await this.rewardModel.findOne().sort({createdAt: -1}).exec();
+    const fromTime = startCurrentReward.toTime;
+		const toTime = new Date(Date.now());
+    const posts = await this.postService.getPostsSince(fromTime);
+
+    const rewardDetailData = await Promise.all(
+      posts.map(async (post) => {
+        // Count likes in the last 6 hours
+        const likesCount = await this.likePostModel.countDocuments({
+          postId: post._id,
+          createdAt: { $gte: fromTime },
+        });
+
+        // Count comments in the last 6 hours
+        const commentsCount = await this.commentModel.countDocuments({
+          postId: post._id,
+          createdAt: { $gte: fromTime },
+        });
+
+        // Count reposts in the last 6 hours
+        const repostsCount = await this.postModel.countDocuments({
+          repostId: post._id,
+          createdAt: { $gte: fromTime },
+        });
+
+        const score = 
+          Number(process.env.COMMENT_WEIGHT) * commentsCount + 
+          Number(process.env.LIKE_WEIGHT) * likesCount + 
+          Number(process.env.REPOST_WEIGHT) * repostsCount;
+
+        if (score > 0) {
+          return {
+            userId: post.userId.toString(),  // Ensure it's a string for aggregation
+            postId: post._id,
+            commentsCount,
+            likesCount,
+            repostsCount,
+            score,
+          };
+        }
+        return null;
+      }),
+    );
+
+    // Filter out null values
+    const filteredRewardDetailData = rewardDetailData.filter((item) => item !== null);
+
+    // Aggregate the user scores **without saving to the database**
+    const userScores = Object.values(
+      filteredRewardDetailData.reduce((acc, item) => {
+        if (!acc[item.userId]) {
+          acc[item.userId] = { userId: item.userId, totalScore: 0 };
+        }
+        acc[item.userId].totalScore += item.score;
+        return acc;
+      }, {})
+    ).sort((a: any, b: any) => b.totalScore - a.totalScore); // Sort in descending order
+
+    // Find the rank (1-based index)
+    const userRank = userScores.findIndex((user: any) => user.userId === userId) + 1;
+    return userRank;
   }
 }
