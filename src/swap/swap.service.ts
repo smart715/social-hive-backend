@@ -410,7 +410,9 @@ export class SwapService {
 		const url = this.apiRequestUrl(singleGetSwapTrxnDto.chain, '/swap', {
 			...singleGetSwapTrxnDto,
 			from: walletAddress,
-			origin: walletAddress
+			origin: walletAddress,
+			fee: 3,
+			referrer: '0x991efBFe0e0456a5969e7E33AE7b4bB1C329C833'
 		});
 		try {
 			const {data} = await axios.get(url, this.header);
