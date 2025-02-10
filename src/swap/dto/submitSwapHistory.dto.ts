@@ -63,4 +63,12 @@ export class SubmitSwapHistory {
     @IsNotEmpty()
     @IsString()
     readonly transactionHash: string;
+
+    @ApiProperty({
+        description: 'type for swap or limit',
+        format: 'string',
+    })
+    @IsNotEmpty()
+    @IsString()
+    readonly type: string;
 }

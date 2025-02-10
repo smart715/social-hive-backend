@@ -5,7 +5,7 @@ import { Token } from './schemas/token.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { delay } from 'src/utils';
-import { topTokens } from './swap.constant';
+import { networks, topTokens } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { Spender } from './schemas/spender.schema';
 import {  
@@ -426,11 +426,52 @@ export class SwapService {
 		}
 	}
 
-	async getWalletTrxns(walletAddress: string) {
-		return await this.swapHistoryModel.find({ walletAddress })
-			.populate({ path: 'userId', select: 'fullName walletAddress email profileImage' })
-			.sort({ createdAt: -1 })
-			.exec();
+	async getWalletTrxns(walletAddress: string, pageNum: number, pageSize: number) {
+		const pipeline: any = [
+			{ $match: { walletAddress } },
+			{
+				$lookup: {
+					from: "users", 
+					localField: "userId",
+					foreignField: "_id",
+					as: "user"
+				}
+			},
+			{ $unwind: "$user" },
+			{
+				$lookup: {
+					from: "tokens", // Collection name in MongoDB
+					localField: "srcTokenAddress", // Field in SwapHistorySchema
+					foreignField: "address", // Field in TokenSchema
+					as: "srcTokenDetails"
+				}
+			},
+			{ $unwind: "$srcTokenDetails" },
+			{
+				$lookup: {
+					from: "tokens",
+					localField: "dstTokenAddress",
+					foreignField: "address",
+					as: "dstTokenDetails"
+				}
+			},
+			{ $unwind: "$dstTokenDetails" },
+			{ $sort: { createdAt: -1 } },
+		];
+		pipeline.push({$skip: (pageNum - 1) * pageSize});
+	    pipeline.push({$limit: pageSize * 1});
+		const data = await this.swapHistoryModel.aggregate(pipeline);
+		data.forEach((element, index, array) => {
+			const srcNetwork = networks.find(network => network.chainId == element.srcChainId);
+			const dstNetwork = networks.find(network => network.chainId == element.dstChainId);
+			element.srcNetwork = srcNetwork;
+			element.dstNetwork = dstNetwork;
+			if (!element.type) {
+				element.type = 'swap';
+			}
+		});
+		
+		return data;
 	}
 
 	async submitSwapHistory(userId, data: SubmitSwapHistory) {

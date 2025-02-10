@@ -230,10 +230,24 @@ export class SwapController {
 
 	/** getting wallet's transaction histories */
 	@Get(':walletAddress/trxns')
+	@ApiQuery({
+		name: 'pageNum',
+		type: 'number',
+		description: 'page number',
+		example: '1',
+		required: false,
+	})
+	@ApiQuery({
+		name: 'pageSize',
+		type: 'number',
+		description: 'page size',
+		example: '10',
+		required: false,
+	})
 	@ApiParam({name: 'walletAddress', description: 'wallet address'})
-	async getWalletTrxns(@Param('walletAddress') walletAddress: string) {
+	async getWalletTrxns(@Param('walletAddress') walletAddress: string, @Query() query: {pageNum: number, pageSize: number}) {
 		validateWalletAddress(walletAddress);
-		return await this.swapService.getWalletTrxns(walletAddress);
+		return await this.swapService.getWalletTrxns(walletAddress, query.pageNum, query.pageSize);
 	}
 
 }
