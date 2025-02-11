@@ -21,6 +21,7 @@ import { Order } from './schemas/order.schema';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 import { SwapHistory } from './schemas/swapHistory.schema';
+import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
 
 @Injectable()
 export class SwapService {
@@ -426,42 +427,81 @@ export class SwapService {
 		}
 	}
 
-	async getWalletTrxns(walletAddress: string, pageNum: number, pageSize: number) {
+	async getWalletTrxns(walletAddress: string, getSwapHistoryDto: GetSwapHistoryDto) {
+		const matchConditions: any = {walletAddress};
+
+		if (getSwapHistoryDto.startDate || getSwapHistoryDto.endDate) {
+			matchConditions["createdAt"] = {};
+			if (getSwapHistoryDto.startDate) {
+				matchConditions["createdAt"]["$gte"] = new Date(getSwapHistoryDto.startDate);
+			}
+			if (getSwapHistoryDto.endDate) {
+				matchConditions["createdAt"]["$lte"] = new Date(getSwapHistoryDto.endDate);
+			}
+		}
+
+		if (getSwapHistoryDto.filterSearch) {
+			const searchRegex = new RegExp(getSwapHistoryDto.filterSearch, "i"); // Case-insensitive regex search
+		  
+			// Apply search to both srcTokenDetails.name and dstTokenDetails.name
+			matchConditions["$or"] = [
+			  { "srcTokenDetails.name": searchRegex },
+			  { "dstTokenDetails.name": searchRegex }
+			];
+		}
+
+		console.log(matchConditions)
+
 		const pipeline: any = [
-			{ $match: { walletAddress } },
+			{ $match: { walletAddress } }, // Initial filtering by walletAddress
+		  
 			{
-				$lookup: {
-					from: "users", 
-					localField: "userId",
-					foreignField: "_id",
-					as: "user"
-				}
+			  $lookup: {
+				from: "users",
+				localField: "userId",
+				foreignField: "_id",
+				as: "user"
+			  }
 			},
 			{ $unwind: "$user" },
 			{
-				$lookup: {
-					from: "tokens", // Collection name in MongoDB
-					localField: "srcTokenAddress", // Field in SwapHistorySchema
-					foreignField: "address", // Field in TokenSchema
-					as: "srcTokenDetails"
-				}
+			  $lookup: {
+				from: "tokens",
+				localField: "srcTokenAddress",
+				foreignField: "address",
+				as: "srcTokenDetails"
+			  }
 			},
 			{ $unwind: "$srcTokenDetails" },
 			{
-				$lookup: {
-					from: "tokens",
-					localField: "dstTokenAddress",
-					foreignField: "address",
-					as: "dstTokenDetails"
-				}
+			  $lookup: {
+				from: "tokens",
+				localField: "dstTokenAddress",
+				foreignField: "address",
+				as: "dstTokenDetails"
+			  }
 			},
 			{ $unwind: "$dstTokenDetails" },
-			{ $sort: { createdAt: -1 } },
+		  
+			// Apply dynamic filtering after lookups
+			{ $match: matchConditions },
+		  
+			{ 
+			  $facet: {
+				totalCount: [{ $count: "total" }], // Count total after filtering
+				data: [
+				  { $sort: { createdAt: -1 } }, // Sort by newest first
+				  { $skip: (getSwapHistoryDto.pageNum - 1) * getSwapHistoryDto.pageSize }, // Pagination: Skip previous pages
+				  { $limit: getSwapHistoryDto.pageSize } // Pagination: Limit per page
+				]
+			  }
+			}
 		];
-		const total = await this.swapHistoryModel.aggregate(pipeline);
-		pipeline.push({$skip: (pageNum - 1) * pageSize});
-	    pipeline.push({$limit: pageSize * 1});
-		const data = await this.swapHistoryModel.aggregate(pipeline);
+		const result = await this.swapHistoryModel.aggregate(pipeline);
+
+		const total = result[0].totalCount.length > 0 ? result[0].totalCount[0].total : 0; // Extract total count
+		const data = result[0].data;
+		
 		data.forEach((element, index, array) => {
 			const srcNetwork = networks.find(network => network.chainId == element.srcChainId);
 			const dstNetwork = networks.find(network => network.chainId == element.dstChainId);
@@ -472,7 +512,7 @@ export class SwapService {
 			}
 		});
 		
-		return {data, totalCount: total.length};
+		return {data, total};
 	}
 
 	async submitSwapHistory(userId, data: SubmitSwapHistory) {

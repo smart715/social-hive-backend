@@ -202,7 +202,6 @@ export class RewardService {
       }
     ];
     const total = await this.rewardModel.aggregate(pipeline);
-    console.log(total.length);
     pipeline.push({$skip: (pageNum - 1) * pageSize});
     pipeline.push({$limit: pageSize * 1});
     const data = await this.rewardModel.aggregate(pipeline);

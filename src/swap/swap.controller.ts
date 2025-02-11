@@ -10,6 +10,7 @@ import { SubmitOrderDto } from './dto/submitOrderDto';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 import { validateWalletAddress } from 'src/utils';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
+import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
 
 
 @ApiTags('Swap')
@@ -229,25 +230,11 @@ export class SwapController {
 
 
 	/** getting wallet's transaction histories */
-	@Get(':walletAddress/trxns')
-	@ApiQuery({
-		name: 'pageNum',
-		type: 'number',
-		description: 'page number',
-		example: '1',
-		required: false,
-	})
-	@ApiQuery({
-		name: 'pageSize',
-		type: 'number',
-		description: 'page size',
-		example: '10',
-		required: false,
-	})
+	@Post(':walletAddress/trxns')
 	@ApiParam({name: 'walletAddress', description: 'wallet address'})
-	async getWalletTrxns(@Param('walletAddress') walletAddress: string, @Query() query: {pageNum: number, pageSize: number}) {
+	async getWalletTrxns(@Param('walletAddress') walletAddress: string, @Body() getSwapHistoryDto: GetSwapHistoryDto) {
 		validateWalletAddress(walletAddress);
-		return await this.swapService.getWalletTrxns(walletAddress, query.pageNum, query.pageSize);
+		return await this.swapService.getWalletTrxns(walletAddress, getSwapHistoryDto);
 	}
 
 }
