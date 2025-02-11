@@ -459,6 +459,8 @@ export class SwapService {
 			{ $sort: { createdAt: -1 } },
 		];
 		const total = await this.swapHistoryModel.aggregate(pipeline);
+		pipeline.push({$skip: (pageNum - 1) * pageSize});
+	    pipeline.push({$limit: pageSize * 1});
 		const data = await this.swapHistoryModel.aggregate(pipeline);
 		data.forEach((element, index, array) => {
 			const srcNetwork = networks.find(network => network.chainId == element.srcChainId);
