@@ -458,8 +458,7 @@ export class SwapService {
 			{ $unwind: "$dstTokenDetails" },
 			{ $sort: { createdAt: -1 } },
 		];
-		pipeline.push({$skip: (pageNum - 1) * pageSize});
-	    pipeline.push({$limit: pageSize * 1});
+		const total = await this.swapHistoryModel.aggregate(pipeline);
 		const data = await this.swapHistoryModel.aggregate(pipeline);
 		data.forEach((element, index, array) => {
 			const srcNetwork = networks.find(network => network.chainId == element.srcChainId);
@@ -471,7 +470,7 @@ export class SwapService {
 			}
 		});
 		
-		return data;
+		return {data, totalCount: total.length};
 	}
 
 	async submitSwapHistory(userId, data: SubmitSwapHistory) {
