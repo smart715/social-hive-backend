@@ -465,21 +465,49 @@ export class SwapService {
 			},
 			{ $unwind: "$user" },
 			{
-			  $lookup: {
-				from: "tokens",
-				localField: "srcTokenAddress",
-				foreignField: "address",
-				as: "srcTokenDetails"
-			  }
+				"$lookup": {
+					"from": "tokens",
+					"let": {
+					"srcTokenAddress": "$srcTokenAddress",
+					"srcChain": {"$toString": "$srcChainId"}
+					},
+					"pipeline": [
+					{
+						"$match": {
+						"$expr": {
+							"$and": [
+							{ "$eq": ["$address", "$$srcTokenAddress"] },
+							{ "$eq": ["$chainId", "$$srcChain"] }
+							]
+						}
+						}
+					}
+					],
+					"as": "srcTokenDetails"
+				}
 			},
 			{ $unwind: "$srcTokenDetails" },
 			{
-			  $lookup: {
-				from: "tokens",
-				localField: "dstTokenAddress",
-				foreignField: "address",
-				as: "dstTokenDetails"
-			  }
+				"$lookup": {
+					"from": "tokens",
+					"let": {
+					"dstTokenAddress": "$dstTokenAddress",
+					"dstChain": {"$toString": "$dstChainId"}
+					},
+					"pipeline": [
+					{
+						"$match": {
+						"$expr": {
+							"$and": [
+							{ "$eq": ["$address", "$$dstTokenAddress"] },
+							{ "$eq": ["$chainId", "$$dstChain"] }
+							]
+						}
+						}
+					}
+					],
+					"as": "dstTokenDetails"
+				}
 			},
 			{ $unwind: "$dstTokenDetails" },
 		  
