@@ -464,7 +464,7 @@ export class UsersService {
     user.verificationExpires = addMinutes(new Date(), this.HOURS_TO_VERIFY);
   }
 
-  private buildRegistrationInfo(user): any {
+  public buildRegistrationInfo(user): any {
     const userRegistrationInfo = {
       id: user._id,
       email: user.email,
@@ -489,7 +489,7 @@ export class UsersService {
     }
   }
 
-  private async findUserByEmail(email: string): Promise<User> {
+  public async findUserByEmail(email: string): Promise<User> {
     const user = await this.userModel.findOne({email});
     if (!user) {
       throw new NotFoundException('Wrong email.');
@@ -499,7 +499,7 @@ export class UsersService {
     return user;
   }
 
-  private async checkPassword(attemptPass: string, user) {
+  public async checkPassword(attemptPass: string, user) {
     const match = await bcrypt.compare(attemptPass, user.password);
     if (!match) {
       throw new NotFoundException('Email and password are not match.');

@@ -60,6 +60,14 @@ export const UserSchema = new mongoose.Schema ({
 		type: Boolean,
 		default: false,
 	},
+	userType: {
+		type: String,
+		default: 'normal'
+	},
+	isActive: {
+		type: Boolean,
+		default: false
+	}
 }, {
 	timestamps: true,
 });

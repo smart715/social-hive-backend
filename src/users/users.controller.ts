@@ -25,6 +25,7 @@ import { ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto, VerifyResetPass
 import { SignedUserDto } from './dto/signed-user.dto';
 import { IsNotEmpty, Matches } from 'class-validator';
 import { validateWalletAddress } from 'src/utils';
+import { AdminGuard } from 'src/auth/guards/admin.guard';
 
 @ApiTags('Users')
 @Controller('users')
