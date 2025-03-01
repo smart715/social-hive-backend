@@ -8,6 +8,7 @@ import { LoginUserDto } from "./dto/login-user.dto";
 import { UsersService } from "./users.service";
 import { GetListDto } from './admindto/get-list.dto';
 import { ChangeStatusDto } from './admindto/change-status.dto';
+import { ChangeRoleDto } from './admindto/change-role.dto';
 
 @Injectable()
 export class AdminUsersService {
@@ -99,6 +100,13 @@ export class AdminUsersService {
 	async changeStatus(body: ChangeStatusDto) {
 		const user = await this.userModel.findById(body.userId);
 		user.isActive = body.status;
+		await user.save();
+		return true;
+	}
+
+	async changeRole(body: ChangeRoleDto) {
+		const user = await this.userModel.findById(body.userId);
+		user.userType = body.role;
 		await user.save();
 		return true;
 	}

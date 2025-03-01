@@ -7,6 +7,7 @@ import { AdminGuard } from "src/auth/guards/admin.guard";
 import { AuthGuard } from "@nestjs/passport";
 import { GetListDto } from "./admindto/get-list.dto";
 import { ChangeStatusDto } from "./admindto/change-status.dto";
+import { ChangeRoleDto } from "./admindto/change-role.dto";
 
 @Controller('admin/users')
 export class AdminUsersController {
@@ -43,5 +44,16 @@ export class AdminUsersController {
 	})
   async changeStatus(@Body() body: ChangeStatusDto) {
     return await this.adminUsersService.changeStatus(body);
+  }
+
+	@Post("change-role")
+  @UseGuards(AuthGuard('jwt'), AdminGuard)
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async changeRole(@Body() body: ChangeRoleDto) {
+    return await this.adminUsersService.changeRole(body);
   }
 }

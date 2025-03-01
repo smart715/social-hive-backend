@@ -7,7 +7,6 @@ export class AdminGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 	
   canActivate(context: ExecutionContext): boolean {
-		console.log("here");
     const [req] = context.getArgs();
     const request = context.switchToHttp().getRequest();
     const user = request.user;
