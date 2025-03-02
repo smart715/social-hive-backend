@@ -9,13 +9,17 @@ import { UsersService } from "./users.service";
 import { GetListDto } from './admindto/get-list.dto';
 import { ChangeStatusDto } from './admindto/change-status.dto';
 import { ChangeRoleDto } from './admindto/change-role.dto';
+import { UserFollow } from './schemas/user-follow.schema';
+import { PostsService } from 'src/posts/posts.service';
 
 @Injectable()
 export class AdminUsersService {
 	constructor(
 		@InjectModel('User') private readonly userModel: Model<User>,
+		@InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
 		private readonly authService: AuthService,
 		private readonly userService: UsersService,
+		private readonly postService: PostsService
 	) {}
 
 	async adminLogin(req: Request, loginUserDto: LoginUserDto) {
@@ -71,9 +75,8 @@ export class AdminUsersService {
 
     // Sorting
     const sortQuery = sort ? JSON.parse(sort) : { createdAt: -1 };
-
     // Query the database
-    const users = await this.userModel
+    const users: any = await this.userModel
         .find({ ...searchQuery, ...filterQuery })
         .sort(sortQuery)
         .skip(skip)
@@ -86,8 +89,23 @@ export class AdminUsersService {
         ...filterQuery,
     });
 
+		const data = [];
+		for(let i = 0; i < users.length; i++) {
+			const postInfo: any = await this.postService.getUserPostCount(users[i]._id);
+			data.push({
+				_id: users[i]._id,
+				fullName: users[i].fullName,
+				email: users[i].email,
+				createdAt: users[i].createdAt,
+				userType: users[i].userType,
+				isActive: users[i].isActive,
+				postCount: postInfo.postCount,
+				commentCount: postInfo.commentCount,
+			})
+		}
+
     return {
-        data: users,
+        data,
         pagination: {
             total: totalCount,
             pageNum,
@@ -109,5 +127,22 @@ export class AdminUsersService {
 		user.userType = body.role;
 		await user.save();
 		return true;
+	}
+
+	async getUserInfo(userId: string) {
+		try {
+      const user = await this.userModel.findById(userId);
+			// get the user following count
+			const followingCount = await this.userFollowModel.countDocuments({follower: userId});
+			// const postCount = await this.postService
+			const data = this.userService.buildRegistrationInfo(user);
+			
+      return { ...data, followingCount, followerCount: user.followerCount };
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+    }
 	}
 }

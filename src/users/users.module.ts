@@ -11,6 +11,7 @@ import { RefreshTokenSchema } from 'src/auth/schemas/refresh-token.schema';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { AdminUsersController } from './admin.users.controller';
 import { AdminUsersService } from './admin.users.service';
+import { PostsModule } from 'src/posts/posts.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AdminUsersService } from './admin.users.service';
     MongooseModule.forFeature([{ name: 'AuthMessage', schema: AuthMessage }]),
     MongooseModule.forFeature([{ name: 'UserFollow', schema: UserFollowSchema }]),
     AuthModule,
+    PostsModule
   ],
   controllers: [UsersController, AdminUsersController],
   providers: [UsersService, S3Service, IpfsService, AdminUsersService],

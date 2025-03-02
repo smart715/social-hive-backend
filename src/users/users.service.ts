@@ -473,7 +473,8 @@ export class UsersService {
       walletAddress: user.walletAddress,
       bannerImage: user.bannerImage,
       profileImage: user.profileImage,
-      signinMethod: user.signinMethod
+      signinMethod: user.signinMethod,
+      isActive: user.isActive
     };
     return userRegistrationInfo;
   }

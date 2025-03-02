@@ -342,4 +342,10 @@ export class PostsService {
   async getPostsSince(date: Date): Promise<Post[]> {
     return this.postModel.find({ updatedAt: { $gte: date }, repostId: null }).exec();
   }
+
+	async getUserPostCount(userId: string) {
+		const postCount = await this.postModel.countDocuments({userId, isDeleted: false});
+		const commentCount = await this.commentModel.countDocuments({userId, isDeleted: false});
+		return {postCount, commentCount};
+	}
 }

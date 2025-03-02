@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Req, UseGuards } from "@nestjs/common";
-import { ApiBearerAuth, ApiHeader, ApiOkResponse, ApiOperation } from "@nestjs/swagger";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiHeader, ApiOkResponse, ApiOperation, ApiParam } from "@nestjs/swagger";
 import { LoginUserDto } from "./dto/login-user.dto";
 import { UsersService } from "./users.service";
 import { AdminUsersService } from "./admin.users.service";
@@ -24,15 +24,15 @@ export class AdminUsersController {
 		return await this.adminUsersService.adminLogin(req, loginUserDto);
 	}
 
-	@Get("get-users")
+	@Post("get-users")
   @UseGuards(AuthGuard('jwt'), AdminGuard)
   @ApiBearerAuth()
 	@ApiHeader({
 		name: 'x-token',
 		description: 'the token we need for auth.'
 	})
-  async getUsers(@Query() query: GetListDto) {
-    return await this.adminUsersService.getUsers(query);
+  async getUsers(@Body() body: GetListDto) {
+    return await this.adminUsersService.getUsers(body);
   }
 
 	@Post("change-status")
@@ -56,4 +56,13 @@ export class AdminUsersController {
   async changeRole(@Body() body: ChangeRoleDto) {
     return await this.adminUsersService.changeRole(body);
   }
+
+	@Get("get-user-info/:userId")
+	@HttpCode(HttpStatus.OK)
+	@ApiParam({name: 'userId', description: 'userId'})
+	@ApiOperation({summary: 'Getting user info by id'})
+	@ApiOkResponse({})
+	async getUserInfo(@Param() params) {
+		return await this.adminUsersService.getUserInfo(params.userId);
+	}
 }
