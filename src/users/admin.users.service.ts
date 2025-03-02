@@ -96,6 +96,7 @@ export class AdminUsersService {
 				_id: users[i]._id,
 				fullName: users[i].fullName,
 				email: users[i].email,
+				profileImage: users[i].profileImage,
 				createdAt: users[i].createdAt,
 				userType: users[i].userType,
 				isActive: users[i].isActive,
