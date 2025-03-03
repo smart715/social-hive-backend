@@ -10,6 +10,8 @@ import { CommentSchema } from 'src/comments/schemas/comment.schema';
 import { CommentLikeSchema } from 'src/comments/schemas/comment-like.schema';
 import { UserFollowSchema } from 'src/users/schemas/user-follow.schema';
 import { ExternalPostSchema } from './schemas/externalPost.schema';
+import { AdminPostsController } from './admin.posts.controller';
+import { AdminPostsService } from './admin.posts.service';
 
 @Module({
   imports: [
@@ -20,8 +22,8 @@ import { ExternalPostSchema } from './schemas/externalPost.schema';
     MongooseModule.forFeature([{name: 'UserFollow', schema: UserFollowSchema}]),
     MongooseModule.forFeature([{name: 'ExternalPost', schema: ExternalPostSchema}]),
   ],
-  providers: [PostsService, CommentsService, S3Service],
+  providers: [PostsService, CommentsService, S3Service, AdminPostsService],
   exports: [PostsService],
-  controllers: [PostsController]
+  controllers: [PostsController, AdminPostsController]
 })
 export class PostsModule {}
