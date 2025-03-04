@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { Model } from "mongoose";
 import { LikePost } from "./interfaces/like.interface";
 import { Post } from "./interfaces/post.interface";
@@ -71,7 +71,7 @@ export class AdminPostsService {
 						},
 						{ $unwind: "$creator" }, // Convert creator array into an object
 						{
-								$match: { ...searchQuery, ...filterQuery }, // Apply search & filter
+								$match: { ...searchQuery, ...filterQuery, isDeleted: false }, // Apply search & filter
 						},
 						{
 							$facet: {
@@ -97,5 +97,19 @@ export class AdminPostsService {
 				pageLength,
 				totalPages: Math.ceil(total / pageLength),
 		};
+	}
+
+	async deletePost(postId: string) {
+		try {
+			const post = await this.postModel.findById(postId);
+			post.isDeleted = true;
+			await post.save();
+			return true;
+		} catch (error) {
+			if (error.name === 'CastError' && error.kind === 'ObjectId') {
+				throw new BadRequestException('Invalid postId format. Please provide a valid ObjectId.');
+			}
+			throw error;			
+		}
 	}
 }
