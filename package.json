@@ -43,6 +43,7 @@
     "ethers": "^6.13.5",
     "fluent-ffmpeg": "^2.1.3",
     "ipfs-http-client": "^60.0.1",
+    "moment": "^2.30.1",
     "mongoose": "^8.8.4",
     "nodemailer": "^6.9.16",
     "passport": "^0.7.0",
