@@ -22,6 +22,7 @@ import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 import { SwapHistory } from './schemas/swapHistory.schema';
 import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
+import { GetChartDataDto } from './dto/getChartData.dto';
 
 @Injectable()
 export class SwapService {
@@ -84,7 +85,12 @@ export class SwapService {
 				const balance = balances[token.address] || "0";
 				// const price = prices[token.address] || "0";
 				return {
-					...token.toObject(),
+					address: token.address,
+					chainId: token.chainId,
+					decimals: token.decimals,
+					logoURI: token.logoURI,
+					name: token.name,
+					symbol: token.symbol,
 					balance,
 					// price,
 				};
@@ -555,6 +561,22 @@ export class SwapService {
 		return await history.save();
 	}
 
+	async getChartData(userId, body: GetChartDataDto) {
+		try {
+			let url = ''
+			if (body.type == 'candle') {
+				url = `https://api.1inch.dev/charts/v1.0/chart/aggregated/${body.type}/${body.token0}/${body.token1}/${body.period}/${body.chainId}`;
+			} else {
+				url = `https://api.1inch.dev/charts/v1.0/chart/${body.type}/${body.token0}/${body.token1}/${body.period}/${body.chainId}`;
+			}
+			
+			const {data} = await axios.get(url, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+		}
+	}
+
 
 	/** private functions */
 	apiRequestUrl(chainId: number, methodName: string, queryParams) {
@@ -562,20 +584,20 @@ export class SwapService {
 	}
 
 	private serializeBigInt(obj: any): any {
-    if (typeof obj === 'bigint') {
-      return obj.toString(); // Convert BigInt to string
-    }
+		if (typeof obj === 'bigint') {
+		return obj.toString(); // Convert BigInt to string
+		}
 
-    if (Array.isArray(obj)) {
-      return obj.map((item) => this.serializeBigInt(item));
-    }
+		if (Array.isArray(obj)) {
+		return obj.map((item) => this.serializeBigInt(item));
+		}
 
-    if (obj && typeof obj === 'object') {
-      return Object.fromEntries(
-        Object.entries(obj).map(([key, value]) => [key, this.serializeBigInt(value)]),
-      );
-    }
+		if (obj && typeof obj === 'object') {
+		return Object.fromEntries(
+			Object.entries(obj).map(([key, value]) => [key, this.serializeBigInt(value)]),
+		);
+		}
 
-    return obj; // Return primitive values as-is
-  }
+		return obj; // Return primitive values as-is
+	}
 }

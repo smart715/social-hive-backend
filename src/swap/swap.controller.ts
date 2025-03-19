@@ -11,6 +11,7 @@ import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
 import { validateWalletAddress } from 'src/utils';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
+import { GetChartDataDto } from './dto/getChartData.dto';
 
 
 @ApiTags('Swap')
@@ -237,4 +238,16 @@ export class SwapController {
 		return await this.swapService.getWalletTrxns(walletAddress, getSwapHistoryDto);
 	}
 
+	/** getting limit swap chart data */
+	@Post('/get-chart-data')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getChartData(@Request() req, @Body() body: GetChartDataDto) {
+		return await this.swapService.getChartData(req.user._id, body);
+	}
 }
