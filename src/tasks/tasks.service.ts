@@ -22,6 +22,11 @@ export class TasksService {
 				const url = `https://cryptonews-api.com/api/v1/category?section=general&items=100&page=1&token=${process.env.CRYPTO_NEWS_API_KEY}`;
 				const {data} = await axios.get(url);
 				const result = await this.upsertMany(data.data)
+
+				// checking the news from crypto panic
+				const crypto_panic_url = `https://cryptopanic.com/api/pro/v1/posts/?auth_token=${process.env.CRYPTO_PANIC_API_KEY}&metadata=true&public=true&kind=news&page=1`;
+				const {data: news_data} = await axios.get(crypto_panic_url);
+
 			} catch (e) {
 				console.log(e)
 			}
@@ -39,7 +44,7 @@ export class TasksService {
 		const bulkOps = documents.map(doc => ({
 			updateOne: {
 				filter: { news_url: doc.news_url, source_name: doc.source_name, date: doc.date }, 
-				update: { $set: doc },
+				update: { $set: {...doc, source: 'cryptonews-api'} },
 				upsert: true,
 			},
 		}));

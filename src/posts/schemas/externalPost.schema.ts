@@ -31,6 +31,9 @@ export const ExternalPostSchema = new Schema ({
 	},
 	tickers: {
 		type: [String]
+	},
+	source: {
+		type: String
 	}
 }, {
 	timestamps: true,
@@ -46,5 +49,6 @@ export interface ExternalPost extends Document {
 	topics: [string];
 	sentiment: string;
 	type: string;
+	source: string;
 	tickers: [string];
 };
