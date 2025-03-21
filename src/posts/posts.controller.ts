@@ -344,17 +344,29 @@ export class PostsController {
     example: '1',
     required: false,
   })
-	async getExternalPosts(@Query() query: {pageNum: number}) {
-		return await this.postsService.getExternalPosts(query.pageNum);
+	@ApiQuery({
+		name: 'source',
+    type: 'string',
+    description: 'news source',
+    example: '1',
+    required: false,
+  })
+	async getExternalPosts(@Query() query: {pageNum: number, source: string}) {
+		return await this.postsService.getExternalPosts(query.pageNum, query.source);
 	}
 
 	@Post('get-recent-external-posts')
 	@HttpCode(HttpStatus.OK)
-	async getRecentExternalPosts() {
-		return await this.postsService.getRecentExternalPosts();
+	@ApiQuery({
+		name: 'source',
+    type: 'string',
+    description: 'news source',
+    example: '1',
+    required: false,
+  })
+	async getRecentExternalPosts(@Query() query: {source: string}) {
+		return await this.postsService.getRecentExternalPosts(query.source);
 	}
-
-	
 
 	private async compressImage(media): Promise<void> {
 		console.log('Background task started...');
