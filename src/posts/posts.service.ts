@@ -332,7 +332,7 @@ export class PostsService {
 	/** getting external post */
 	async getExternalPosts(pageNum: number) {
 		try {
-			return await this.externalPostModel.find().skip((pageNum - 1) * 20) 
+			return await this.externalPostModel.find({source: 'cryptonews-api'}).skip((pageNum - 1) * 20) 
 			.limit(20) .sort({ date: -1 }).exec();
 		} catch (e) {
 			throw e;
@@ -342,7 +342,7 @@ export class PostsService {
 	/** getting external post */
 	async getRecentExternalPosts() {
 		try {
-			return await this.externalPostModel.find()
+			return await this.externalPostModel.find({source: 'cryptonews-api'})
 			.limit(3).sort({ date: -1 }).exec();
 		} catch (e) {
 			throw e;
