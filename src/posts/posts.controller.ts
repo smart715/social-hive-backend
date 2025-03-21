@@ -364,8 +364,15 @@ export class PostsController {
     example: '1',
     required: false,
   })
-	async getRecentExternalPosts(@Query() query: {source: string}) {
-		return await this.postsService.getRecentExternalPosts(query.source);
+	@ApiQuery({
+		name: 'length',
+    type: 'number',
+    description: 'length',
+    example: '1',
+    required: false,
+  })
+	async getRecentExternalPosts(@Query() query: {source: string, length: number}) {
+		return await this.postsService.getRecentExternalPosts(query.source, query.length);
 	}
 
 	private async compressImage(media): Promise<void> {
