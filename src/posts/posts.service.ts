@@ -332,7 +332,8 @@ export class PostsService {
 	/** getting external post */
 	async getExternalPosts(pageNum: number, source: string) {
 		try {
-			return await this.externalPostModel.find({source}).skip((pageNum - 1) * 20) 
+			if (source)
+			return await this.externalPostModel.find(source ? {source} : {}).skip((pageNum - 1) * 20) 
 			.limit(20) .sort({ date: -1 }).exec();
 		} catch (e) {
 			throw e;
