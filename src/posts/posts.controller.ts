@@ -348,6 +348,14 @@ export class PostsController {
 		return await this.postsService.getExternalPosts(query.pageNum);
 	}
 
+	@Post('get-recent-external-posts')
+	@HttpCode(HttpStatus.OK)
+	async getRecentExternalPosts() {
+		return await this.postsService.getRecentExternalPosts();
+	}
+
+	
+
 	private async compressImage(media): Promise<void> {
 		console.log('Background task started...');
 		

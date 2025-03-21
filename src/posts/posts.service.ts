@@ -339,6 +339,16 @@ export class PostsService {
 		}
 	}
 
+	/** getting external post */
+	async getRecentExternalPosts() {
+		try {
+			return await this.externalPostModel.find()
+			.limit(3).sort({ date: -1 }).exec();
+		} catch (e) {
+			throw e;
+		}
+	}
+
   async getPostsSince(date: Date): Promise<Post[]> {
     return this.postModel.find({ updatedAt: { $gte: date }, repostId: null }).exec();
   }
