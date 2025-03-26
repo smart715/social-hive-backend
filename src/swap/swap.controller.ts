@@ -29,7 +29,7 @@ export class SwapController {
 	@ApiOperation({summary: 'Getting available networks'})
 	@ApiOkResponse({})
 	async networks() {
-		return this.networklist;
+		return await this.swapService.getNetworks();
 	}
 
 	/** getting top tokens */
@@ -129,8 +129,20 @@ export class SwapController {
     }
   })
 	@ApiOperation({summary: 'getting price and balance of a chainid tokens'})
-	async getBalance(@Body() body: {chainId: string, tokens: [string]}) {
+	async getPrice(@Body() body: {chainId: string, tokens: [string]}) {
 		return await this.swapService.getTokensPrice(body.chainId, body.tokens);
+	}
+
+	@Get('get-allowance-balances')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getBalances(@Request() req, @Query() query: {chainId: string}) {
+		return await this.swapService.getBalance(req.user.walletAddress, query.chainId);
 	}
 
 	/** getting dst token price and balance */

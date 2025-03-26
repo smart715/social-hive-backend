@@ -49,6 +49,15 @@ export class SwapService {
 		@InjectModel('SwapHistory') private readonly swapHistoryModel: Model<SwapHistory>,
 	) {}
 
+	async getNetworks() {
+		const data = []
+		for(let i = 0; i < networks.length; i++) {
+			const spender = await this.spenderModel.findOne({chainId: networks[i].chainId});
+			data.push({...networks[i], spender: spender.address});
+		}
+		return data;
+	}
+
 	/** getting tokens which are available for swap */
 	async tokens(chainId: number, query: string, walletAddress: string) {
 		let queryStr: any = {};
@@ -76,13 +85,13 @@ export class SwapService {
 		
 		if (chainTokenList.length > 0) {
 			/** getting balance and price for tokens */
-			const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
+			// const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
 			const priceUrl = `${process.env.INCH_PRICE_API_URL}${chainId}`;
-			const {data: balances} = await axios.get(balanceUrl, this.header);
+			// const {data: balances} = await axios.get(balanceUrl, this.header);
 			// await delay(1000);
 			// const {data: prices} = await axios.get(priceUrl, this.header);
 			const updatedChainTokenList = chainTokenList.map(token => {
-				const balance = balances[token.address] || "0";
+				// const balance = balances[token.address] || "0";
 				// const price = prices[token.address] || "0";
 				return {
 					address: token.address,
@@ -91,7 +100,7 @@ export class SwapService {
 					logoURI: token.logoURI,
 					name: token.name,
 					symbol: token.symbol,
-					balance,
+					// balance,
 					// price,
 				};
 			});
@@ -208,12 +217,14 @@ export class SwapService {
 
 	/** getting price and balance api */
 	async getBalance(walletAddress, chainId) {
-		const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/balances/${walletAddress}`;
+		const spender = await this.spenderModel.findOne({chainId});
+		const balanceUrl = `${process.env.INCH_BALANCE_API_URL}${chainId}/allowancesAndBalances/${spender.address}/${walletAddress}`;
 		const priceUrl = `${process.env.INCH_PRICE_API_URL}${chainId}`;
 		try {
 			const {data: balances} = await axios.get(balanceUrl, this.header);
-			// const {data: prices} = await axios.get(priceUrl, this.header);
-			return {balances}
+			await delay(1000);
+			const {data: prices} = await axios.get(priceUrl, {...this.header, params: {'currency': 'USD'}});
+			return {balances, prices}
 		} catch(e) {
 			console.log(e)
 			if (e.message) 
