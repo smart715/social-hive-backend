@@ -31,9 +31,9 @@ export class TasksService {
 	async handleInterval() {
 		if (process.env.ALLOW_CRON != 'false') {
 			try {
-				const url = `https://cryptonews-api.com/api/v1/category?section=general&items=100&page=1&token=${process.env.CRYPTO_NEWS_API_KEY}`;
-				const {data} = await axios.get(url);
-				const result = await this.upsertMany(data.data, 'cryptonews-api')
+				// const url = `https://cryptonews-api.com/api/v1/category?section=general&items=100&page=1&token=${process.env.CRYPTO_NEWS_API_KEY}`;
+				// const {data} = await axios.get(url);
+				// const result = await this.upsertMany(data.data, 'cryptonews-api')
 
 				// checking the news from crypto panic
 				for(let page = 1; page <= 5; page++) {

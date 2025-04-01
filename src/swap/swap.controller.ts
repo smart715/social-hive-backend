@@ -12,6 +12,8 @@ import { validateWalletAddress } from 'src/utils';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
 import { GetChartDataDto } from './dto/getChartData.dto';
+import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
+
 
 
 @ApiTags('Swap')
@@ -261,5 +263,30 @@ export class SwapController {
 	})
 	async getChartData(@Request() req, @Body() body: GetChartDataDto) {
 		return await this.swapService.getChartData(req.user._id, body);
+	}
+
+	/**	getting limit order data */
+	@Post('/get-limit-order-data')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getLimitOrderData(@Request() req, @Body() body: GetLimitOrderDto) {
+		return await this.swapService.getLimitOrderData(req.user.walletAddress, body);
+	}
+
+	@Post('/submit-limit-order')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async submitLimitOrder(@Request() req, @Body() body) {
+		return await this.swapService.submitLimitOrder(req.user.walletAddress, body);
 	}
 }
