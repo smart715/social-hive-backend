@@ -269,7 +269,7 @@ export class UsersService {
         userFollowings.map(async (userFollower) => {
           // Check if the user has followed this user
           const follow = await this.userFollowModel.findOne({
-            following: userFollower.follower,
+            following: userFollower.following,
             follower: signedUser,
           });
       
