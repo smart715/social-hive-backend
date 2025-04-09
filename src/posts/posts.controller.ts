@@ -250,6 +250,8 @@ export class PostsController {
 		};
 	}
 
+	
+
 	/** delete post */
 	@Delete(':postId/delete')
 	@HttpCode(HttpStatus.OK)
@@ -315,6 +317,19 @@ export class PostsController {
 	})
 	async createRepost(@Body() repostDto: RepostDto, @Request() req) {
 		return await this.postsService.createRepost(repostDto, req.user._id);
+	}
+
+	@Put(':postId/update-repost')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiOperation({ summary: 'Update a repost with thoughts' })
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async updateRepost(@Body() repostDto: RepostDto, @Request() req) {
+		return await this.postsService.updateRepost(repostDto, req.user._id);
 	}
 
 	/** getting all users reposting this post */

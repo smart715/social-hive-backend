@@ -13,6 +13,15 @@ export class UpdateProfileDto {
   readonly fullName: string;
 
   @ApiProperty({
+    example: 'agora',
+    description: 'The email of the User',
+    format: 'string',
+  })
+  @IsString()
+  @IsOptional()
+  readonly email: string;
+
+  @ApiProperty({
     example: '',
     description: 'Wallet Address',
     format: 'string',

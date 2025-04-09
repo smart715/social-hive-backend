@@ -56,6 +56,8 @@ export class PostsService {
 			if (getPostDto.userId) {
 				query.userId = getPostDto.userId;
 			}
+			const totalCount = await this.postModel.countDocuments(query);
+
 			const posts = await this.postModel
 					.find(query)
 					.populate('userId', 'fullName walletAddress email profileImage')
@@ -90,7 +92,7 @@ export class PostsService {
 					};
 				})
 			);
-			return postsWithLikes;
+			return {posts: postsWithLikes, totalCount};
 		} catch (error) {
 			if (error.name === 'CastError' && error.kind === 'ObjectId') {
         throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
@@ -307,6 +309,12 @@ export class PostsService {
 		});
 	
 		return await repost.save();
+	}
+
+	async updateRepost(repostDto: RepostDto, userId: string):Promise<any> {
+		const post = await this.postModel.findOne({ _id: repostDto.repostId });
+		post.repostedThought = repostDto.repostedThought;
+		return await post.save();
 	}
 
 	/** getting reposters */

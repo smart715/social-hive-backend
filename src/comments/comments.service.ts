@@ -52,7 +52,6 @@ export class CommentsService {
 					};
 				})
 			);
-			console.log(commentsWithLiked)
 			// Transform the flat list of comments into a nested structure
 			const commentMap = new Map();
 	

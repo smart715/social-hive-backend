@@ -309,8 +309,26 @@ export class UsersService {
   async updateProfile(userId: string, updateProfileDto: UpdateProfileDto, bannerImage?: string | null, profileImage?: string | null) {
     const user = await this.userModel.findById(userId);
     /** check email was changed */
+    let isEmailChanged = false;
+    let newEmail = "";
+    if (updateProfileDto.email && updateProfileDto.email != "" && user.email != updateProfileDto.email) {
+      isEmailChanged = true;
+      await this.isEmailUnique(updateProfileDto.email);
+      this.setRegistrationInfo(user);
+      await user.save();
+      await this.sendVerificationEmail(updateProfileDto.email, user.verification);
+    } else if (updateProfileDto.email == "" && user.email && user.email != "") {
+      isEmailChanged = true;
+    }
+    if (isEmailChanged) {
+      user.verified = false;
+      newEmail = updateProfileDto.email;
+    }
+
+
     const updatedData = {
       ...updateProfileDto, 
+      email: newEmail,
       bannerImage: bannerImage === '' ? null : bannerImage ?? user.bannerImage, 
       profileImage: profileImage === '' ? null : profileImage ?? user.profileImage,
       verified: user.verified
@@ -318,6 +336,7 @@ export class UsersService {
     
     /** check wallet is changed */
     let isWalletChanged = false;
+    console.log(user.walletAddress, updateProfileDto.walletAddress)
     if (user.walletAddress != updateProfileDto.walletAddress) {
       isWalletChanged = true;
     }
@@ -325,12 +344,12 @@ export class UsersService {
     const updatedUser = await this.userModel.findOneAndUpdate({_id: userId}, updatedData);
 
     /** if wallet is changed, save user data to ipfs */
-    if (isWalletChanged) {
+    if (isWalletChanged && updateProfileDto.walletAddress) {
       const data = this.buildIpfsInfo(updatedUser);
       const cid = await this.ipfsService.upload(data);
       return {success: true, cid};
     }
-    return {success: true};
+    return {success: true, emailChanged: isEmailChanged};
   }
 
   /** udpate email */
@@ -474,7 +493,8 @@ export class UsersService {
       bannerImage: user.bannerImage,
       profileImage: user.profileImage,
       signinMethod: user.signinMethod,
-      isActive: user.isActive
+      isActive: user.isActive,
+      followerCount: user.followerCount
     };
     return userRegistrationInfo;
   }
