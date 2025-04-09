@@ -147,8 +147,8 @@ export class UsersController {
   @ApiParam({name: 'userId', description: 'userId'})
   @ApiOperation({summary: 'Getting followed users'})
   @ApiOkResponse({})
-  async followings(@Param() params) {
-    return await this.usersService.getFollowing(params.userId);
+  async followings(@Param() params, @Query() query: SignedUserDto) {
+    return await this.usersService.getFollowing(params.userId, query.signedUser);
   }
 
   /** unfollowing user */

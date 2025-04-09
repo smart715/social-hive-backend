@@ -259,12 +259,28 @@ export class UsersService {
   }
 
   /** get followings */
-  async getFollowing(userId: string): Promise<any> {
+  async getFollowing(userId: string, signedUser: string): Promise<any> {
     try {
-      return await this.userFollowModel
+      const userFollowings = await this.userFollowModel
       .find({ follower: userId })
       .populate('following', 'fullName walletAddress email profileImage')
       .exec();
+      const followingsWithFollowed = await Promise.all(
+        userFollowings.map(async (userFollower) => {
+          // Check if the user has followed this user
+          const follow = await this.userFollowModel.findOne({
+            following: userFollower.follower,
+            follower: signedUser,
+          });
+      
+          // Add isFollowed to the userFollower object
+          return {
+            ...userFollower.toObject(),
+            isFollowed: follow ? true : false,  
+          };
+        })
+      );
+      return followingsWithFollowed;
     } catch (error) {
       if (error.name === 'CastError' && error.kind === 'ObjectId') {
         throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
