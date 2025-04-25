@@ -11,3 +11,9 @@ export const validateWalletAddress = (walletAddress: string) => {
 	}
 	return true;
 }
+
+const NATIVE_TOKEN_PLACEHOLDER = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"; // used in 1inch
+
+export function isNativeToken(address: string): boolean {
+  return !address || address.toLowerCase() === NATIVE_TOKEN_PLACEHOLDER.toLowerCase();
+}

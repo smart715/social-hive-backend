@@ -148,3 +148,18 @@ export const networks = [
     "logo": "https://app.1inch.io/assets/images/network-logos/zksync-era.svg"
   }
 ];
+
+export const WRAPPED_NATIVE_TOKENS: Record<number, string> = {
+  1: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",        // Ethereum (WETH)
+  56: "0xBB4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",       // BNB Chain (WBNB)
+  137: "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",      // Polygon (WETH)
+  100: "0x6A023CCD1ff6F2045C3309768eAd9E68F978f6e1",      // Gnosis Chain (WXDAI)
+  43114: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",    // Avalanche (WAVAX)
+  250: "0x21be370d5312f44cb42ce377bc9b8a0cef1a4c83",      // Fantom (WFTM)
+  1313161554: "0xC9BdeEd33CD01541e1eeD10f90519d2C06Fe3feB", // Aurora (WETH)
+  8217: "0xe4f05A66Ec68B54A58B17c22107b02e0232cC817",     // Klaytn (WKLAY)
+  42161: "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",    // Arbitrum (WETH)
+  10: "0x4200000000000000000000000000000000000006",       // Optimism (WETH)
+  8453: "0x4200000000000000000000000000000000000006",     // Base (WETH)
+  324: "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",      // zkSync Era (WETH)
+};

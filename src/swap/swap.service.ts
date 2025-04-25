@@ -4,8 +4,8 @@ import axios from 'axios';
 import { Token } from './schemas/token.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
-import { delay } from 'src/utils';
-import { networks, topTokens } from './swap.constant';
+import { delay, isNativeToken } from 'src/utils';
+import { networks, topTokens, WRAPPED_NATIVE_TOKENS } from './swap.constant';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { Spender } from './schemas/spender.schema';
 import {  
@@ -593,31 +593,39 @@ export class SwapService {
 
 	/** create limit order sign data */
 	async getLimitOrderData(walletAddress: string, getLimitOrderDto: GetLimitOrderDto) {
-		const domain = getLimitOrderV4Domain(getLimitOrderDto.chainId);
-		// console.log(BigInt(Math.floor(Date.now() / 1000) + getLimitOrderDto.expiresIn))
-		// console.log(BigInt(Math.floor(Date.now() / 1000)) + BigInt(getLimitOrderDto.expiresIn))
-		// return;
-		const makerTraits = MakerTraits.default()
-			.enableNativeUnwrap()
-			.withExpiration(BigInt(Math.floor(Date.now() / 1000)) + BigInt(getLimitOrderDto.expiresIn))
-			.allowPartialFills() // If you wish to allow partial fills
-			.allowMultipleFills();
-
-		const order = new LimitOrder({
-			makerAsset: new Address(getLimitOrderDto.srcTokenAddress), 
-			takerAsset: new Address(getLimitOrderDto.dstTokenAddress), //1INCH
-			makingAmount: BigInt(getLimitOrderDto.srcAmount), // 1 USDT
-			takingAmount: BigInt(getLimitOrderDto.dstAmount), // 10 1INCH
-			maker: new Address(walletAddress),
-			salt: BigInt(Math.floor(Math.random() * 100000000)),
-			receiver: new Address(walletAddress),
-		}, makerTraits);
-
-		const typedData = order.getTypedData(getLimitOrderDto.chainId)
-		const orderHash  = order.getOrderHash(getLimitOrderDto.chainId);
-		console.log(orderHash)
-		const extension = order.extension;
-		return {typedData, orderHash, extension};
+		try {
+			const domain = getLimitOrderV4Domain(getLimitOrderDto.chainId);
+			// console.log(BigInt(Math.floor(Date.now() / 1000) + getLimitOrderDto.expiresIn))
+			// console.log(BigInt(Math.floor(Date.now() / 1000)) + BigInt(getLimitOrderDto.expiresIn))
+			// return;
+			let dstTokenAddress = getLimitOrderDto.dstTokenAddress;
+			const makerTraits = MakerTraits.default()
+				// .enableNativeUnwrap()
+				.withExpiration(BigInt(Math.floor(Date.now() / 1000)) + BigInt(getLimitOrderDto.expiresIn))
+				.allowPartialFills() // If you wish to allow partial fills
+				.allowMultipleFills();
+			if (isNativeToken(getLimitOrderDto.dstTokenAddress) || WRAPPED_NATIVE_TOKENS[getLimitOrderDto.chainId].toLowerCase() == getLimitOrderDto.dstTokenAddress.toLowerCase()) {
+				makerTraits.enableNativeUnwrap();
+				dstTokenAddress = WRAPPED_NATIVE_TOKENS[getLimitOrderDto.chainId].toLowerCase();
+			}
+	
+			const order = new LimitOrder({
+				makerAsset: new Address(getLimitOrderDto.srcTokenAddress), 
+				takerAsset: new Address(dstTokenAddress), //1INCH
+				makingAmount: BigInt(getLimitOrderDto.srcAmount), // 1 USDT
+				takingAmount: BigInt(getLimitOrderDto.dstAmount), // 10 1INCH
+				maker: new Address(walletAddress),
+				salt: BigInt(Math.floor(Math.random() * 100000000)),
+				receiver: new Address(walletAddress),
+			}, makerTraits);
+	
+			const typedData = order.getTypedData(getLimitOrderDto.chainId)
+			const orderHash  = order.getOrderHash(getLimitOrderDto.chainId);
+			const extension = order.extension;
+			return {typedData, orderHash, extension};
+		} catch (e) {
+			console.log(e)
+		}
 	}
 
 	async submitLimitOrder(walletAddress, body) {
@@ -628,6 +636,22 @@ export class SwapService {
 				signature: body.signature,
 				data: {...body.data, extension: "0x"}
 			}, this.header);
+			return res;
+		} catch (e) {
+			console.log(e)
+		}
+	}
+
+	async getLimitOrderList(walletAddress, query) {
+		try {
+			const url = `https://api.1inch.dev/orderbook/v4.0/${query.chainId}/address/${walletAddress}?page=1&limit=100&statuses=${query.statuses}&sortBy=createDateTime`;
+			const {data} = await axios.get(url, this.header);
+			const res = []
+			for(let i = 0; i < data.length; i++) {
+				const makerToken = await this.tokenModel.findOne({address: data[i].data.makerAsset});
+				const takerToken = await this.tokenModel.findOne({address: data[i].data.takerAsset});
+				res.push({...data[i], makerToken, takerToken});
+			}
 			return res;
 		} catch (e) {
 			console.log(e)
@@ -657,4 +681,6 @@ export class SwapService {
 
 		return obj; // Return primitive values as-is
 	}
+
+
 }

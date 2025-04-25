@@ -289,4 +289,17 @@ export class SwapController {
 	async submitLimitOrder(@Request() req, @Body() body) {
 		return await this.swapService.submitLimitOrder(req.user.walletAddress, body);
 	}
+
+	@Get('/get-limit-order-list')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getLimitOrderList(@Request() req, @Query() query: {chainId: number, statuses: string}) {
+		return await this.swapService.getLimitOrderList(req.user.walletAddress, query);
+
+	}
 }
