@@ -196,7 +196,7 @@ export class SwapController {
 		description: 'the token we need for auth.'
 	})
 	async submitOrder(@Request() req, @Body() submitOrderDto: SubmitOrderDto) {
-		return await this.swapService.submitOrder(req.user.walletAddress, submitOrderDto);
+		return await this.swapService.submitOrder(req.user.walletAddress, submitOrderDto, req.user._id);
 	}
 
 	/** check secret filling */
@@ -300,6 +300,5 @@ export class SwapController {
 	})
 	async getLimitOrderList(@Request() req, @Query() query: {chainId: number, statuses: string}) {
 		return await this.swapService.getLimitOrderList(req.user.walletAddress, query);
-
 	}
 }

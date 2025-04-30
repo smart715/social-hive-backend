@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, forwardRef, Inject, Injectable } from '@nestjs/common';
 import { ApproveTrxnDto } from './dto/approveTrxn.dto';
 import axios from 'axios';
 import { Token } from './schemas/token.schema';
@@ -26,6 +26,7 @@ import { GetChartDataDto } from './dto/getChartData.dto';
 import { LimitOrder, MakerTraits, Address  } from "@1inch/limit-order-sdk"
 import { getLimitOrderV4Domain } from "@1inch/limit-order-sdk"
 import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
+import { TasksService } from 'src/tasks/tasks.service';
 
 @Injectable()
 export class SwapService {
@@ -50,6 +51,8 @@ export class SwapService {
 		@InjectModel('Spender') private readonly spenderModel: Model<Spender>,
 		@InjectModel('Order') private readonly orderModel: Model<Order>,
 		@InjectModel('SwapHistory') private readonly swapHistoryModel: Model<SwapHistory>,
+		@Inject(forwardRef(() => TasksService))
+	  private readonly tasksService: TasksService,
 	) {}
 
 	async getNetworks() {
@@ -365,7 +368,7 @@ export class SwapService {
 	}
 
 	/** submit order */
-	async submitOrder(walletAddress: string, submitOrderDto: SubmitOrderDto) {
+	async submitOrder(walletAddress: string, submitOrderDto: SubmitOrderDto, userId) {
 		const url = `https://api.1inch.dev/fusion-plus/relayer/v1.0/submit`;
 		try {
 			if (submitOrderDto.secretHashes.length == 1) {
@@ -373,7 +376,22 @@ export class SwapService {
 			}
 			await axios.post(url, submitOrderDto, this.header);
 			
-			return true;
+			const history = new this.swapHistoryModel({
+				orderHash: submitOrderDto.orderHash,
+				status: 'pending',
+				walletAddress,
+				srcChainId: submitOrderDto.srcChainId,
+				srcTokenAddress: submitOrderDto.order.makerAsset,
+				srcAmount: submitOrderDto.order.makingAmount,
+				dstChainId: submitOrderDto.dstChainId,
+				dstTokenAddress: submitOrderDto.takerAsset,
+				dstAmount: submitOrderDto.order.takingAmount,
+				transactionHash: submitOrderDto.signature,
+				userId,
+				type: 'swap'
+			});
+			this.tasksService.enableDetectPendingSwap();
+			return await history.save();
 		} catch (e) {
 			console.log(e)
 			if (e.code == "ERR_BAD_REQUEST") 
@@ -407,6 +425,24 @@ export class SwapService {
 				throw new BadRequestException(e.response.data);
 			else
 				throw new Error('server failed');
+		}
+	}
+
+	async getOrderStatus(orderHash: string) {
+		let url = `https://api.1inch.dev/fusion-plus/orders/v1.0/order/status/${orderHash}`;
+		const {data} = await axios.get(url, this.header);
+		return data.status;
+		
+	}
+
+	async getOrderDetails(orderHashes: string[]) {
+		const url = 'https://api.1inch.dev/fusion-plus/orders/v1.0/order/status';
+		try {
+			const {data} = await axios.post(url, {orderHashes}, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+			return [];
 		}
 	}
 
@@ -658,6 +694,25 @@ export class SwapService {
 		}
 	}
 
+	async getPendingSwapOrders() {
+		try {
+			const orders = await this.swapHistoryModel.find({status: 'pending'});
+			return orders;
+		} catch (e) {
+			console.log(e)
+		}
+	}
+
+	async updateOrderStatus(orderHash: string, status: string) {
+		try {
+			const order = await this.swapHistoryModel.findOne({orderHash});
+			order.status = status;
+			await order.save();
+			return order;
+		} catch (e) {
+			console.log(e)
+		}
+	}
 
 	/** private functions */
 	apiRequestUrl(chainId: number, methodName: string, queryParams) {

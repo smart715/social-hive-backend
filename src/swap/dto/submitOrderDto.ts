@@ -77,6 +77,12 @@ export class SubmitOrderDto {
   srcChainId: number;
 
 	@ApiProperty({
+		format: 'number',
+	})
+  @IsNumber()
+  dstChainId: number;
+
+	@ApiProperty({
 		format: 'string',
 	})
   @IsString()
@@ -101,4 +107,22 @@ export class SubmitOrderDto {
   @IsArray()
   @IsString({ each: true })
   secretHashes: string[];
+
+	@ApiProperty({
+		format: 'string',
+	})
+  @IsString()
+  orderHash: string;
+
+	@ApiProperty({
+		format: 'string',
+	})
+  @IsString()
+  takerAsset: string;
+
+	@ApiProperty({
+		format: 'string',
+	})
+  @IsString()
+  makerAsset: string;
 }

@@ -1,11 +1,12 @@
 // tasks.service.ts
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron, Interval } from '@nestjs/schedule';
 import axios from 'axios';
 import { Model } from 'mongoose';
 import { ExternalPost } from 'src/posts/schemas/externalPost.schema';
 import { RewardService } from 'src/reward/reward.service';
+import { SwapService } from 'src/swap/swap.service';
 import { delay } from 'src/utils';
 const https = require("https");
 
@@ -21,9 +22,17 @@ const axiosConfig = {
 
 @Injectable()
 export class TasksService {
+
+	private shouldDetectPendingSwapRun = false;
+	private isCheckPendingSwapRunning = false;
+	private activeOrderHash = '';
+	private startReadySubmission = false;
+	private isCheckReadySubmissionRunning = false;
+
 	constructor(
 		@InjectModel('ExternalPost') private readonly externalPostModel: Model<ExternalPost>,
 		private readonly rewardService: RewardService,
+		@Inject(forwardRef(() => SwapService)) private readonly swapService: SwapService,
 	) {}
 
 	/** refreshing the crypto news every 30mins */
@@ -66,6 +75,82 @@ export class TasksService {
 	// @Interval(60000)
 	async calReward() {
 		await this.rewardService.calculateRewards();
+	}
+
+	@Interval(10000)
+	async checkPendingSwap() {
+		if (!this.shouldDetectPendingSwapRun) return;
+		if (this.isCheckPendingSwapRunning) return; // 🚫 Prevent overlap
+
+		this.isCheckPendingSwapRunning = true;
+		try {
+			console.log('Starting scheduled task...');
+			const orders = await this.swapService.getPendingSwapOrders();
+			if (orders.length > 0) {
+				const orderHashes = orders.map(order => order.orderHash);
+				const orderDetails = await this.swapService.getOrderDetails(orderHashes);
+				await delay(1000);
+				for(let i = 0; i < orderDetails.length; i++) {
+					if (orderDetails[i].status != 'pending') {
+						await this.swapService.updateOrderStatus(orderDetails[i].orderHash, orderDetails[i].status);
+					} else {
+						if (this.activeOrderHash == '' && !this.startReadySubmission) {
+							this.activeOrderHash = orderDetails[i].orderHash;
+							this.startReadySubmission = true;
+						}
+					}
+				}
+				this.shouldDetectPendingSwapRun = false;
+			} else {
+				this.shouldDetectPendingSwapRun = false;
+			}
+			// Do something with the orders...
+			console.log('Finished scheduled task');
+		} catch (error) {
+			console.error('Error in scheduled task:', error);
+		} finally {
+			this.isCheckPendingSwapRunning = false; // ✅ Always reset
+		}
+	}
+
+	@Interval(10000)
+	async runReadySubmission() {
+		if (!this.startReadySubmission) return;
+		if (this.isCheckReadySubmissionRunning) return; // 🚫 Prevent overlap
+
+
+		try {
+			console.log('Starting Ready Submission...');
+			const status = await this.swapService.getOrderStatus(this.activeOrderHash);
+			console.log(status)
+			await delay(1000);
+			if (status == 'pending') {
+				const readyToAccept = await this.swapService.readyToAcceptSecretFills(this.activeOrderHash);
+				console.log(readyToAccept.data)
+				if (readyToAccept.data.fills.length > 0) {
+					await delay(1000);
+					await this.swapService.submitSecret(this.activeOrderHash, readyToAccept.data.fills[0].idx);
+				}
+			} else {
+				await this.swapService.updateOrderStatus(this.activeOrderHash, status);	
+				this.enableDetectPendingSwap();
+			} 
+		} catch (e) {
+			console.log(e)
+			this.enableDetectPendingSwap();
+		} finally {
+			this.isCheckReadySubmissionRunning = false; // ✅ Always reset
+		}
+	}
+
+	enableDetectPendingSwap() {
+		this.activeOrderHash == '';
+		this.startReadySubmission = false;
+		this.shouldDetectPendingSwapRun = true;
+	}
+
+	disableDetectPendinSwap() {
+		this.shouldDetectPendingSwapRun = false;
 	}
 
 	private upsertMany = async (documents: any[], source) => {

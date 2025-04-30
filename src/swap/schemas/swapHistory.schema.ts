@@ -42,6 +42,12 @@ export const SwapHistorySchema = new Schema ({
     type: {
         type: String,
         require: true
+    },
+    status: {
+        type: String,
+    },
+    orderHash: {
+        type: String,
     }
 }, {
 	timestamps: true,
@@ -58,4 +64,6 @@ export interface SwapHistory extends Document {
     userId: string;
     transactionHash: string;
     type: string;
+    status: string;
+    orderHash: string;
 }
