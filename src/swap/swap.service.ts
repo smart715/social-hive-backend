@@ -492,7 +492,9 @@ export class SwapService {
 				matchConditions["createdAt"]["$gte"] = new Date(getSwapHistoryDto.startDate);
 			}
 			if (getSwapHistoryDto.endDate) {
-				matchConditions["createdAt"]["$lte"] = new Date(getSwapHistoryDto.endDate);
+				const endDate = new Date(getSwapHistoryDto.endDate);
+				endDate.setUTCHours(23, 59, 59, 999);
+				matchConditions["createdAt"]["$lte"] = endDate;
 			}
 		}
 
