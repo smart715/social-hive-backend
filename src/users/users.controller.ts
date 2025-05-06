@@ -26,14 +26,24 @@ import { SignedUserDto } from './dto/signed-user.dto';
 import { IsNotEmpty, Matches } from 'class-validator';
 import { validateWalletAddress } from 'src/utils';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
+import { MailchimpService } from './mailchimp.service';
 
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly s3Service: S3Service
+    private readonly s3Service: S3Service,
+    private readonly mailchimpService: MailchimpService,
   ) {}
+
+  @Get('add_audience')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Add email to mailchimp audience'})
+  @ApiOkResponse({})
+  async addEmailToAudience(@Query('email') email: string) {
+    return await this.mailchimpService.addEmailToAudience(email);
+  }
 
   /** Register user */
   @Post()
@@ -366,4 +376,6 @@ export class UsersController {
     }
     return await this.usersService.checkEmailRegistered(email);
   }
+
+  
 }

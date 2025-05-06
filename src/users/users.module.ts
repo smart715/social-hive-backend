@@ -12,6 +12,8 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 import { AdminUsersController } from './admin.users.controller';
 import { AdminUsersService } from './admin.users.service';
 import { PostsModule } from 'src/posts/posts.module';
+import { MailchimpService } from './mailchimp.service';
+import { EmailAudienceSchema } from './schemas/email-audience.schema';
 
 @Module({
   imports: [
@@ -19,10 +21,11 @@ import { PostsModule } from 'src/posts/posts.module';
     MongooseModule.forFeature([{ name: 'RefreshToken', schema: RefreshTokenSchema }]),
     MongooseModule.forFeature([{ name: 'AuthMessage', schema: AuthMessage }]),
     MongooseModule.forFeature([{ name: 'UserFollow', schema: UserFollowSchema }]),
+    MongooseModule.forFeature([{ name: 'EmailAudience', schema: EmailAudienceSchema }]),
     AuthModule,
     PostsModule
   ],
   controllers: [UsersController, AdminUsersController],
-  providers: [UsersService, S3Service, IpfsService, AdminUsersService],
+  providers: [UsersService, S3Service, IpfsService, AdminUsersService, MailchimpService],
 })
 export class UsersModule {}

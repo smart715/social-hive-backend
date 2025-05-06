@@ -398,4 +398,6 @@ export class PostsController {
 
 		console.log('Background task completed!');
 	}
+
+	
 }
