@@ -63,6 +63,20 @@ export class UsersController {
     return await this.usersService.verifyEmail(req, verifyOTPDto);
   }
 
+  @Get('referral-code')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Get user referral code'})
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOkResponse({})
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async getReferralCode(@Req() req) {
+    return await this.usersService.getReferralCode(req.user._id);
+  }
+
   /** resend email */
   @Post('resend-otp')
   @HttpCode(HttpStatus.OK)

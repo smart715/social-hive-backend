@@ -18,6 +18,7 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class UsersService {
@@ -481,6 +482,20 @@ export class UsersService {
     await user.save();
 
     return {message: 'Password changed successfully'};
+  }
+
+  /** get user referral code by wallet address */
+  async getReferralCode(userId: string): Promise<any> {
+    const user = await this.userModel.findById(userId);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+    if (!user.referralCode || user.referralCode == '') {
+      // generate a new referral code
+      user.referralCode = uuidv4().replace(/-/g, '').substring(0, 10).toUpperCase();
+      await user.save();
+    }
+    return user.referralCode;
   }
 
 

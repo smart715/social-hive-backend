@@ -18,4 +18,5 @@ export interface User extends Document {
     resetPasswordVerified: boolean;
     userType?: string;
     isActive?: boolean;
+    referralCode: string;
 }

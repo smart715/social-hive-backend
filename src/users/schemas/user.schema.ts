@@ -67,7 +67,11 @@ export const UserSchema = new mongoose.Schema ({
 	isActive: {
 		type: Boolean,
 		default: false
-	}
+	},
+	referralCode: {
+		type: String,
+		default: ""
+	},
 }, {
 	timestamps: true,
 });
