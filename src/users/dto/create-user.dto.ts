@@ -1,4 +1,4 @@
-import { IsNotEmpty, MinLength, MaxLength, Matches, IsEmail, IsString } from 'class-validator';
+import { IsNotEmpty, MinLength, MaxLength, Matches, IsEmail, IsString, IsOptional } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
@@ -46,4 +46,14 @@ export class CreateUserDto {
   @MinLength(5)
   @MaxLength(1024)
   readonly password: string;
+
+  // Referral Code
+  @ApiProperty({
+    example: '123456789',
+    description: 'The referral code',
+    format: 'string',
+  })
+  @IsOptional()
+  @IsString()
+  readonly referralCode: string;
 }

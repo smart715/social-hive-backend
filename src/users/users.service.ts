@@ -19,6 +19,7 @@ import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './d
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { v4 as uuidv4 } from 'uuid';
+import { UserReferral } from './schemas/user-referral.schema';
 
 @Injectable()
 export class UsersService {
@@ -36,6 +37,7 @@ export class UsersService {
     @InjectModel('RefreshToken') private readonly refreshTokenModel: Model<RefreshToken>,
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
     @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
+    @InjectModel('UserReferral') private readonly userReferralModel: Model<UserReferral>,
     private readonly authService: AuthService,
     private readonly ipfsService: IpfsService
   ) {}
@@ -57,9 +59,19 @@ export class UsersService {
       const user = new this.userModel(createUserDto);
       await this.isEmailUnique(user.email);
       this.setRegistrationInfo(user);
-      await user.save();
+      const newUser = await user.save();
+      console.log(newUser)
+      if (createUserDto.referralCode) {
+        const referrer = await this.userModel.findOne({referralCode: createUserDto.referralCode});
+        const referral = new this.userReferralModel({
+          referredByUserId: referrer._id,
+          referredUserId: newUser._id
+        });
+        await referral.save();
+      }
       
       await this.sendVerificationEmail(user.email, user.verification);
+      
       return {...this.buildRegistrationInfo(user)};
     } catch (error) {
       if (error.name === 'ValidationError') {
@@ -495,7 +507,11 @@ export class UsersService {
       user.referralCode = uuidv4().replace(/-/g, '').substring(0, 10).toUpperCase();
       await user.save();
     }
-    return user.referralCode;
+    // calculate the referral points and referred user's count
+    const referredUserCount = await this.userReferralModel.countDocuments({referredByUserId: userId});
+    const referredCount = await this.userReferralModel.countDocuments({referredUserId: userId});
+    const referralPoints = referredUserCount * 100 + referredCount * 50; // 10 points for each referred user
+    return {referralCode: user.referralCode, referredUserCount, referralPoints};
   }
 
 

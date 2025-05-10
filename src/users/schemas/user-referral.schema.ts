@@ -1,6 +1,6 @@
 import * as mongoose from 'mongoose';
 
-export const ReferralSchema = new mongoose.Schema ({
+export const UserReferralSchema = new mongoose.Schema ({
 	referredUserId: {
 		type: mongoose.Schema.Types.ObjectId,
 		ref: 'User',
@@ -12,18 +12,12 @@ export const ReferralSchema = new mongoose.Schema ({
 		ref: 'User',
 		required: true,
 		index: true,
-	},
-	status: {
-		type: String,
-		enum: ['pending', 'rewarded'],
-		default: 'pending',
-	},
+	}
 	}, {
 	timestamps: true,
 });
 
-export interface Referral extends Document {
+export interface UserReferral extends Document {
 	referredUserId: mongoose.Schema.Types.ObjectId;
 	referredByUserId: mongoose.Schema.Types.ObjectId;
-	status: string;
 }
