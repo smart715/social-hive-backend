@@ -663,6 +663,7 @@ export class SwapService {
 			return {typedData, orderHash, extension};
 		} catch (e) {
 			console.log(e)
+			throw new BadRequestException('Token pair is not supported');
 		}
 	}
 
