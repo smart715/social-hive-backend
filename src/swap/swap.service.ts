@@ -1,32 +1,30 @@
-import { BadRequestException, forwardRef, Inject, Injectable } from '@nestjs/common';
-import { ApproveTrxnDto } from './dto/approveTrxn.dto';
-import axios from 'axios';
-import { Token } from './schemas/token.schema';
-import { Model } from 'mongoose';
-import { InjectModel } from '@nestjs/mongoose';
-import { delay, isNativeToken } from 'src/utils';
-import { networks, topTokens, WRAPPED_NATIVE_TOKENS } from './swap.constant';
-import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
-import { Spender } from './schemas/spender.schema';
-import {  
-	HashLock,  
-	NetworkEnum,  
-	OrderStatus,  
-	PresetEnum,  
-	SDK  
+import {
+	HashLock,
+	OrderStatus,
+	PresetEnum,
+	SDK
 } from '@1inch/cross-chain-sdk';
-import {randomBytes} from 'node:crypto';
-import { SubmitOrderDto } from './dto/submitOrderDto';
-import { Order } from './schemas/order.schema';
-import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
-import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
-import { SwapHistory } from './schemas/swapHistory.schema';
-import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
-import { GetChartDataDto } from './dto/getChartData.dto';
-import { LimitOrder, MakerTraits, Address  } from "@1inch/limit-order-sdk"
-import { getLimitOrderV4Domain } from "@1inch/limit-order-sdk"
-import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
+import { Address, getLimitOrderV4Domain, LimitOrder, MakerTraits } from "@1inch/limit-order-sdk";
+import { BadRequestException, forwardRef, Inject, Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import axios from 'axios';
+import { Model } from 'mongoose';
+import { randomBytes } from 'node:crypto';
 import { TasksService } from 'src/tasks/tasks.service';
+import { delay, isNativeToken } from 'src/utils';
+import { ApproveTrxnDto } from './dto/approveTrxn.dto';
+import { GetChartDataDto } from './dto/getChartData.dto';
+import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
+import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
+import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
+import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
+import { SubmitOrderDto } from './dto/submitOrderDto';
+import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
+import { Order } from './schemas/order.schema';
+import { Spender } from './schemas/spender.schema';
+import { SwapHistory } from './schemas/swapHistory.schema';
+import { Token } from './schemas/token.schema';
+import { networks, topTokens, WRAPPED_NATIVE_TOKENS } from './swap.constant';
 
 @Injectable()
 export class SwapService {
@@ -468,8 +466,8 @@ export class SwapService {
 			...singleGetSwapTrxnDto,
 			from: walletAddress,
 			origin: walletAddress,
-			fee: 3,
-			referrer: '0x991efBFe0e0456a5969e7E33AE7b4bB1C329C833'
+			fee: 30,
+			referrer: '0x0e125daB8B2f6eC5b80c127d4BE705BfF672c1B1'
 		});
 		try {
 			const {data} = await axios.get(url, this.header);
