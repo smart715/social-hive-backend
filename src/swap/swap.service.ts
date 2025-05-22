@@ -466,7 +466,7 @@ export class SwapService {
 			...singleGetSwapTrxnDto,
 			from: walletAddress,
 			origin: walletAddress,
-			fee: 30,
+			fee: 0.3,
 			referrer: '0x0e125daB8B2f6eC5b80c127d4BE705BfF672c1B1'
 		});
 		try {
