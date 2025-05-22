@@ -467,7 +467,7 @@ export class SwapService {
 			from: walletAddress,
 			origin: walletAddress,
 			fee: 0.3,
-			referrer: '0x0e125daB8B2f6eC5b80c127d4BE705BfF672c1B1'
+			referrer: '0xF70a4A55A30753F0437AE8Db97556406C2766EaD'
 		});
 		try {
 			const {data} = await axios.get(url, this.header);
