@@ -1,0 +1,205 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+
+import { UserFollow } from 'src/users/schemas/user-follow.schema';
+import { GetServerDto } from './dto/get-server.dto';
+import { ServerFollow } from './interfaces/follow.interface';
+import { Server } from './interfaces/server.interface';
+
+@Injectable()
+export class ServersService {
+    constructor(
+        @InjectModel('Server') private readonly serverModel: Model<Server>,
+        @InjectModel('ServerFollow') private readonly likeServerModel: Model<ServerFollow>,
+        // @InjectModel('Comment') private readonly commentModel: Model<Comment>,
+        @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
+    ) { }
+
+
+    /** getting all servers */
+    async getAllServers(getServerDto: GetServerDto): Promise<any> {
+        try {
+            const query: any = { isDeleted: false }; // Base query
+    
+            // Add userId to the query if it exists in getServerDto
+            if (getServerDto.userId) {
+                query.userId = getServerDto.userId;
+            }
+            const totalCount = await this.serverModel.countDocuments(query);
+
+            const servers = await this.serverModel
+                    .find(query)
+                    .populate('userId', 'fullName walletAddress email profileImage')
+                    .sort({ createdAt: -1 })
+                    .skip((getServerDto.pageNum - 1) * getServerDto.pageLength) 
+                    .limit(getServerDto.pageLength) 
+                    .exec();
+    
+            // Check if the user has liked each server
+            const serversWithLikes = await Promise.all(
+                servers.map(async (server) => {
+                    // Check if the user has liked this server
+                    const like = await this.likeServerModel.findOne({
+                        userId: getServerDto.signedUser,
+                        serverId: server._id,
+                    });
+    
+                    let reservers = [];
+                    let originalServer;
+                    reservers = await this.serverModel.find({reserverId: server._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
+            
+                    // Add likedByUser to the server object
+                    return {
+                        ...server.toObject(),
+                        likedByUser: like ? true : false,  // If like exists, user has liked the server
+                        reservers,
+                        originalServer
+                    };
+                })
+            );
+            return {servers: serversWithLikes, totalCount};
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+
+    /** getting one server from the id */
+    async getOneServer(id: string, signedUser: string): Promise<any> {
+        try {
+            const server =await this.serverModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
+            const userLike = await this.likeServerModel.findOne({userId: signedUser, serverId: id});
+            const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false}
+    
+            /** Fetch comments for the server */
+            // const comments = await this.commentModel
+            // .find({ serverId: id })
+            // .populate('userId', 'fullName walletAddress email profileImage') // Populate user details
+            // .populate({
+            //         path: 'parentCommentId',
+            //         select: 'content userId', // If you want parent comment details
+            // })
+            // .exec();
+    
+    
+            return {serverWithLike};
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+
+    /** getting user server */
+    async getUserServer(userId: string): Promise<any> {
+        return await this.serverModel.find({isDeleted: false, userId}).populate('userId', 'fullName walletAddress email profileImage').sort({ updatedAt: -1 }).exec();
+    }
+
+    /** like a server */
+    async likeServer(serverId: string, userId: string): Promise<any> {
+        try {
+            /** check if already liked */
+            let userLike = await this.likeServerModel.findOne({userId, serverId});
+            if (!userLike) { /** add new like to a server */
+                userLike = new this.likeServerModel({userId, serverId});
+                await userLike.save();
+                /** increase the server like count */
+                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { likesCount: 1 } });
+                return true;
+            } else { /** remove new like to a server */
+                throw new BadRequestException('You already like this server');
+            }
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid serverId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+
+    /** getting server likers */
+    async getLikers(serverId: string, signedUser: string): Promise<any> {
+        try {
+            return this.likeServerModel.aggregate([
+                {
+                    $match: { serverId: new Types.ObjectId(serverId) },
+                },
+                {
+                    $lookup: {
+                        from: 'users',
+                        localField: 'userId',
+                        foreignField: '_id',
+                        as: 'likerDetails',
+                    },
+                },
+                {
+                    $unwind: '$likerDetails',
+                },
+                {
+                    $lookup: {
+                        from: 'userfollows',
+                        let: { likerId: '$userId', loggedInUserId: new Types.ObjectId(signedUser) },
+                        pipeline: [
+                            {
+                                $match: {
+                                    $expr: {
+                                        $and: [
+                                            { $eq: ['$follower', '$$loggedInUserId'] },
+                                            { $eq: ['$following', '$$likerId'] },
+                                        ],
+                                    },
+                                },
+                            },
+                        ],
+                        as: 'isFollowed',
+                    },
+                },
+                {
+                    $addFields: {
+                        isFollowed: { $cond: { if: { $gt: [{ $size: '$isFollowed' }, 0] }, then: true, else: false } },
+                    },
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        userId: '$likerDetails._id',
+                        fullName: '$likerDetails.fullName',
+                        email: '$likerDetails.email',
+                        walletAddress: '$likerDetails.walletAddress',
+                        profileImage: '$likerDetails.profileImage',
+                        isFollowed: 1,
+                    },
+                },
+            ]).exec();
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid serverId or signedUserId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+
+    /** unlike a server */
+    async unlikeServer(serverId: string, userId: string): Promise<any> {
+        try {
+            /** check if already liked */
+            let userLike = await this.likeServerModel.findOne({userId, serverId});
+            if (userLike) {
+                await this.likeServerModel.findOneAndDelete({userId, serverId});
+                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { likesCount: -1 } })
+                return true;
+            } else {
+                throw new NotFoundException('Like relationship not found');
+            }
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid serverId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+}

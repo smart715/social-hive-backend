@@ -1,19 +1,19 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { MongooseModule } from '@nestjs/mongoose';
-import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module';
-import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
-import { SwapModule } from './swap/swap.module';
-import { IpfsService } from './ipfs/ipfs.service';
-import { TasksService } from './tasks/tasks.service';
-import { TasksModule } from './tasks/tasks.module';
-import { ScheduleModule } from '@nestjs/schedule';
-import { RewardModule } from './reward/reward.module';
 import { ContractService } from './contract/contract.service';
+import { IpfsService } from './ipfs/ipfs.service';
+import { PostsModule } from './posts/posts.module';
+import { RewardModule } from './reward/reward.module';
+import { ServersModule } from './servers/servers.module';
+import { SwapModule } from './swap/swap.module';
+import { TasksModule } from './tasks/tasks.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -23,6 +23,7 @@ import { ContractService } from './contract/contract.service';
     UsersModule,
     AuthModule,
     PostsModule,
+    ServersModule,
     CommentsModule,
     SwapModule,
     TasksModule,
