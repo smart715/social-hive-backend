@@ -7,6 +7,7 @@ import { UserFollowSchema } from 'src/users/schemas/user-follow.schema';
 import { UserSchema } from 'src/users/schemas/user.schema';
 import { ServerFollowSchema } from './schemas/follow.schema';
 import { ServerSchema } from './schemas/servers.schema';
+import { SubscriptionSchema } from './schemas/subscription.schema';
 import { ServersController } from './servers.controller';
 import { ServersService } from './servers.service';
 
@@ -14,8 +15,7 @@ import { ServersService } from './servers.service';
   imports: [
     MongooseModule.forFeature([{name: 'Server', schema: ServerSchema}]),
     MongooseModule.forFeature([{name: 'ServerFollow', schema: ServerFollowSchema}]),
-    // MongooseModule.forFeature([{name: 'Comment', schema: CommentSchema}]),
-    // MongooseModule.forFeature([{name: 'CommentLike', schema: CommentLikeSchema}]),
+    MongooseModule.forFeature([{name: 'Subscription', schema: SubscriptionSchema}]),
     MongooseModule.forFeature([{name: 'UserFollow', schema: UserFollowSchema}]),
     MongooseModule.forFeature([{name: 'User', schema: UserSchema}]),
   ],
