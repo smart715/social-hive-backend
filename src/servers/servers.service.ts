@@ -46,7 +46,6 @@ export class ServersService {
                     });
     
                     let reservers = [];
-                    let originalServer;
                     reservers = await this.serverModel.find({reserverId: server._id, isDeleted: {$ne: true}}).populate('userId', 'fullName email profileImage').select({createdAt: 1, updatedAt: 1}).exec();
             
                     // Add likedByUser to the server object
@@ -54,7 +53,6 @@ export class ServersService {
                         ...server.toObject(),
                         likedByUser: like ? true : false,  // If like exists, user has liked the server
                         reservers,
-                        originalServer
                     };
                 })
             );
@@ -73,7 +71,6 @@ export class ServersService {
             const server =await this.serverModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
             const userLike = await this.likeServerModel.findOne({userId: signedUser, serverId: id});
             const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false}
-    
             /** Fetch comments for the server */
             // const comments = await this.commentModel
             // .find({ serverId: id })
@@ -108,7 +105,7 @@ export class ServersService {
                 userLike = new this.likeServerModel({userId, serverId});
                 await userLike.save();
                 /** increase the server like count */
-                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { likesCount: 1 } });
+                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { followsCount: 1 } });
                 return true;
             } else { /** remove new like to a server */
                 throw new BadRequestException('You already like this server');
@@ -190,7 +187,7 @@ export class ServersService {
             let userLike = await this.likeServerModel.findOne({userId, serverId});
             if (userLike) {
                 await this.likeServerModel.findOneAndDelete({userId, serverId});
-                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { likesCount: -1 } })
+                await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { followsCount: -1 } })
                 return true;
             } else {
                 throw new NotFoundException('Like relationship not found');

@@ -34,11 +34,17 @@ export class ServersController {
     /** get one server from id */
     @Get(':id')
     @HttpCode(HttpStatus.OK)
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({summary: 'Get One server',})
     @ApiParam({name: 'id', description: 'id of server'})
+    @ApiBearerAuth()
+    @ApiHeader({
+        name: 'x-token',
+        description: 'the token we need for auth.'
+    })
     @ApiOkResponse({})
-    async getOneServer(@Param() params, @Query() signedUserDto: SignedUserDto) {
-        return await this.serversService.getOneServer(params.id, signedUserDto.signedUser);
+    async getOneServer(@Param() params, @Request() req) {
+        return await this.serversService.getOneServer(params.id, req.user._id);
     }
 
     /** like server */
