@@ -1,24 +1,24 @@
-import { Request } from 'express';
-import { AuthService } from './../auth/auth.service';
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { CreateUserDto } from './dto/create-user.dto';
-import { LoginUserDto } from './dto/login-user.dto';
-import { User } from './interfaces/user.interface';
-import { AuthMessage } from './interfaces/auth-message.interface';
-import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
-import { VerifyOTPDto } from './dto/verify-otp.dto';
-import { addHours, addMinutes } from 'date-fns';
+import { addMinutes } from 'date-fns';
+import { Request } from 'express';
+import { Model } from 'mongoose';
 import nodemailer from 'nodemailer';
-import { UserFollow } from './schemas/user-follow.schema';
-import { ResendOTPDto } from './dto/resend-otp.dto';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
+import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { v4 as uuidv4 } from 'uuid';
+import { AuthService } from './../auth/auth.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
+import { ResendOTPDto } from './dto/resend-otp.dto';
+import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { VerifyOTPDto } from './dto/verify-otp.dto';
+import { AuthMessage } from './interfaces/auth-message.interface';
+import { User } from './interfaces/user.interface';
+import { UserFollow } from './schemas/user-follow.schema';
 import { UserReferral } from './schemas/user-referral.schema';
 
 @Injectable()
@@ -541,7 +541,8 @@ export class UsersService {
       profileImage: user.profileImage,
       signinMethod: user.signinMethod,
       isActive: user.isActive,
-      followerCount: user.followerCount
+      followerCount: user.followerCount,
+      servers: []
     };
     return userRegistrationInfo;
   }
