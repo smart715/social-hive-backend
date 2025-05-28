@@ -8,6 +8,7 @@ import nodemailer from 'nodemailer';
 import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { Subscription } from 'src/servers/interfaces/subscription.interface';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthService } from './../auth/auth.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -38,6 +39,7 @@ export class UsersService {
     @InjectModel('AuthMessage') private readonly authMessageModel: Model<AuthMessage>,
     @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     @InjectModel('UserReferral') private readonly userReferralModel: Model<UserReferral>,
+    @InjectModel('Subscription') private readonly subscriptionModel: Model<Subscription>,
     private readonly authService: AuthService,
     private readonly ipfsService: IpfsService
   ) {}
@@ -72,7 +74,7 @@ export class UsersService {
       
       await this.sendVerificationEmail(user.email, user.verification);
       
-      return {...this.buildRegistrationInfo(user)};
+      return {...await this.buildRegistrationInfo(user)};
     } catch (error) {
       if (error.name === 'ValidationError') {
         // Map Mongoose validation errors to BadRequestException
@@ -97,7 +99,7 @@ export class UsersService {
       await this.checkPassword(loginUserDto.password, user);
       user.signinMethod = 'email';
       await user.save();
-      const userInfo = this.buildRegistrationInfo(user);
+      const userInfo = await this.buildRegistrationInfo(user);
       return {
         ...userInfo,
         refreshToken: await this.authService.createRefreshToken(req, user._id),
@@ -115,7 +117,7 @@ export class UsersService {
       throw new BadRequestException('Invalid refreshToken');
     }
     const user = await this.userModel.findById(userRefreshToken.userId);
-    const userInfo = this.buildRegistrationInfo(user);
+    const userInfo = await this.buildRegistrationInfo(user);
     return {
       ...userInfo,
       refreshToken: await this.authService.updateRefreshToken(req, userRefreshToken._id),
@@ -162,7 +164,7 @@ export class UsersService {
       const data = this.buildIpfsInfo(foundUser);
       const cid = await this.ipfsService.upload(data);
   
-      const userInfo = this.buildRegistrationInfo(foundUser);
+      const userInfo = await this.buildRegistrationInfo(foundUser);
   
       return {
         ...userInfo,
@@ -183,7 +185,7 @@ export class UsersService {
     try {
       const user = await this.findByVerification(verifyUuidDto.verification, verifyUuidDto.email);
       await this.setUserAsVerified(user);
-      const userInfo = this.buildRegistrationInfo(user);
+      const userInfo = await this.buildRegistrationInfo(user);
       return {
         ...userInfo,
         accessToken: await this.authService.createAccessToken(user._id),
@@ -306,7 +308,7 @@ export class UsersService {
   async getUserById(userId: string): Promise<any> {
     try {
       const user = await this.userModel.findById(userId);
-      return this.buildRegistrationInfo(user);
+      return await this.buildRegistrationInfo(user);
     } catch (error) {
       if (error.name === 'CastError' && error.kind === 'ObjectId') {
         throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
@@ -530,22 +532,49 @@ export class UsersService {
     user.verificationExpires = addMinutes(new Date(), this.HOURS_TO_VERIFY);
   }
 
-  public buildRegistrationInfo(user): any {
-    const userRegistrationInfo = {
-      id: user._id,
-      email: user.email,
-      fullName: user.fullName,
-      email_verified: user.verified,
-      walletAddress: user.walletAddress,
-      bannerImage: user.bannerImage,
-      profileImage: user.profileImage,
-      signinMethod: user.signinMethod,
-      isActive: user.isActive,
-      followerCount: user.followerCount,
-      servers: []
-    };
-    return userRegistrationInfo;
+
+  public async buildRegistrationInfo(user): Promise<any> {
+    try{
+        const userSubscribesRaw = await this.subscriptionModel
+        .find({
+          userId: user._id,
+          status: true,
+          startAt: { $lte: new Date() },
+          endAt: { $gte: new Date() },
+        })
+        .populate('serverId', 'image') 
+        .exec();
+
+      const userSubscribes = userSubscribesRaw.map((sub) => {
+        const subObj = sub.toObject();
+
+        return {
+          ...subObj,
+          image: subObj.serverId?.image || "",
+          serverId: subObj.serverId?._id?.toString() || "",
+        };
+      });
+
+      const userRegistrationInfo = {
+        id: user._id,
+        email: user.email,
+        fullName: user.fullName,
+        email_verified: user.verified,
+        walletAddress: user.walletAddress,
+        bannerImage: user.bannerImage,
+        profileImage: user.profileImage,
+        signinMethod: user.signinMethod,
+        isActive: user.isActive,
+        followerCount: user.followerCount,
+        servers: userSubscribes,
+      };
+      return userRegistrationInfo;
+    }catch(e){
+      return {};
+    }
+
   }
+
 
   private buildIpfsInfo(user): any {
     return {

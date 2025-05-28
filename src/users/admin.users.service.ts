@@ -34,7 +34,7 @@ export class AdminUsersService {
 			}
 			user.signinMethod = 'email';
 			await user.save();
-			const userInfo = this.userService.buildRegistrationInfo(user);
+			const userInfo = await this.userService.buildRegistrationInfo(user);
 			return {
 				...userInfo,
 				refreshToken: await this.authService.createRefreshToken(req, user._id),
@@ -136,7 +136,7 @@ export class AdminUsersService {
 			// get the user following count
 			const followingCount = await this.userFollowModel.countDocuments({follower: userId});
 			// const postCount = await this.postService
-			const data = this.userService.buildRegistrationInfo(user);
+			const data = await this.userService.buildRegistrationInfo(user);
 			
       return { ...data, followingCount, followerCount: user.followerCount };
     } catch (error) {

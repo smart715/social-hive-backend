@@ -4,14 +4,17 @@ import { Model, Types } from 'mongoose';
 
 import { UserFollow } from 'src/users/schemas/user-follow.schema';
 import { GetServerDto } from './dto/get-server.dto';
+import { SubscribeDto } from './dto/subscribe.dto';
 import { ServerFollow } from './interfaces/follow.interface';
 import { Server } from './interfaces/server.interface';
+import { Subscription } from './interfaces/subscription.interface';
 
 @Injectable()
 export class ServersService {
     constructor(
         @InjectModel('Server') private readonly serverModel: Model<Server>,
         @InjectModel('ServerFollow') private readonly likeServerModel: Model<ServerFollow>,
+        @InjectModel('Subscription') private readonly subscriptionModel: Model<Subscription>,
         // @InjectModel('Comment') private readonly commentModel: Model<Comment>,
         @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     ) { }
@@ -70,7 +73,8 @@ export class ServersService {
         try {
             const server =await this.serverModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
             const userLike = await this.likeServerModel.findOne({userId: signedUser, serverId: id});
-            const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false}
+            let userSubscribe = await this.subscriptionModel.findOne({userId:signedUser, serverId:server._id, status : true, startAt: { $lte: new Date() }, endAt: { $gte: new Date() },});
+            const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false, isSubscribed : userSubscribe ? true : false}
             /** Fetch comments for the server */
             // const comments = await this.commentModel
             // .find({ serverId: id })
@@ -191,6 +195,30 @@ export class ServersService {
                 return true;
             } else {
                 throw new NotFoundException('Like relationship not found');
+            }
+        } catch (error) {
+            if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid serverId format. Please provide a valid ObjectId.');
+      }
+      throw error;
+        }
+    }
+
+    /** subscribe a server */
+    async subscribeServer(serverId: string, subscribeDto: SubscribeDto, userId: string): Promise<any> {
+        try {
+            const { type } = subscribeDto;
+            const now = new Date();
+            const after1month = new Date();
+            after1month.setMonth(now.getMonth() + 1);
+            let userSubscribe = await this.subscriptionModel.findOne({userId, serverId, type,status : true, startAt: { $lte: now }, endAt: { $gte: now },});
+            let server = await this.serverModel.findById(serverId);
+            if (!userSubscribe && server) {
+                userSubscribe = new this.subscriptionModel({userId, serverId, type, status : true, startAt : now, endAt : after1month });
+                await userSubscribe.save();
+                return {...userSubscribe.toObject(), image : server.image};
+            } else {
+                throw new BadRequestException('You already subscribe this server');
             }
         } catch (error) {
             if (error.name === 'CastError' && error.kind === 'ObjectId') {

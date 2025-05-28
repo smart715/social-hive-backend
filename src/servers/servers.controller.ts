@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import {
     ApiBearerAuth,
@@ -8,6 +8,7 @@ import {
     ApiParam,
     ApiTags
 } from '@nestjs/swagger';
+import { SubscribeDto } from './dto/subscribe.dto';
 
 // import { CommentsService } from 'src/comments/comments.service';
 import { SignedUserDto } from 'src/users/dto/signed-user.dto';
@@ -84,6 +85,22 @@ export class ServersController {
     })
     async unlikeServer(@Param() params, @Request() req) {
         return await this.serversService.unlikeServer(params.serverId, req.user._id);
+    }
+
+
+    /** like server */
+    @Post(':serverId/subscribe')
+    @HttpCode(HttpStatus.OK)
+    @UseGuards(AuthGuard('jwt'))
+    @ApiOperation({ summary: 'Like a server' })
+    @ApiParam({name: 'serverId', description: 'id of server'})
+    @ApiBearerAuth()
+    @ApiHeader({
+        name: 'x-token',
+        description: 'the token we need for auth.'
+    })
+    async subscribeServer(@Param() params, @Body() subscribeDto: SubscribeDto, @Request() req) {
+        return await this.serversService.subscribeServer(params.serverId, subscribeDto, req.user._id);
     }
 
     /** getting all comments */

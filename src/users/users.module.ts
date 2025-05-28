@@ -15,6 +15,7 @@ import { PostsModule } from 'src/posts/posts.module';
 import { MailchimpService } from './mailchimp.service';
 import { EmailAudienceSchema } from './schemas/email-audience.schema';
 import { UserReferralSchema } from './schemas/user-referral.schema';
+import { SubscriptionSchema } from 'src/servers/schemas/subscription.schema';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { UserReferralSchema } from './schemas/user-referral.schema';
     MongooseModule.forFeature([{ name: 'UserFollow', schema: UserFollowSchema }]),
     MongooseModule.forFeature([{ name: 'EmailAudience', schema: EmailAudienceSchema }]),
     MongooseModule.forFeature([{ name: 'UserReferral', schema: UserReferralSchema }]),
+    MongooseModule.forFeature([{name: 'Subscription', schema: SubscriptionSchema}]),
     AuthModule,
     PostsModule
   ],
