@@ -74,11 +74,7 @@ export class ServersService {
             const server =await this.serverModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
             const userLike = await this.likeServerModel.findOne({userId: signedUser, serverId: id});
             let userSubscribe = await this.subscriptionModel.findOne({userId:signedUser, serverId:id, status : true, startAt: { $lte: new Date() }, endAt: { $gte: new Date() },});
-            console.log("userSubscribe",userSubscribe);
-            console.log("signedUser",signedUser);
-            console.log("id",id);
             const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false, isSubscribed : userSubscribe ? true : false}
-            console.log("serverWithLike",serverWithLike);
             /** Fetch comments for the server */
             // const comments = await this.commentModel
             // .find({ serverId: id })
