@@ -39,6 +39,23 @@ export const ServerSchema = new Schema ({
 		type: Number,
 		default: 0
 	},
+	channels: {
+		type: [{
+			title: {
+				type: String,
+				required: true,
+			},
+			type: {
+				type: String,
+				required: true,
+			},
+			createdAt: {
+				type: Date,
+				default: Date.now,
+			}
+		}],
+		default: []
+	},
 	isDeleted: {
 		type: Boolean,
 		default: false,

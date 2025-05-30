@@ -10,5 +10,10 @@ export interface Server extends Document {
 	profitability: Number;
 	tvl: Number;
 	postsCount: Number;
+	channels: [{
+		title: string;
+		type: string;
+		createdAt: Date;
+	}];
 	isDeleted: Boolean;
 };
