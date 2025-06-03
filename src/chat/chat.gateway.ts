@@ -7,6 +7,7 @@ import {
     WebSocketGateway,
 } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
+import { MessageService } from './message/message.service';
 
 @WebSocketGateway({
   cors: {
@@ -14,26 +15,35 @@ import { Socket } from 'socket.io';
   },
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
-  handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.id}`);
-  }
+    constructor(
+  private readonly messageService: MessageService,
+) {}
+  
+    handleConnection(client: Socket) {
+        console.log(`Client connected: ${client.id}`);
+    }
 
-  handleDisconnect(client: Socket) {
-    console.log(`Client disconnected: ${client.id}`);
-  }
+    handleDisconnect(client: Socket) {
+        console.log(`Client disconnected: ${client.id}`);
+    }
 
-  @SubscribeMessage('join-room')
-  handleJoinRoom(@MessageBody() room: string, @ConnectedSocket() client: Socket) {
-    client.join(room);
-    console.log(`Client ${client.id} joined room ${room}`);
-  }
+    @SubscribeMessage('join-room')
+    async handleJoinRoom(@MessageBody() room: string, @ConnectedSocket() client: Socket) {
+        client.join(room);
+        console.log(`Client ${client.id} joined room ${room}`);
 
-  @SubscribeMessage('send-message')
-  handleSendMessage(
-    @MessageBody() data: { room: string; user : Object, message: string },
-    @ConnectedSocket() client: Socket,
-  ) {
-    client.to(data.room).emit('receive-message', data.user, data.message);
-    console.log(`Client ${client.id} sent to room ${data.room} : ${data.message}`);
-  }
+        const history = await this.messageService.findByRoom(room);
+        client.emit('chat-history', history);
+    }
+
+
+    @SubscribeMessage('send-message')
+    async handleSendMessage(
+        @MessageBody() data: { room: string; user : any, message: string },
+        @ConnectedSocket() client: Socket,
+    ) {
+        client.to(data.room).emit('receive-message', data.user, data.message);
+        await this.messageService.create(data.room, data.user.id, data.message);
+        console.log(`Client ${client.id} sent to room ${data.room} : ${data.message}`);
+    }
 }
