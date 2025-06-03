@@ -5,6 +5,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { ChatModule } from './chat/chat.module';
 import { CommentsModule } from './comments/comments.module';
 import { ContractService } from './contract/contract.service';
 import { IpfsService } from './ipfs/ipfs.service';
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module';
     SwapModule,
     TasksModule,
     RewardModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService, IpfsService, ContractService],
