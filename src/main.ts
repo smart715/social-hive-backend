@@ -2,7 +2,6 @@ import { BadRequestException, ValidationPipe, VersioningType } from '@nestjs/com
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
-import { Server } from 'socket.io';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -42,15 +41,6 @@ async function bootstrap() {
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
 
-  const server = await app.listen(process.env.PORT ?? 3000);
-
-  const io = new Server(server, {
-    path: '/socket.io', // default path
-    cors: {
-      origin: 'https://agoraswap.io',
-      methods: ['GET', 'POST'],
-      credentials: true,
-    },
-  });
+  await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
