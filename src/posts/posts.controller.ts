@@ -43,6 +43,7 @@ export class PostsController {
 	/** get one post from id */
 	@Get(':id')
 	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
 	@ApiOperation({summary: 'Get One post',})
 	@ApiParam({name: 'id', description: 'id of post'})
 	@ApiOkResponse({})

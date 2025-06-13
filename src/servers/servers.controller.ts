@@ -26,6 +26,7 @@ export class ServersController {
     /** get all server api */
     @Get()
     @HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
     @ApiOperation({summary: 'Get All servers',})
     @ApiOkResponse({})
     async getAllServers(@Query() getServerDto: GetServerDto) {
