@@ -8,6 +8,8 @@ import { SubscribeDto } from './dto/subscribe.dto';
 import { ServerFollow } from './interfaces/follow.interface';
 import { Server } from './interfaces/server.interface';
 import { Subscription } from './interfaces/subscription.interface';
+import { CreateChannelDto } from './dto/create-channel.dto';
+import { UpdateChannelDto } from './dto/update-channel.dto';
 
 @Injectable()
 export class ServersService {
@@ -226,5 +228,44 @@ export class ServersService {
       }
       throw error;
         }
+    }
+        
+    async createChannel(serverId: string, dto: CreateChannelDto) {
+        const server = await this.serverModel.findById(serverId);
+        if (!server) throw new NotFoundException('Server not found');
+
+        server.channels.push({ ...dto, createdAt: new Date() });
+        await server.save();
+        return server.channels[server.channels.length - 1];
+    }
+
+    async getChannels(serverId: string) {
+        const server = await this.serverModel.findById(serverId);
+        if (!server) throw new NotFoundException('Server not found');
+        return server.channels;
+    }
+
+    async updateChannel(serverId: string, channelId: string, dto: UpdateChannelDto) {
+        const server = await this.serverModel.findById(serverId);
+        if (!server) throw new NotFoundException('Server not found');
+
+        const channel = server.channels.id(channelId);
+        if (!channel) throw new NotFoundException('Channel not found');
+
+        Object.assign(channel, dto);
+        await server.save();
+        return channel;
+    }
+
+    async deleteChannel(serverId: string, channelId: string) {
+    const server = await this.serverModel.findById(serverId);
+    if (!server) throw new NotFoundException('Server not found');
+
+    const channel = server.channels.id(channelId);
+    if (!channel) throw new NotFoundException('Channel not found');
+
+    channel.deleteOne();
+    await server.save();
+    return channel;
     }
 }

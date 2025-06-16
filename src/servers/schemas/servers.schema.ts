@@ -1,5 +1,11 @@
 import { Schema } from 'mongoose';
 
+export const ChannelSchema = new Schema({
+  title: { type: String, required: true },
+  type: { type: String, enum: ['text', 'voice'], required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 export const ServerSchema = new Schema ({
 	userId: {
 		type: Schema.Types.ObjectId,
@@ -39,23 +45,7 @@ export const ServerSchema = new Schema ({
 		type: Number,
 		default: 0
 	},
-	channels: {
-		type: [{
-			title: {
-				type: String,
-				required: true,
-			},
-			type: {
-				type: String,
-				required: true,
-			},
-			createdAt: {
-				type: Date,
-				default: Date.now,
-			}
-		}],
-		default: []
-	},
+  	channels: [ChannelSchema],
 	isDeleted: {
 		type: Boolean,
 		default: false,

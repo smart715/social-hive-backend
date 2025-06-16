@@ -1,4 +1,12 @@
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
+
+
+export interface Channel extends Types.Subdocument {
+  _id: Types.ObjectId;
+  title: string;
+  type: 'text' | 'voice';
+  createdAt?: Date;
+}
 
 export interface Server extends Document {
 	userId: string;
@@ -10,10 +18,6 @@ export interface Server extends Document {
 	profitability: Number;
 	tvl: Number;
 	postsCount: Number;
-	channels: [{
-		title: string;
-		type: string;
-		createdAt: Date;
-	}];
+	channels: Types.DocumentArray<Channel>;
 	isDeleted: Boolean;
 };

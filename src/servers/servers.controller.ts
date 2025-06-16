@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import {
     ApiBearerAuth,
@@ -8,7 +8,9 @@ import {
     ApiParam,
     ApiTags
 } from '@nestjs/swagger';
+import { CreateChannelDto } from './dto/create-channel.dto';
 import { SubscribeDto } from './dto/subscribe.dto';
+import { UpdateChannelDto } from './dto/update-channel.dto';
 
 // import { CommentsService } from 'src/comments/comments.service';
 import { SignedUserDto } from 'src/users/dto/signed-user.dto';
@@ -123,5 +125,37 @@ export class ServersController {
         console.log('Background task completed!');
     }
 
+    // -- CHANNELS -- 
+
+    // Create channel inside server
+    @Post(':serverId/channels')
+    async createChannel(@Param('serverId') serverId: string, @Body() dto: CreateChannelDto) {
+        return this.serversService.createChannel(serverId, dto);
+    }
+
+    // Get all channels inside server
+    @Get(':serverId/channels')
+    async getChannels(@Param('serverId') serverId: string) {
+        return this.serversService.getChannels(serverId);
+    }
+
+    // Update channel by channelId inside server
+    @Put(':serverId/channels/:channelId')
+    async updateChannel(
+        @Param('serverId') serverId: string,
+        @Param('channelId') channelId: string,
+        @Body() dto: UpdateChannelDto,
+    ) {
+        return this.serversService.updateChannel(serverId, channelId, dto);
+    }
+
+    // Delete channel by channelId inside server
+    @Delete(':serverId/channels/:channelId')
+    async deleteChannel(
+        @Param('serverId') serverId: string,
+        @Param('channelId') channelId: string,
+    ) {
+        return this.serversService.deleteChannel(serverId, channelId);
+    }
     
 }
