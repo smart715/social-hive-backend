@@ -738,5 +738,54 @@ export class SwapService {
 		return obj; // Return primitive values as-is
 	}
 
+	async getHistories(userId: string, walletAddress: string): Promise<boolean> {
+		try {
+			const url = `https://api.1inch.dev/history/v2.0/history/${walletAddress}`;
+			const response = await axios.get(url, this.header);
+
+			const histories = response.data.items;
+			const historyDocuments = [];
+
+			for (const history of histories) {
+			const details = history?.details;
+			const actions = details?.tokenActions;
+
+			if (
+				(details?.status === 'completed' || details?.type === 'SwapExactInput') &&
+				Array.isArray(actions) &&
+				actions.length >= 2
+			) {
+				const exists = await this.swapHistoryModel.findOne({
+				transactionHash: details.txHash,
+				});
+
+				if (!exists) {
+				const newHistory = new this.swapHistoryModel({
+					createdAt: history.timeMs,
+					walletAddress,
+					srcChainId: actions[0].chainId,
+					srcTokenAddress: actions[0].address,
+					srcAmount: actions[0].amount,
+					dstChainId: actions[1].chainId,
+					dstTokenAddress: actions[1].address,
+					dstAmount: actions[1].amount,
+					transactionHash: details.txHash,
+					userId,
+					type: 'swap',
+				});
+
+				await newHistory.save();
+				}
+			}
+			}
+
+			return true;
+		} catch (e) {
+			console.error('Error fetching 1inch histories:', e?.response?.data || e);
+			return false;
+		}
+	}
+
+
 
 }

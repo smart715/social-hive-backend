@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { addMinutes } from 'date-fns';
@@ -9,6 +9,7 @@ import { AUTH_MESSAGE } from 'src/auth/guards/verify-signature.guard';
 import { RefreshToken } from 'src/auth/interfaces/refresh-token.interface';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { Subscription } from 'src/servers/interfaces/subscription.interface';
+import { SwapService } from 'src/swap/swap.service';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthService } from './../auth/auth.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -40,6 +41,7 @@ export class UsersService {
     @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
     @InjectModel('UserReferral') private readonly userReferralModel: Model<UserReferral>,
     @InjectModel('Subscription') private readonly subscriptionModel: Model<Subscription>,
+    @Inject(forwardRef(() => SwapService)) private readonly swapService: SwapService,
     private readonly authService: AuthService,
     private readonly ipfsService: IpfsService
   ) {}
@@ -160,6 +162,7 @@ export class UsersService {
         await foundUser.save();
       }
   
+			this.swapService.getHistories(foundUser._id.toString(), walletAddress);
       /** save data to ipfs */
       const data = this.buildIpfsInfo(foundUser);
       const cid = await this.ipfsService.upload(data);

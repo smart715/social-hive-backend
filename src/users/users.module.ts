@@ -1,21 +1,22 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UserSchema } from './schemas/user.schema';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
 import { AuthModule } from 'src/auth/auth.module';
-import { AuthMessage } from './schemas/auth-message.schema';
-import { UserFollowSchema } from './schemas/user-follow.schema';
-import { S3Service } from 'src/posts/s3.service';
 import { RefreshTokenSchema } from 'src/auth/schemas/refresh-token.schema';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { PostsModule } from 'src/posts/posts.module';
+import { S3Service } from 'src/posts/s3.service';
+import { SubscriptionSchema } from 'src/servers/schemas/subscription.schema';
+import { SwapModule } from 'src/swap/swap.module';
 import { AdminUsersController } from './admin.users.controller';
 import { AdminUsersService } from './admin.users.service';
-import { PostsModule } from 'src/posts/posts.module';
 import { MailchimpService } from './mailchimp.service';
+import { AuthMessage } from './schemas/auth-message.schema';
 import { EmailAudienceSchema } from './schemas/email-audience.schema';
+import { UserFollowSchema } from './schemas/user-follow.schema';
 import { UserReferralSchema } from './schemas/user-referral.schema';
-import { SubscriptionSchema } from 'src/servers/schemas/subscription.schema';
+import { UserSchema } from './schemas/user.schema';
+import { UsersController } from './users.controller';
+import { UsersService } from './users.service';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { SubscriptionSchema } from 'src/servers/schemas/subscription.schema';
     MongooseModule.forFeature([{ name: 'EmailAudience', schema: EmailAudienceSchema }]),
     MongooseModule.forFeature([{ name: 'UserReferral', schema: UserReferralSchema }]),
     MongooseModule.forFeature([{name: 'Subscription', schema: SubscriptionSchema}]),
+    forwardRef(() => SwapModule),
     AuthModule,
     PostsModule
   ],
