@@ -15,7 +15,7 @@ import { UpdateChannelDto } from './dto/update-channel.dto';
 export class ServersService {
     constructor(
         @InjectModel('Server') private readonly serverModel: Model<Server>,
-        @InjectModel('ServerFollow') private readonly likeServerModel: Model<ServerFollow>,
+        @InjectModel('ServerFollow') private readonly serverFollowModel: Model<ServerFollow>,
         @InjectModel('Subscription') private readonly subscriptionModel: Model<Subscription>,
         // @InjectModel('Comment') private readonly commentModel: Model<Comment>,
         @InjectModel('UserFollow') private readonly userFollowModel: Model<UserFollow>,
@@ -45,7 +45,7 @@ export class ServersService {
             const serversWithLikes = await Promise.all(
                 servers.map(async (server) => {
                     // Check if the user has liked this server
-                    const like = await this.likeServerModel.findOne({
+                    const like = await this.serverFollowModel.findOne({
                         userId: getServerDto.signedUser,
                         serverId: server._id,
                     });
@@ -74,7 +74,7 @@ export class ServersService {
     async getOneServer(id: string, signedUser: string): Promise<any> {
         try {
             const server =await this.serverModel.findById(id).populate('userId', 'fullName walletAddress email profileImage').exec();
-            const userLike = await this.likeServerModel.findOne({userId: signedUser, serverId: id});
+            const userLike = await this.serverFollowModel.findOne({userId: signedUser, serverId: id});
             let userSubscribe = await this.subscriptionModel.findOne({userId:signedUser, serverId:id, status : true, startAt: { $lte: new Date() }, endAt: { $gte: new Date() },});
             const serverWithLike = {...server.toObject(), likedByUser: userLike ? true : false, isSubscribed : userSubscribe ? true : false}
             /** Fetch comments for the server */
@@ -102,13 +102,44 @@ export class ServersService {
         return await this.serverModel.find({isDeleted: false, userId}).populate('userId', 'fullName walletAddress email profileImage').sort({ updatedAt: -1 }).exec();
     }
 
+    /** get followings */
+    async getFollowing(userId: string, signedUser: string): Promise<any> {
+        try {
+        const userFollowings = await this.serverFollowModel
+        .find({ userId: userId })
+        .populate('serverId', 'title image')
+        .exec();
+        const followingsWithFollowed = await Promise.all(
+            userFollowings.map(async (userFollower) => {
+            // Check if the user has followed this user
+            const follow = await this.serverFollowModel.findOne({
+                serverId: userFollower.serverId,
+                userId: signedUser,
+            });
+        
+            // Add isFollowed to the userFollower object
+            return {
+                ...userFollower.toObject(),
+                isFollowed: follow ? true : false,  
+            };
+            })
+        );
+        return followingsWithFollowed;
+        } catch (error) {
+        if (error.name === 'CastError' && error.kind === 'ObjectId') {
+            throw new BadRequestException('Invalid userId format. Please provide a valid ObjectId.');
+        }
+        throw error;
+        }
+    }
+
     /** like a server */
     async likeServer(serverId: string, userId: string): Promise<any> {
         try {
             /** check if already liked */
-            let userLike = await this.likeServerModel.findOne({userId, serverId});
+            let userLike = await this.serverFollowModel.findOne({userId, serverId});
             if (!userLike) { /** add new like to a server */
-                userLike = new this.likeServerModel({userId, serverId});
+                userLike = new this.serverFollowModel({userId, serverId});
                 await userLike.save();
                 /** increase the server like count */
                 await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { followsCount: 1 } });
@@ -127,7 +158,7 @@ export class ServersService {
     /** getting server likers */
     async getLikers(serverId: string, signedUser: string): Promise<any> {
         try {
-            return this.likeServerModel.aggregate([
+            return this.serverFollowModel.aggregate([
                 {
                     $match: { serverId: new Types.ObjectId(serverId) },
                 },
@@ -190,9 +221,9 @@ export class ServersService {
     async unlikeServer(serverId: string, userId: string): Promise<any> {
         try {
             /** check if already liked */
-            let userLike = await this.likeServerModel.findOne({userId, serverId});
+            let userLike = await this.serverFollowModel.findOne({userId, serverId});
             if (userLike) {
-                await this.likeServerModel.findOneAndDelete({userId, serverId});
+                await this.serverFollowModel.findOneAndDelete({userId, serverId});
                 await this.serverModel.findOneAndUpdate({_id: serverId}, { $inc: { followsCount: -1 } })
                 return true;
             } else {

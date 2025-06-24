@@ -51,6 +51,15 @@ export class ServersController {
         return await this.serversService.getOneServer(params.id, req.user._id);
     }
 
+    /** getting likers */
+    @Get(':userId/followings')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'getting a followings server list' })
+    @ApiParam({name: 'userId', description: 'userId'})
+    async likers(@Param() params, @Query() query: SignedUserDto) {
+        return await this.serversService.getFollowing(params.userId, query.signedUser);
+    }
+
     /** like server */
     @Post(':serverId/like')
     @HttpCode(HttpStatus.OK)
@@ -64,15 +73,6 @@ export class ServersController {
     })
     async likeServer(@Param() params, @Request() req) {
         return await this.serversService.likeServer(params.serverId, req.user._id);
-    }
-
-    /** getting likers */
-    @Get(':serverId/likers')
-    @HttpCode(HttpStatus.OK)
-    @ApiOperation({ summary: 'getting a server likers' })
-    @ApiParam({name: 'serverId', description: 'id of server'})
-    async likers(@Param() params, @Query() query: SignedUserDto) {
-        return await this.serversService.getLikers(params.serverId, query.signedUser);
     }
 
     /** unlike server */
