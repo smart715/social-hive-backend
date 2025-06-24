@@ -19,6 +19,9 @@ export const MessageSchema = new Schema ({
 		type: Boolean,
 		default: false,
 	},
+  	readBy: [
+		{ type: Schema.Types.ObjectId, ref: 'User', default: [] }
+	],
 }, {
 	timestamps: true,
 });

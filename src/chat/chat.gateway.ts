@@ -42,8 +42,20 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         @MessageBody() data: { room: string; user : any, message: string },
         @ConnectedSocket() client: Socket,
     ) {
-        client.to(data.room).emit('receive-message', data.user, data.message);
-        await this.messageService.create(data.room, data.user.id, data.message);
-        console.log(`Client ${client.id} sent to room ${data.room} : ${data.message}`);
+        const newMessage = await this.messageService.create(data.room, data.user.id, data.message);
+        if(newMessage){
+            client.to(data.room).emit('receive-message', data.user, data.message, newMessage._id);
+            console.log(`Client ${client.id} sent to room ${data.room} : ${data.message}`);
+        }
     }
+
+    @SubscribeMessage('mark-as-read')
+    async handleMarkAsRead(
+        @MessageBody() data: { messageId: string; userId: string },
+        @ConnectedSocket() client: Socket,
+    ) {
+        console.log(`Client ${client.id} read ${data.userId} : ${data.messageId}`);
+        await this.messageService.markAsRead(data.messageId, data.userId);
+    }
+
 }

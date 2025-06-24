@@ -22,4 +22,12 @@ export class MessageService {
       .sort({ createdAt: 1 })
       .exec();
   }
+  async markAsRead(messageId: string, userId: string): Promise<Message | null> {
+    return this.messageModel.findByIdAndUpdate(
+      messageId,
+      { $addToSet: { readBy: userId } }, // avoids duplicates
+      { new: true }
+    );
+  }
+
 }
