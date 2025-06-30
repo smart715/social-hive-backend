@@ -17,6 +17,7 @@ import { GetChartDataDto } from './dto/getChartData.dto';
 import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
 import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
 import { SingleGetSwapTrxnDto } from './dto/getSwapTrxn.dto';
+import { GetValueChartDataDto } from './dto/getValueChartData.dto';
 import { ReceiveQuoteDto } from './dto/receiveQuote.dto';
 import { SubmitOrderDto } from './dto/submitOrderDto';
 import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
@@ -786,6 +787,41 @@ export class SwapService {
 		}
 	}
 
+	async getValueChartData(walletAddress, body: GetValueChartDataDto) {
+		try {
+			let url = `https://api.1inch.dev/portfolio/portfolio/v4/general/value_chart?addresses=${walletAddress}&timerange=${body.timerange}`;
+			const {data} = await axios.get(url, this.header);
+			return data;
+		} catch (e) {
+			console.log(e)
+		}
+	}
+	async get14DayVolume (walletAddress: string) {
+		const url = `https://api.1inch.dev/portfolio/portfolio/v4/general/value_chart?addresses=${walletAddress}&timerange=1month`;
+		console.log("-url",url);
+		const {data} = await axios.get(url, this.header);
+
+		const now = Date.now() / 1000;
+		const fourteenDaysAgo = now - 14 * 24 * 60 * 60;
+
+		const swaps14day = data.result.filter((tx: any) =>
+			tx.timestamp >= fourteenDaysAgo
+		);
+
+		const totalVolume = swaps14day.reduce((acc: number, tx: any) => {
+			return acc + (tx.value_usd || 0);
+		}, 0);
+
+		
+		const swaps2 = data.items.filter((tx: any) => tx.type === "swap");
+
+		const totalFees = swaps2.reduce((acc: number, tx: any) => {
+			return acc + (tx.fee_usd || 0);
+		}, 0);
+
+
+		return {totalVolume, totalFees};
+	};
 
 
 }

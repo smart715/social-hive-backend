@@ -13,6 +13,7 @@ import { SubmitSwapHistory } from './dto/submitSwapHistory.dto';
 import { GetSwapHistoryDto } from './dto/getSwapHistory.dto';
 import { GetChartDataDto } from './dto/getChartData.dto';
 import { GetLimitOrderDto } from './dto/getLimitOrder.dto';
+import { GetValueChartDataDto } from './dto/getValueChartData.dto';
 
 
 
@@ -300,5 +301,31 @@ export class SwapController {
 	})
 	async getLimitOrderList(@Request() req, @Query() query: {chainId: number, statuses: string}) {
 		return await this.swapService.getLimitOrderList(req.user.walletAddress, query);
+	}
+
+	/** getting limit swap chart data */
+	@Post('/get-value-chart-data')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async getValueChartData(@Request() req, @Body() body: GetValueChartDataDto) {
+		return await this.swapService.getValueChartData(req.user.walletAddress, body);
+	}
+
+	/** getting limit swap chart data */
+	@Post('/get-14day-volumn')
+	@HttpCode(HttpStatus.OK)
+	@UseGuards(AuthGuard('jwt'))
+	@ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+	async get14DayVolume(@Request() req) {
+		return await this.swapService.get14DayVolume(req.user.walletAddress);
 	}
 }
