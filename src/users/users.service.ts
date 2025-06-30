@@ -22,6 +22,7 @@ import { AuthMessage } from './interfaces/auth-message.interface';
 import { User } from './interfaces/user.interface';
 import { UserFollow } from './schemas/user-follow.schema';
 import { UserReferral } from './schemas/user-referral.schema';
+import { GetListDto } from './admindto/get-list.dto';
 
 @Injectable()
 export class UsersService {
@@ -517,6 +518,72 @@ export class UsersService {
     const referredCount = await this.userReferralModel.countDocuments({referredUserId: userId});
     const referralPoints = referredUserCount * 100 + referredCount * 50; // 10 points for each referred user
     return {referralCode: user.referralCode, referredUserCount, referralPoints};
+  }
+
+  /** get user referral code by wallet address */
+  async getReferredUsers(dto: GetListDto, userId: string): Promise<any> {
+    const { pageNum = 1, pageLength = 10, search, filter, sort } = dto;
+    const user = await this.userModel.findById(userId);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    // Pagination
+    const skip = (pageNum - 1) * pageLength;
+    const limit = pageLength;
+
+    // Search
+    const searchQuery = search
+        ? {
+              $or: [
+                  { fullName: { $regex: search, $options: 'i' } },
+                  { email: { $regex: search, $options: 'i' } },
+                  { walletAddress: { $regex: search, $options: 'i' } },
+              ],
+          }
+        : {referredByUserId: userId};
+
+    // Filter
+    let filterQuery = {};
+    if (filter) {
+        try {
+            filterQuery = JSON.parse(filter);
+        } catch (e) {
+            console.error('Invalid filter format');
+        }
+    }
+
+    // Sorting
+    const sortQuery = sort ? JSON.parse(sort) : { createdAt: -1 };
+    // Query the database
+    const users: any = await this.userReferralModel
+        .find({ ...searchQuery, ...filterQuery })
+        .sort(sortQuery)
+        .skip(skip)
+        .limit(limit)
+        .populate({
+          path: 'referredUserId',
+          select: 'fullName email walletAddress profileImage', // select only needed fields
+        })
+        .exec();
+
+    // Get the total count for pagination
+    const totalCount = await this.userReferralModel.countDocuments({
+        ...searchQuery,
+        ...filterQuery,
+    });
+
+
+    return {
+        data: users,
+        total: totalCount,
+        pagination: {
+            total: totalCount,
+            pageNum,
+            pageLength,
+            totalPages: Math.ceil(totalCount / pageLength),
+        },
+    };
   }
 
 

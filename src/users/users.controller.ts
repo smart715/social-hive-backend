@@ -27,6 +27,7 @@ import { IsNotEmpty, Matches } from 'class-validator';
 import { validateWalletAddress } from 'src/utils';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
 import { MailchimpService } from './mailchimp.service';
+import { GetListDto } from './admindto/get-list.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -391,5 +392,19 @@ export class UsersController {
     return await this.usersService.checkEmailRegistered(email);
   }
 
+
+  @Post('referred-users')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Get referred users'})
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOkResponse({})
+  @ApiBearerAuth()
+	@ApiHeader({
+		name: 'x-token',
+		description: 'the token we need for auth.'
+	})
+  async getReferredUsers(@Body() body: GetListDto, @Req() req) {
+    return await this.usersService.getReferredUsers(body, req.user._id);
+  }
   
 }
