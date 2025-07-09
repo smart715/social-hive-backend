@@ -5,6 +5,7 @@ export interface User extends Document {
     email: string;
     password: string;
     walletAddress?: string;
+    telegramId?: string;
     chain?: string;
     verification: string;
     verified: boolean;

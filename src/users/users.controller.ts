@@ -28,6 +28,7 @@ import { validateWalletAddress } from 'src/utils';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
 import { MailchimpService } from './mailchimp.service';
 import { GetListDto } from './admindto/get-list.dto';
+import { TelegramSignDto } from './dto/telegram-sign.dto';
 
 @ApiTags('Users')
 @Controller('users')
@@ -138,6 +139,16 @@ export class UsersController {
   async loginWallet(@Req() req, @Body() loginUserDto: WalletSignDto) {
     const { walletAddress } = loginUserDto;
       return await this.usersService.loginByWallet(req, walletAddress);
+  }
+
+  /** signin by wallet */
+  @Post('login-telegram')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({summary: 'Login By Telegram'})
+  @ApiOkResponse({})
+  @UseGuards(VerifySignatureGuard)  /** this is for verify signature before login process */
+  async loginTelegram(@Req() req, @Body() loginUserDto: TelegramSignDto) {
+      return await this.usersService.loginByTelegram(req, loginUserDto);
   }
 
   /** following user */

@@ -23,6 +23,7 @@ import { User } from './interfaces/user.interface';
 import { UserFollow } from './schemas/user-follow.schema';
 import { UserReferral } from './schemas/user-referral.schema';
 import { GetListDto } from './admindto/get-list.dto';
+import { TelegramSignDto } from './dto/telegram-sign.dto';
 
 @Injectable()
 export class UsersService {
@@ -164,6 +165,46 @@ export class UsersService {
       }
   
 			this.swapService.getHistories(foundUser._id.toString(), walletAddress);
+      /** save data to ipfs */
+      const data = this.buildIpfsInfo(foundUser);
+      const cid = await this.ipfsService.upload(data);
+  
+      const userInfo = await this.buildRegistrationInfo(foundUser);
+  
+      return {
+        ...userInfo,
+        refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
+        accessToken: await this.authService.createAccessToken(foundUser._id),
+        cid
+      };
+    } catch (error) {
+      if (error.name === 'CastError' && error.kind === 'ObjectId') {
+        throw new BadRequestException('Invalid nonce format. Please provide a valid ObjectId.');
+      }
+      throw error;
+    }
+  }
+
+
+  /** login by wallet address */
+  async loginByTelegram(req: Request, loginUserDto: TelegramSignDto): Promise<any> {
+    /** check the cid for wallet address from the contract */
+    try {
+      const { telegramId, telegramFirstName } = loginUserDto;
+      let foundUser = await this.userModel.findOne({telegramId});
+      /** create new user if wallet isn't exist in database */
+      if (!foundUser) {
+        foundUser = new this.userModel({
+          telegramId,
+          fullName: telegramFirstName,
+          signinMethod: 'telegram'
+        });
+        await foundUser.save();
+      } else {
+        foundUser.signinMethod = 'telegram';
+        await foundUser.save();
+      }
+  
       /** save data to ipfs */
       const data = this.buildIpfsInfo(foundUser);
       const cid = await this.ipfsService.upload(data);

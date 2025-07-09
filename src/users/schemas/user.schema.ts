@@ -20,6 +20,9 @@ export const UserSchema = new mongoose.Schema ({
 	walletAddress: {
 		type: String,
 	},
+	telegramId: {
+		type: String,
+	},
 	chain: {
 		type: String,
 	},
