@@ -12,18 +12,18 @@ import { Subscription } from 'src/servers/interfaces/subscription.interface';
 import { SwapService } from 'src/swap/swap.service';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthService } from './../auth/auth.service';
+import { GetListDto } from './admindto/get-list.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 import { ResendOTPDto } from './dto/resend-otp.dto';
 import { ChangePasswordDto, ResetPasswordDto, VerifyResetPasswordDto } from './dto/reset-password.dto';
+import { TelegramSignDto } from './dto/telegram-sign.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { VerifyOTPDto } from './dto/verify-otp.dto';
 import { AuthMessage } from './interfaces/auth-message.interface';
 import { User } from './interfaces/user.interface';
 import { UserFollow } from './schemas/user-follow.schema';
 import { UserReferral } from './schemas/user-referral.schema';
-import { GetListDto } from './admindto/get-list.dto';
-import { TelegramSignDto } from './dto/telegram-sign.dto';
 
 @Injectable()
 export class UsersService {
@@ -205,9 +205,6 @@ export class UsersService {
         await foundUser.save();
       }
   
-      /** save data to ipfs */
-      const data = this.buildIpfsInfo(foundUser);
-      const cid = await this.ipfsService.upload(data);
   
       const userInfo = await this.buildRegistrationInfo(foundUser);
   
@@ -215,7 +212,7 @@ export class UsersService {
         ...userInfo,
         refreshToken: await this.authService.createRefreshToken(req, foundUser._id),
         accessToken: await this.authService.createAccessToken(foundUser._id),
-        cid
+        
       };
     } catch (error) {
       if (error.name === 'CastError' && error.kind === 'ObjectId') {
