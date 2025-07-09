@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsEmail, IsString, Matches } from 'class-validator';
+import { IsNotEmpty, IsOptional , IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class TelegramSignDto {
@@ -25,32 +25,43 @@ export class TelegramSignDto {
     example: '',
     description: 'telegramUsername',
     format: 'string',
+    nullable: true,
+    required: false,
   })
+  @IsOptional()
   @IsString()
-  readonly telegramUsername: string;
+  readonly telegramUsername: string | null;
 
   @ApiProperty({
     example: '',
     description: 'telegramFirstName',
     format: 'string',
+    nullable: true,
+    required: false,
   })
+  @IsOptional()
   @IsString()
-  readonly telegramFirstName: string;
+  readonly telegramFirstName: string | null;
 
   @ApiProperty({
     example: '',
     description: 'telegramLastName',
     format: 'string',
+    nullable: true,
+    required: false,
   })
   @IsString()
-  readonly telegramLastName: string;
+  readonly telegramLastName: string | null;
 
   @ApiProperty({
     example: '',
     description: 'photoUrl',
     format: 'string',
+    nullable: true,
+    required: false,
   })
+  @IsOptional()
   @IsString()
-  readonly photoUrl: string;
+  readonly photoUrl?: string | null;
 
 }
