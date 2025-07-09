@@ -50,6 +50,7 @@ export class TelegramSignDto {
     nullable: true,
     required: false,
   })
+  @IsOptional()
   @IsString()
   readonly telegramLastName: string | null;
 

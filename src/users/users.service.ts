@@ -190,13 +190,13 @@ export class UsersService {
   async loginByTelegram(req: Request, loginUserDto: TelegramSignDto): Promise<any> {
     /** check the cid for wallet address from the contract */
     try {
-      const { privyUserId, telegramId, telegramUsername, telegramFirstName } = loginUserDto;
+      const { privyUserId, telegramId, telegramUsername, telegramFirstName, telegramLastName } = loginUserDto;
       let foundUser = await this.userModel.findOne({telegramId});
       /** create new user if wallet isn't exist in database */
       if (!foundUser) {
         foundUser = new this.userModel({
           telegramId,
-          fullName: telegramUsername || telegramId.substring(0, 6),
+          fullName: `${telegramFirstName} ${telegramLastName}` || telegramId.substring(0, 6),
           signinMethod: 'telegram'
         });
         await foundUser.save();
