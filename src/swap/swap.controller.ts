@@ -145,6 +145,7 @@ export class SwapController {
 		description: 'the token we need for auth.'
 	})
 	async getBalances(@Request() req, @Query() query: {chainId: string}) {
+		if(!req.user.walletAddress) return null;
 		return await this.swapService.getBalance(req.user.walletAddress, query.chainId);
 	}
 
