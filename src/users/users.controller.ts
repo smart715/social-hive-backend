@@ -146,7 +146,6 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({summary: 'Login By Telegram'})
   @ApiOkResponse({})
-  @UseGuards(VerifySignatureGuard)  /** this is for verify signature before login process */
   async loginTelegram(@Req() req, @Body() loginUserDto: TelegramSignDto) {
       return await this.usersService.loginByTelegram(req, loginUserDto);
   }
