@@ -196,7 +196,7 @@ export class UsersService {
       if (!foundUser) {
         foundUser = new this.userModel({
           telegramId,
-          fullName: `${telegramFirstName} ${telegramLastName}` || telegramId.substring(0, 6),
+          fullName: `${telegramUsername}` || telegramId.substring(0, 6),
           signinMethod: 'telegram'
         });
         await foundUser.save();
